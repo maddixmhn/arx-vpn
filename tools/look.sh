@@ -7,7 +7,7 @@ bin=$(find desktop/build/compose/binaries/main/app -path '*/bin/*' -type f -perm
 echo '{"inbounds":[{"listen":"127.0.0.1","port":4430,"protocol":"vless","settings":{"clients":[{"id":"'$U'"}],"decryption":"none"}}],"outbounds":[{"protocol":"freedom"}]}' > /tmp/srv.json
 cp desktop/src/main/resources/bin/linux/xray /tmp/srv; chmod +x /tmp/srv; /tmp/srv run -c /tmp/srv.json >look/server.log 2>&1 &
 sudo MSX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh > /tmp/own.txt 2>&1; grep -E 'STEP|FAIL' /tmp/own.txt; LINK=$(sed -n 's/^MSX-LINK //p' /tmp/own.txt)
-[ "$LINK" = "$(sudo MSX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh | sed -n 's/^MSX-LINK //p')" ] && echo "setup twice: same link"; systemctl is-active msx-server
+[ -n "$LINK" ] && [ "$LINK" = "$(sudo MSX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh | sed -n 's/^MSX-LINK //p')" ] && echo "setup twice: same link"; systemctl is-active msx-server
 "$bin" > look/app.log 2>&1 & sleep 14
 W=$(xdotool search --onlyvisible --name '^MSX$' | head -1); [ -n "$W" ] || { import -window root look/none.png; tail -40 look/app.log; exit 1; }
 xdotool windowmove "$W" 20 40; sleep 1; eval "$(xdotool getwindowgeometry --shell "$W")"; echo "window $WIDTH x $HEIGHT"
