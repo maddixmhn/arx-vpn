@@ -1,0 +1,11 @@
+msxcore      maddixmhn/msx  engines-1
+xray         maddixmhn/msx  engines-1
+dns-tunnels  maddixmhn/msx  engines-1
+psiphon      maddixmhn/msx  engines-1
+tor          maddixmhn/msx  engines-1
+snispoof     maddixmhn/msx  engines-1
+hev          maddixmhn/msx  engines-1
+openconnect  maddixmhn/msx  engines-1
+msxscan      maddixmhn/msx  engines-1
+zeptun       maddixmhn/msx  engines-1
+geo          FDeghy/Iran-v2ray-rules        202612102003
