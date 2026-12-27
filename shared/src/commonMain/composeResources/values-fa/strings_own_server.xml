@@ -17,4 +17,5 @@
     <string name="own_server_fail_port">درگاه‌های 443، 8443، 2053 و 2087 روی این سرور همگی اشغال هستند.</string>
     <string name="own_server_fail_download">سرور به نشانی دریافت یا سایت پوششی نرسید. دوباره امتحان کنید.</string>
     <string name="own_server_fail_other">نصب نیمه‌کاره ماند. می‌توانید با خیال راحت دوباره اجرایش کنید.</string>
+    <string name="own_server_address">نشانی سرور</string>
 </resources>

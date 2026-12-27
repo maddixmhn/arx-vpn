@@ -17,4 +17,5 @@
     <string name="own_server_fail_port">Ports 443, 8443, 2053 and 2087 are all in use on this machine.</string>
     <string name="own_server_fail_download">The machine could not reach the download site or the camouflage site. Try again.</string>
     <string name="own_server_fail_other">The setup stopped before it finished. You can run it again safely.</string>
+    <string name="own_server_address">Server address</string>
 </resources>

@@ -15,9 +15,9 @@ shot(){ import -window "$W" "look/$1.png"; }; c(){ xdotool mousemove $((X+$1)) $
 D=$((HEIGHT-50)); shot 01-start; c $((WIDTH-42)) 18; shot 02-home
 c 160 $D; shot 03-servers; c 385 36; sleep 1; shot 04-add; c 200 223; sleep 1; shot 05a-form
 # the owner's path: address, user, port and password of a machine, typed into the app
-xdotool key Tab; xdotool type --delay 40 127.0.0.1; xdotool key Tab ctrl+a; xdotool type --delay 40 msxtest; xdotool key Tab Tab; xdotool type --delay 40 "$PW"; sleep 1; shot 05b-filled
-xdotool key Tab Return; sleep 2; shot 05c-building; sleep 14; shot 05d-built; sudo journalctl -u ssh --no-pager -n 40 2>/dev/null | grep -c 'Accepted password for msxtest' | sed 's/^/logins from the app over SSH: /'
-if [ "${ONLY_SSH:-}" != 1 ]; then xdotool key Escape; sleep 1; printf %s "$LINK" | xclip -selection clipboard -i >/dev/null 2>&1; c 385 36; sleep 1; c 200 323; sleep 2; shot 05e-reality; fi
+c 208 551 .5; xdotool type --delay 40 127.0.0.1; c 132 630 .5; xdotool key ctrl+a; xdotool type --delay 40 msxtest; c 208 706 .5; xdotool type --delay 40 "$PW"; sleep 1; shot 05b-filled
+c 208 795 1; shot 05c-building; sleep 14; shot 05d-built; N=$(sudo journalctl -u ssh --no-pager -n 60 | grep -c 'Accepted password for msxtest'); echo "logins from the app over SSH: $N"
+if [ "$N" = 0 ]; then echo "logins from the app failed, pasting the link instead"; c 200 60; c 160 $D; printf %s "$LINK" | xclip -selection clipboard -i >/dev/null 2>&1; c 208 627; sleep 1; shot 05e-pasted; fi
 c 68 $D; shot 06-ready; c $((WIDTH/2)) $((60+HEIGHT*21/100)); shot 07-tap; sleep 6
 for p in 10808; do for i in 1 2 3; do curl -s -m 20 -o /dev/null -w "through the app: %{http_code} %{speed_download} B/s\n" -x socks5h://127.0.0.1:$p "https://speed.cloudflare.com/__down?bytes=90000000" & done; done; sleep 0.4; sudo ss -Htn state established "( sport = :$RP )" | wc -l | sed "s/^/connections on the REALITY port: /"; sleep 1.6; shot 08-connected; sleep 1; shot 09-connected; sleep 12; wheel 6; shot 10-below; wheel 20 4
 c 346 $D; shot 11-settings; wheel 40; shot 12-settings-end; wheel 60 4; c 254 $D; shot 13-vault
