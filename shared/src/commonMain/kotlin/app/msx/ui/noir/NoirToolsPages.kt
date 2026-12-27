@@ -1,5 +1,6 @@
 package app.msx.ui.noir
 
+import app.msx.shared.resources.ic_msx_glyph
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
@@ -35,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.msx.shared.resources.Res
-import app.msx.shared.resources.ic_msx_mark
 import app.msx.ui.glass.GlassIcons
 import org.jetbrains.compose.resources.painterResource
 
@@ -104,11 +104,12 @@ internal fun NoirToolsAboutHero(name: String, version: String, builtOn: String) 
     ) {
         Box(Modifier.fillMaxWidth().height(230.dp), contentAlignment = Alignment.Center) {
             MsxWeave(c.text, c.accent, Modifier.matchParentSize(), animate = Noir.motion.animate)
-            Image(
-                painterResource(Res.drawable.ic_msx_mark),
-                contentDescription = null,
-                modifier = Modifier.background(c.ground, RoundedCornerShape(30.dp)).padding(8.dp).size(92.dp).clip(RoundedCornerShape(24.dp)),
-            )
+            Box(
+                Modifier.background(c.ground, RoundedCornerShape(34.dp)).padding(8.dp).size(96.dp).clip(RoundedCornerShape(26.dp)).background(c.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(Res.drawable.ic_msx_glyph), contentDescription = null, tint = c.onAccent, modifier = Modifier.size(56.dp))
+            }
         }
         Text(name, style = NoirType.wide(44.sp), color = c.text, textAlign = TextAlign.Center)
         NoirBadge(version, color = c.onAccent, container = c.accent)

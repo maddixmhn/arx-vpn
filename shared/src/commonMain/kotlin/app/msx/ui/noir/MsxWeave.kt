@@ -70,7 +70,7 @@ internal fun MsxWeave(
             path.reset()
             path.moveTo(-4f, from)
             path.cubicTo(c1, from + sag, c2, knot + sag, middle.x, knot)
-            path.cubicTo(size.width - c2, knot + sag, size.width - c1, to + sag, size.width + 4f, to)
+            path.cubicTo(size.width - c2, knot - sag, size.width - c1, to + sag, size.width + 4f, to)
             drawPath(path, color, alpha, stroke)
             if (p > 0.9f && animate && i % 3 == 0) {
                 val u = (drift + seed) % 1f
