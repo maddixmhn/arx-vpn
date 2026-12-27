@@ -1,0 +1,329 @@
+name: release
+# Builds every app. A tag "app-v<version>" also prepares a draft release; a manual run only builds.
+on:
+  workflow_dispatch:
+  push: { tags: ["app-v*"] }
+  pull_request: { paths: ["app/**", "brand/**", ".github/workflows/release.yml"] }
+permissions: { contents: read }
+defaults: { run: { working-directory: app } }
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: ZedSecure becomes ARX VPN
+        working-directory: .
+        shell: bash
+        run: $(command -v python3 || command -v python) brand/apply.py
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Read the version
+        id: v
+        run: echo "name=$(grep '^zedsecure.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Take every engine from its own build
+        run: ./tools/get-cores.sh android
+
+      - name: Check the engines
+        run: |
+          set -e
+          ls -l app/libs/zedcore.aar
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            for lib in libtor libobfs4proxy libsnowflake libconjure libsnispoof libhev-socks5-tunnel libopenconnect libzeptun-jni; do
+              [ -f "app/src/main/jniLibs/$abi/$lib.so" ] || echo "::warning::$abi/$lib.so is missing; that protocol will not work"
+            done
+            for lib in libhev-socks5-tunnel libopenconnect libzeptun-jni; do
+              so="app/src/main/jniLibs/$abi/$lib.so"
+              [ -f "$so" ] || continue
+              readelf --dyn-syms -W "$so" | grep -qE ' (JNI_OnLoad|Java_)' || { echo "::error::$abi/$lib.so has no JNI entry points; the app would crash loading it"; exit 1; }
+            done
+            for so in app/src/main/jniLibs/$abi/*.so; do
+              case "$so" in */libzeptun*) continue ;; esac
+              if readelf -d "$so" | grep -qE '\(RELR\)|0x0*6fffe000 '; then echo "::error::$so uses RELR relocations, which Android 7 and 8 cannot load"; exit 1; fi
+            done
+          done
+          find app/src/main/jniLibs -name '*.so' | sort
+
+      - name: Build
+        run: ./gradlew --warning-mode all :app:assembleRelease
+
+      # The signing key never comes here: the owner signs these files on their own machine.
+      - name: Name them for people
+        run: |
+          set -e
+          mkdir -p dist
+          V='${{ steps.v.outputs.name }}'
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            src="app/build/outputs/apk/release/app-$abi-release-unsigned.apk"
+            [ -f "$src" ] || { echo "::error::$src was not built"; exit 1; }
+            cp "$src" "dist/ARX-VPN-$V-$abi-unsigned.apk"
+          done
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          python3 tools/universal-apk.py "dist/ARX-VPN-$V-arm64-v8a-unsigned.apk" /tmp/universal.apk "dist/ARX-VPN-$V-armeabi-v7a-unsigned.apk"
+          "$BT/zipalign" -f -P 16 4 /tmp/universal.apk "dist/ARX-VPN-$V-universal-unsigned.apk"
+          "$BT/aapt2" dump badging "dist/ARX-VPN-$V-universal-unsigned.apk" | grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" \
+            || { echo "::error::the universal APK does not carry both ARM ABIs"; exit 1; }
+          ( cd dist && sha256sum ARX-VPN-*.apk > SHA256SUMS-android.txt )
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with: { name: android-apks, path: app/dist/*, retention-days: 30 }
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, target: linux, arch: x86_64, deb: amd64, sums: SHA256SUMS-linux.txt, artifact: desktop-linux }
+          - { runner: ubuntu-22.04-arm, target: linux-arm64, arch: aarch64, deb: arm64, sums: SHA256SUMS-linux-arm64.txt, artifact: desktop-linux-arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: ZedSecure becomes ARX VPN
+        working-directory: .
+        shell: bash
+        run: $(command -v python3 || command -v python) brand/apply.py
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Read the version
+        id: v
+        run: echo "name=$(grep '^zedsecure.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Tools for .rpm and .AppImage
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rpm fakeroot file desktop-file-utils
+          mkdir -p "$HOME/.local/bin"
+          curl -sSLo "$HOME/.local/bin/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.arch }}.AppImage
+          chmod +x "$HOME/.local/bin/appimagetool"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Take every engine from its own build
+        run: ./tools/get-cores.sh ${{ matrix.target }}
+
+      - name: Check the engines the desktop launches are all here
+        run: |
+          set -e
+          dest=desktop/src/main/resources/bin/linux
+          missing=
+          for f in xray libcronet.so libzedscan.so hev-socks5-tunnel zeddns masterdns psiphon tor/files.txt tor/tor tor/pt/lyrebird tor/bridges_default.lst; do
+            [ -e "$dest/$f" ] || missing="$missing $f"
+          done
+          [ -z "$missing" ] || { echo "::error::not bundled:$missing"; exit 1; }
+          want=$([ "${{ matrix.arch }}" = aarch64 ] && echo aarch64 || echo x86-64)
+          for f in xray libcronet.so libzedscan.so hev-socks5-tunnel zeddns masterdns psiphon tor/tor tor/pt/lyrebird; do
+            file -L "$dest/$f" | grep -q "$want" || { echo "::error::$f is not a ${{ matrix.arch }} binary: $(file -L "$dest/$f")"; exit 1; }
+          done
+          for f in psiphon-client masterdns-client snispoof snowflake-client; do
+            [ ! -e "$dest/$f" ] || { echo "::error::bundled but never launched: $f"; exit 1; }
+          done
+
+      - name: Build .deb, .rpm and the application directory
+        run: ./gradlew --warning-mode all :desktop:packageDeb :desktop:packageRpm :desktop:createDistributable
+
+      - name: Assemble the release files
+        id: pack
+        run: |
+          set -e
+          V='${{ steps.v.outputs.name }}'
+          mkdir -p dist
+          cp desktop/build/compose/binaries/main/deb/*.deb "dist/ARX-VPN-$V-${{ matrix.deb }}.deb"
+          cp desktop/build/compose/binaries/main/rpm/*.rpm "dist/ARX-VPN-$V-${{ matrix.arch }}.rpm"
+
+          APP=$(ls -d desktop/build/compose/binaries/main/app/*/ | head -1)
+
+          tar -C "$(dirname "$APP")" -czf "dist/ARX-VPN-$V-linux-${{ matrix.arch }}.tar.gz" "$(basename "$APP")"
+
+          rm -rf AppDir && mkdir -p AppDir/usr
+          cp -a "$APP." AppDir/usr/
+          BIN=$(find AppDir/usr/bin -maxdepth 1 -type f -executable | head -1)
+          cp desktop/icons/zedsecure.png AppDir/zedsecure.png
+          cat > AppDir/zedsecure.desktop <<EOF
+          [Desktop Entry]
+          Type=Application
+          Name=ARX VPN
+          Exec=$(basename "$BIN")
+          Icon=zedsecure
+          StartupWMClass=arx-vpn-ARX VPN
+          Categories=Network;
+          Terminal=false
+          EOF
+          cat > AppDir/AppRun <<EOF
+          #!/bin/sh
+          HERE=\$(dirname "\$(readlink -f "\$0")")
+          exec "\$HERE/usr/bin/$(basename "$BIN")" "\$@"
+          EOF
+          chmod +x AppDir/AppRun
+          ARCH=${{ matrix.arch }} APPIMAGE_EXTRACT_AND_RUN=1 appimagetool --no-appstream AppDir "dist/ARX-VPN-$V-${{ matrix.arch }}.AppImage"
+
+          ( cd dist && sha256sum ARX-VPN-* > ${{ matrix.sums }} )
+          ls -lh dist
+
+      - name: The AppImage and the tarball start
+        run: |
+          set -e
+          V='${{ steps.v.outputs.name }}'
+          got=$(APPIMAGE_EXTRACT_AND_RUN=1 "dist/ARX-VPN-$V-${{ matrix.arch }}.AppImage" --version)
+          echo "AppImage: $got"
+          [ "$got" = "ARX VPN $V" ]
+          rm -rf /tmp/zs-tar && mkdir -p /tmp/zs-tar
+          tar -xzf "dist/ARX-VPN-$V-linux-${{ matrix.arch }}.tar.gz" -C /tmp/zs-tar
+          bin=$(find /tmp/zs-tar -path '*/bin/*' -type f -perm -u+x | head -1)
+          got=$("$bin" --version)
+          echo "tar.gz: $got"
+          [ "$got" = "ARX VPN $V" ]
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: app/dist/*
+          retention-days: 14
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, target: windows, arch: x86_64, sums: SHA256SUMS-windows.txt, artifact: desktop-windows }
+          - { runner: windows-11-arm, target: windows-arm64, arch: arm64, sums: SHA256SUMS-windows-arm64.txt, artifact: desktop-windows-arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: ZedSecure becomes ARX VPN
+        working-directory: .
+        shell: bash
+        run: $(command -v python3 || command -v python) brand/apply.py
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Read the version
+        id: v
+        shell: bash
+        run: echo "name=$(grep '^zedsecure.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Take every engine from its own build
+        shell: bash
+        run: ./tools/get-cores.sh ${{ matrix.target }}
+
+      - name: Check the engines the desktop launches are all here
+        shell: bash
+        run: |
+          set -e
+          dest=desktop/src/main/resources/bin/windows
+          missing=
+          extra=$([ "${{ matrix.arch }}" = x86_64 ] && echo msys-2.0.dll || true)
+          for f in xray.exe libcronet.dll zeptun.exe wintun.dll hev-socks5-tunnel.exe zeddns.exe masterdns.exe psiphon.exe openconnect/files.txt tor/files.txt tor/tor.exe tor/pt/lyrebird.exe tor/bridges_default.lst $extra; do
+            [ -e "$dest/$f" ] || missing="$missing $f"
+          done
+          [ -z "$missing" ] || { echo "::error::not bundled:$missing"; exit 1; }
+          for f in psiphon-client masterdns-client snispoof snowflake-client; do
+            [ ! -e "$dest/$f" ] || { echo "::error::bundled but never launched: $f"; exit 1; }
+          done
+
+      - name: Build the installer and the portable build
+        run: ./gradlew --warning-mode all :desktop:packageMsi :desktop:createDistributable
+
+      - name: Assemble the release files
+        shell: bash
+        run: |
+          set -e
+          V='${{ steps.v.outputs.name }}'
+          mkdir -p dist
+          cp desktop/build/compose/binaries/main/msi/*.msi "dist/ARX-VPN-$V-${{ matrix.arch }}.msi"
+          app=$(ls -d desktop/build/compose/binaries/main/app/*/ | head -1)
+          zip="dist/ARX-VPN-$V-windows-${{ matrix.arch }}.zip"
+          if command -v 7z >/dev/null 2>&1; then
+            ( cd "$(dirname "$app")" && 7z a -tzip -mx=9 "$OLDPWD/$zip" "$(basename "$app")" >/dev/null )
+          else
+            jar --create --no-manifest --file "$zip" -C "$(dirname "$app")" "$(basename "$app")"
+          fi
+          ( cd dist && sha256sum ARX-VPN-* > ${{ matrix.sums }} )
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: app/dist/*
+          retention-days: 14
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26, arch: arm64 }
+          - { runner: macos-26-intel, arch: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: ZedSecure becomes ARX VPN
+        working-directory: .
+        shell: bash
+        run: $(command -v python3 || command -v python) brand/apply.py
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Read the version
+        id: v
+        run: echo "name=$(grep '^zedsecure.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Take every engine from its own build
+        run: ./tools/get-cores.sh macos-${{ matrix.arch }}
+
+      - name: Check the engines the desktop launches are all here
+        run: |
+          set -e
+          dest=desktop/src/main/resources/bin/macos
+          missing=
+          for f in xray zeptun hev-socks5-tunnel zeddns masterdns psiphon tor/files.txt tor/tor tor/pt/lyrebird tor/bridges_default.lst; do
+            [ -e "$dest/$f" ] || missing="$missing $f"
+          done
+          [ -z "$missing" ] || { echo "::error::not bundled:$missing"; exit 1; }
+          for f in psiphon-client masterdns-client snispoof snowflake-client; do
+            [ ! -e "$dest/$f" ] || { echo "::error::bundled but never launched: $f"; exit 1; }
+          done
+
+      - name: Build the disk image
+        run: ./gradlew --warning-mode all :desktop:packageDmg
+
+      - name: Assemble the release files
+        run: |
+          set -e
+          V='${{ steps.v.outputs.name }}'
+          mkdir -p dist
+          cp desktop/build/compose/binaries/main/dmg/*.dmg "dist/ARX-VPN-$V-macos-${{ matrix.arch }}.dmg"
+          ( cd dist && shasum -a 256 ARX-VPN-* > "SHA256SUMS-macos-${{ matrix.arch }}.txt" )
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-macos-${{ matrix.arch }}
+          path: app/dist/*
+          retention-days: 14
+
+  publish:
+    needs: [apk, linux, windows, macos]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: out, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cat out/SHA256SUMS* > SHA256SUMS && rm out/SHA256SUMS*
+          (cd out && sha256sum -c ../SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --draft out/* SHA256SUMS --verify-tag --title "ARX VPN ${GITHUB_REF_NAME#app-v}" --notes-file brand/release-notes.md

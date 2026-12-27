@@ -1,0 +1,24 @@
+name: watch
+on: { schedule: [{ cron: "0 3 3 * *" }], workflow_dispatch: {} }
+permissions: { contents: write, pull-requests: write }
+concurrency: watch
+jobs:
+  radar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test radar/tests/*.mjs lists/tests/*.mjs && node radar/radar.mjs && cat radar/PROPOSALS.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Propose new projects and a newer app base, never merge them
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          offer() { # branch title body-file
+            git switch -qC "$1"; git commit -qm "$2"; git push -qf origin "$1"
+            gh pr view "$1" --json state -q .state 2>/dev/null | grep -q OPEN && gh pr edit "$1" --body-file "$3" || gh pr create --head "$1" --title "$2" --body-file "$3"
+          }
+          base=$(git rev-parse HEAD)
+          git add radar; git diff --cached --quiet || offer radar "Radar $(date -u +%Y-%m)" radar/PROPOSALS.md
+          git switch -q --detach "$base"
+          if ./app-update.sh > "$RUNNER_TEMP/app.md"; then git diff --cached --quiet || offer app-base "ZedSecure $(cat app.version)" "$RUNNER_TEMP/app.md"
+          else cat "$RUNNER_TEMP/app.md" >> "$GITHUB_STEP_SUMMARY"; echo "::warning::The newer app base has conflicts; run app-update.sh by hand"; fi
