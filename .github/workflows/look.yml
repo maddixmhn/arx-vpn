@@ -15,7 +15,7 @@ jobs:
       - run: ./tools/get-cores.sh linux
       - run: ./gradlew --console=plain :desktop:createDistributable
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool xclip imagemagick openbox libgl1-mesa-dri >/dev/null
-      - run: timeout -k 5 200 bash tools/look.sh </dev/null 2>&1 | cat
+      - run: timeout -k 5 330 bash tools/look.sh </dev/null 2>&1 | cat
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: look, path: look/, retention-days: 7 }

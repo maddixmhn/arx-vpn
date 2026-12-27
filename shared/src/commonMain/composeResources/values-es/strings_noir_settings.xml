@@ -1,8 +1,8 @@
 <resources>
-    <string name="noir_settings_design_name">Noir</string>
+    <string name="noir_settings_design_name">MSX</string>
     <string name="noir_settings_search">Buscar ajustes</string>
     <string name="noir_settings_no_results">Nada coincide con «%1$s»</string>
-    <string name="noir_settings_customize_title">Personalizar Noir</string>
+    <string name="noir_settings_customize_title">Personalizar MSX</string>
     <string name="noir_settings_customize_sub">Color, forma, animación, inicio y más</string>
     <string name="noir_settings_on">Activado</string>
     <string name="noir_settings_off">Desactivado</string>
@@ -10,7 +10,7 @@
     <string name="noir_settings_hide">Ocultar</string>
 
     <string name="noir_customize_title">Personalizar</string>
-    <string name="noir_customize_sub">Cada parte del diseño Noir</string>
+    <string name="noir_customize_sub">Cada parte del diseño MSX</string>
     <string name="noir_customize_search">Buscar opciones</string>
     <string name="noir_customize_colour">Color</string>
     <string name="noir_customize_shape">Forma</string>
@@ -114,7 +114,7 @@
     <string name="noir_customize_haptics">Vibración</string>
     <string name="noir_customize_haptics_sub">Vibraciones breves al tocar y al cambiar interruptores</string>
 
-    <string name="noir_customize_reset">Restablecer Noir</string>
-    <string name="noir_customize_reset_sub">Todas las opciones de Noir vuelven a su valor por defecto. Los demás diseños no cambian.</string>
-    <string name="noir_customize_reset_confirm">¿Restablecer Noir?</string>
+    <string name="noir_customize_reset">Restablecer MSX</string>
+    <string name="noir_customize_reset_sub">Todas las opciones de MSX vuelven a su valor por defecto. Los demás diseños no cambian.</string>
+    <string name="noir_customize_reset_confirm">¿Restablecer MSX?</string>
 </resources>

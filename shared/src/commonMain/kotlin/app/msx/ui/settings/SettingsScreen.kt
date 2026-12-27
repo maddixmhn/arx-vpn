@@ -1437,18 +1437,6 @@ private fun UiPage(
         val pixelFamily = s.appDesign == AppDesign.Pixel || oldHome
         val bentoSeeded = bentoDesign && s.bento.palette in BentoSeededPalettes
         val noirDesign = s.appDesign == AppDesign.Noir
-        SettingsGroup(title = if (glassDesign || noirDesign) stringResource(Res.string.home_design_title) else null) {
-            AppDesignPicker(
-                selected = s.appDesign,
-                onSelect = { v -> onUpdate { it.copy(appDesign = v) } },
-            )
-            if (!glassDesign) {
-                SettingsInfoRow(
-                    title = stringResource(Res.string.home_design_title),
-                    body = stringResource(Res.string.design_settings_note),
-                )
-            }
-        }
         if (glassDesign) {
             app.msx.ui.glass.GlassFooter(stringResource(Res.string.design_settings_note))
             app.msx.ui.glass.GlassAppearanceSection(s, onUpdate)

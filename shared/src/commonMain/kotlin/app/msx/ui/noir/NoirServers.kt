@@ -879,6 +879,7 @@ fun NoirServersAddSheet(
     onOpenConnect: () -> Unit,
     onIkev2: () -> Unit,
     onTor: () -> Unit,
+    onOwnServer: () -> Unit,
     onSsh: () -> Unit,
     onWarp: () -> Unit,
     onSniSpoof: () -> Unit,
@@ -894,6 +895,11 @@ fun NoirServersAddSheet(
         sheetState = rememberAppSheetState(),
     ) {
         ServersFreeHint(free)
+        ServersAddGroup(
+            Res.string.own_server_group,
+            free,
+            listOf(NoirServersAddEntry(GlassIcons.Wand, Res.string.own_server_title, onOwnServer)),
+        )
         ServersAddGroup(
             Res.string.add_group_import,
             free,

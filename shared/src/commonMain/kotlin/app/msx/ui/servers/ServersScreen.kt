@@ -381,6 +381,7 @@ fun ServersScreen(
     var showOpenConnect by remember { mutableStateOf(false) }
     var showIkev2 by remember { mutableStateOf(false) }
     var showSsh by remember { mutableStateOf(false) }
+    var showOwnServer by remember { mutableStateOf(false) }
     var showSniSpoof by remember { mutableStateOf(false) }
     var showProxyChain by remember { mutableStateOf(false) }
     var showCrossChain by remember { mutableStateOf(false) }
@@ -1738,6 +1739,10 @@ fun ServersScreen(
 
                 toastRes(Res.string.tor_added)
             },
+            onOwnServer = {
+                showAddSheet = false
+                showOwnServer = true
+            },
             onSsh = {
                 showAddSheet = false
                 showSsh = true
@@ -1831,6 +1836,18 @@ fun ServersScreen(
                 showIkev2 = false
                 repository.addIkev2(settings, name)
                 onServerActivated()
+            },
+        )
+    }
+
+    if (showOwnServer) {
+        OwnServerSheet(
+            onDismiss = { showOwnServer = false },
+            onLink = { link ->
+                showOwnServer = false
+                repository.importText(link)
+                    .onSuccess { toastRes(Res.string.own_server_done) }
+                    .onFailure { toastImportFailure(it) }
             },
         )
     }
@@ -2664,6 +2681,7 @@ private fun AddServerSheet(
     onOpenConnect: () -> Unit,
     onIkev2: () -> Unit,
     onTor: () -> Unit,
+    onOwnServer: () -> Unit,
     onSsh: () -> Unit,
     onWarp: () -> Unit,
     onSniSpoof: () -> Unit,
@@ -2674,7 +2692,7 @@ private fun AddServerSheet(
     if (app.msx.ui.noir.Noir.active) {
         app.msx.ui.noir.NoirServersAddSheet(
             onDismiss, onPasteLink, onImportFile, onScanQr, onScanQrImage, onManual, onCustom, onPsiphon, onDnsTunnel,
-            onMasterDns, onOpenConnect, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
+            onMasterDns, onOpenConnect, onIkev2, onTor, onOwnServer, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
         )
         return
     }
