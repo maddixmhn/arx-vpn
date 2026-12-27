@@ -46,7 +46,8 @@ unpack() {
   local zip=$1 dest=$2
   rm -rf "$dest"
   mkdir -p "$dest"
-  unzip -q -o "$zip" -d "$dest"
+  # GitHub's Windows machines have no unzip; Java is always there for the build.
+  if command -v unzip >/dev/null 2>&1; then unzip -q -o "$zip" -d "$dest"; else ( cd "$dest" && jar xf "$zip" ); fi
 }
 
 tor_tree() {
