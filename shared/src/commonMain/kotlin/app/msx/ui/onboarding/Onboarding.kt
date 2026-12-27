@@ -317,26 +317,18 @@ private fun WelcomeStep(settings: AppSettings, onLanguage: (AppLanguage) -> Unit
         Modifier.fillMaxSize().appVerticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        BentoCard(
-            tone = c.stageTone,
-            shape = BentoShapes.card(),
-            motif = MaterialShapes.Flower,
-            motifSize = 220.dp,
-            contentPadding = PaddingValues(22.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            MorphingBlob(
-                progress = 0.35f,
-                brush = androidx.compose.ui.graphics.SolidColor(c.lime),
-                startShape = MaterialShapes.Cookie9Sided,
-                endShape = MaterialShapes.SoftBurst,
-                modifier = Modifier.size(76.dp),
+        Box(Modifier.fillMaxWidth().height(250.dp), contentAlignment = Alignment.Center) {
+            app.msx.ui.noir.MsxWeave(c.ink, c.lime, Modifier.matchParentSize())
+            Box(
+                Modifier.background(c.ground, androidx.compose.foundation.shape.CircleShape).padding(8.dp).size(104.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape).background(c.lime),
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(Res.drawable.ic_msx_glyph), contentDescription = null, tint = c.onLime, modifier = Modifier.size(34.dp))
+                Icon(painterResource(Res.drawable.ic_msx_glyph), contentDescription = null, tint = c.onLime, modifier = Modifier.size(50.dp))
             }
-            Text(stringResource(Res.string.app_name), style = BentoType.title(40.sp), color = c.onStage)
-            Text(stringResource(Res.string.onb_welcome_body), style = BentoType.body().copy(fontSize = 15.sp, lineHeight = 22.sp), color = c.onStage.copy(alpha = 0.88f))
         }
+        Text(stringResource(Res.string.app_name), style = BentoType.title(60.sp), color = c.ink)
+        Text(stringResource(Res.string.onb_welcome_body), style = BentoType.body().copy(fontSize = 16.sp, lineHeight = 24.sp), color = c.muted)
         BentoCaption(stringResource(Res.string.onb_lang_title))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 2) {
             listOf(

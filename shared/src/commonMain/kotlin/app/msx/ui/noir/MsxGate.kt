@@ -148,7 +148,7 @@ internal fun MsxGate(
                 val ay = yLeft + slack + sway
                 val bx = mix(endX - 18.dp.toPx(), cx * 0.62f, pull)
                 val by = mix(endY + slack * 0.7f, gate, pull) + sway
-                val tone = lerp(c.text3, if (strong) c.accent else c.text, pull.coerceIn(0f, 1f))
+                val tone = lerp(if (strong) c.accent else c.text3, if (strong) c.accent else c.text, pull.coerceIn(0f, 1f))
                 val alpha = mix(0.55f, if (strong) 1f else 0.42f, pull.coerceIn(0f, 1f))
                 val stroke = Stroke((if (strong) 2.2f else 1.2f).dp.toPx(), cap = StrokeCap.Round)
                 path.reset()
@@ -180,8 +180,16 @@ internal fun MsxGate(
                 }
             }
         }
-        val fill by animateColorAsState(if (live) c.accent else c.raised2, motion.tween(420), label = "msx-eye")
-        val ink by animateColorAsState(if (live) c.onAccent else c.text, motion.tween(420), label = "msx-eye-ink")
+        val fill by animateColorAsState(when {
+                live -> c.accent
+                busy || locked || failed -> c.raised2
+                else -> c.chalk
+            }, motion.tween(420), label = "msx-eye")
+        val ink by animateColorAsState(when {
+                live -> c.onAccent
+                busy || locked || failed -> c.text
+                else -> c.onChalk
+            }, motion.tween(420), label = "msx-eye-ink")
         val edge by animateColorAsState(
             when {
                 live -> c.accent

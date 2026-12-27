@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "stopped at line $LINENO: $BASH_COMMAND" >&2' ERR
 shopt -s inherit_errexit 2>/dev/null || true # a failed download inside $( ) must stop the build, not pass on an empty name
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="${1:?android, linux, linux-arm64, windows, windows-arm64, macos-arm64 or macos-x86_64}"
