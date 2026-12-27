@@ -20,6 +20,7 @@ import androidx.annotation.RequiresApi
 import app.msx.R
 import app.msx.core.LogBus
 import app.msx.domain.config.Ikev2Auth
+import app.msx.domain.power.PowerPolicy
 import app.msx.domain.config.Ikev2Profile
 import java.io.ByteArrayInputStream
 import java.net.Inet4Address
@@ -217,13 +218,13 @@ object Ikev2Controller {
         synchronized(notifyLock) { notifying = true }
         showNotification(app, startedAt, 0, 0, 0, 0, force = true)
         metricsJob = metricsScope.launch {
-            var waitMs = app.msx.domain.power.PowerPolicy.cadence(screenOn = true).tickMs
+            var waitMs = PowerPolicy.cadence(screenOn = true).tickMs
             var wasAwake = true
             while (isActive) {
                 delay(waitMs)
                 if (activeRemark == null) break
                 val awake = runCatching { power?.isInteractive }.getOrNull() ?: true
-                waitMs = app.msx.domain.power.PowerPolicy.cadence(screenOn = awake).tickMs
+                waitMs = PowerPolicy.cadence(screenOn = awake).tickMs
                 val rx = android.net.TrafficStats.getTotalRxBytes()
                 val tx = android.net.TrafficStats.getTotalTxBytes()
 
