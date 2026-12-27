@@ -73,7 +73,7 @@ if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q '^Status: activ
 if command -v firewall-cmd >/dev/null && firewall-cmd --state >/dev/null 2>&1; then firewall-cmd -q --permanent --add-port="$P/tcp"; firewall-cmd -q --reload; fi
 ok=; for _ in 1 2 3 4 5 6 7 8; do sleep 1; [ -n "$(ss -Hltn "sport = :$P")" ] && systemctl is-active -q msx-server && { ok=1; break; }; done; [ -n "$ok" ] || die start
 case "$ADDR" in *:*) H="[$ADDR]";; *) H=$ADDR;; esac
-echo "MSX-LINK vless://$ID@$H:$P?encryption=none&flow=xtls-rprx-vision&security=reality&sni=$S&fp=chrome&pbk=$PUB&sid=$SID&type=tcp#MSX%20$ADDR"
+echo "MSX-LINK vless://$ID@$H:$P?encryption=none&flow=xtls-rprx-vision&security=reality&sni=$S&fp=chrome&pbk=$PUB&sid=$SID&type=tcp#My%20server"
 }
 # The script arrives on standard input: nothing it starts may read from there.
 main </dev/null

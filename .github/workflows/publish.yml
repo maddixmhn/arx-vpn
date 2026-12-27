@@ -1,0 +1,35 @@
+name: publish
+# Runs when the owner adds signatures/v<version>: `run` names the finished build, each .sig belongs to one APK of it.
+# The key never comes here. tools/signature.py joins signature and APK and refuses anything the owner did not sign.
+on: { push: { branches: [main, dev], paths: ["signatures/**"] } }
+permissions: { contents: write, actions: read }
+concurrency: { group: publish }
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Take the build, join the signatures, publish
+        run: |
+          set -euo pipefail
+          compgen -G "signatures/v*/run" >/dev/null || { echo "nothing signed yet"; exit 0; }
+          DIR=$(ls -d signatures/v* | sort -V | tail -1); TAG=${DIR##*/}; V=${TAG#v}; RUN=$(cat "$DIR/run")
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG is already published"; exit 0; fi
+          SHA=$(gh api "repos/$GH_REPO/actions/runs/$RUN" -q '.head_sha')
+          mkdir -p out apk
+          for a in desktop-linux desktop-linux-arm64 desktop-windows desktop-windows-arm64 desktop-macos-arm64 desktop-macos-x86_64; do
+            gh run download "$RUN" -n "$a" -D out || echo "::warning::$a is not in this build"
+          done
+          find out -type f -name 'SHA256SUMS*' -delete
+          find out -mindepth 2 -type f -exec mv -t out {} +; find out -mindepth 1 -type d -empty -delete
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for sig in "$DIR"/*.sig; do
+            abi=$(basename "$sig" .sig)
+            gh run download "$RUN" -n "android-$abi" -D apk
+            python3 tools/signature.py put "apk/MSX-$V-$abi-unsigned.apk" "$sig" "out/MSX-$V-$abi.apk"
+            "$BT/apksigner" verify --print-certs "out/MSX-$V-$abi.apk" > cert.txt; grep -qi "SHA-256 digest: $(cat signatures/certificate)" cert.txt
+          done
+          ( cd out && sha256sum MSX-* > SHA256SUMS ); ls -lh out
+          gh release create "$TAG" out/* --target "$SHA" --title "MSX $V" --notes-file .github/release-notes.md --latest

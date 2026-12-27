@@ -1,8 +1,7 @@
 name: release
-# Builds every app. A tag "v<version>" also prepares a draft release; a manual run only builds.
+# Builds every app. publish.yml turns one finished run into a release once the owner has signed its APKs.
 on:
   workflow_dispatch:
-  push: { tags: ["v*"] }
   pull_request: { paths-ignore: ["**.md", "images/**"] }
 permissions: { contents: read }
 jobs:
@@ -61,6 +60,7 @@ jobs:
           "$BT/zipalign" -f -P 16 4 /tmp/universal.apk "dist/MSX-$V-universal-unsigned.apk"
           "$BT/aapt2" dump badging "dist/MSX-$V-universal-unsigned.apk" | grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" \
             || { echo "::error::the universal APK does not carry both ARM ABIs"; exit 1; }
+          for f in dist/MSX-*.apk; do "$BT/zipalign" -c -P 16 4 "$f" || { echo "::error::$f is not aligned; signing would have to move files inside it"; exit 1; }; done
           ( cd dist && sha256sum MSX-*.apk > SHA256SUMS-android.txt )
           ls -l dist
 
@@ -69,6 +69,8 @@ jobs:
       # Most phones need only this one; alone it is a sixth of the download.
       - uses: actions/upload-artifact@v7
         with: { name: android-arm64-v8a, path: dist/*-arm64-v8a-unsigned.apk, retention-days: 30 }
+      - uses: actions/upload-artifact@v7
+        with: { name: android-armeabi-v7a, path: dist/*-armeabi-v7a-unsigned.apk, retention-days: 30 }
 
   linux:
     strategy:
@@ -299,18 +301,3 @@ jobs:
           name: desktop-macos-${{ matrix.arch }}
           path: dist/*
           retention-days: 14
-
-  publish:
-    needs: [apk, linux, windows, macos]
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-24.04
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with: { path: out, merge-multiple: true }
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          cat out/SHA256SUMS* > SHA256SUMS && rm out/SHA256SUMS*
-          (cd out && sha256sum -c ../SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" --draft out/* SHA256SUMS --verify-tag --title "MSX ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

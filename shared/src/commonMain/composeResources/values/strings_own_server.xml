@@ -18,4 +18,7 @@
     <string name="own_server_fail_download">The machine could not reach the download site or the camouflage site. Try again.</string>
     <string name="own_server_fail_other">The setup stopped before it finished. You can run it again safely.</string>
     <string name="own_server_address">Server address</string>
+    <string name="about_shot_home">One tap, and everything is through</string>
+    <string name="about_shot_own">Your own server in a minute</string>
+    <string name="about_shot_servers">Every way in, in one list</string>
 </resources>

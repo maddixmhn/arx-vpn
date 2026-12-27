@@ -18,4 +18,7 @@
     <string name="own_server_fail_download">سرور به نشانی دریافت یا سایت پوششی نرسید. دوباره امتحان کنید.</string>
     <string name="own_server_fail_other">نصب نیمه‌کاره ماند. می‌توانید با خیال راحت دوباره اجرایش کنید.</string>
     <string name="own_server_address">نشانی سرور</string>
+    <string name="about_shot_home">یک لمس، و همه‌چیز رد می‌شود</string>
+    <string name="about_shot_own">سرور خودتان در یک دقیقه</string>
+    <string name="about_shot_servers">همهٔ راه‌ها در یک فهرست</string>
 </resources>

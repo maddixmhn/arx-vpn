@@ -55,6 +55,7 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
         modifier = modifier,
     ) {
         AboutHero()
+        if (app.msx.ui.noir.Noir.active) app.msx.ui.noir.NoirAboutGallery()
         SettingsGroup(stringResource(Res.string.about_source_title)) {
             SettingsMenuRow(
                 title = stringResource(Res.string.about_source_app),
