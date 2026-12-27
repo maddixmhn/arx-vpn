@@ -1,58 +1,47 @@
-<div align="center">
+<p align="center"><img src="desktop/icons/msx.png" width="112" alt=""></p>
 
-<img src="./.github/arx-mark-dark.svg#gh-light-mode-only" width="88" alt="ARX">
-<img src="./.github/arx-mark-light.svg#gh-dark-mode-only" width="88" alt="ARX">
+# MSX
 
-# ARX VPN
-
-**Get through. Stay hidden.**
-
-One app for hard networks: every major protocol, on every platform.
-
-</div>
-
----
+**One app instead of five.** Every way through that you might need is already inside, so when one closes you switch instead of searching for another app.
 
 [فارسی](README.fa.md)
 
-![ARX VPN: servers, connected, settings](docs/images/app.png)
+![MSX connected](images/app.png)
 
-One client for Android, Windows, Linux and macOS. When one route is blocked, the next is already inside.
+## What it carries
 
-| Engine | Carries |
+| Kind | Protocols |
 |---|---|
-| Xray | VLESS with Reality, Vision and XHTTP, VMess, Trojan, Shadowsocks, Hysteria2, WireGuard, AmneziaWG |
-| sing-box | TUIC, Naive, AnyTLS, ShadowTLS, OpenVPN files |
-| WARP | Cloudflare WARP over MASQUE, registered inside the app |
-| Psiphon, Tor | No server of your own needed. Tor with obfs4, Snowflake and Conjure |
-| DNS tunnels | DNSTT, VayDNS, MasterDNS |
-| OpenConnect, IKEv2, SSH | For servers you already run |
+| Proxies | VLESS (Reality, Vision, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, Naive, AnyTLS, ShadowTLS |
+| Tunnels | WireGuard, AmneziaWG, OpenVPN, OpenConnect, IKEv2, SSH |
+| Free, no server needed | WARP, Psiphon, Tor with bridges |
+| Last resort | DNS tunnels |
 
-Android has all of them. Computers have Xray, sing-box, the DNS tunnels and SSH. Engines can run through each other, and auto-select moves the connection to the fastest server.
+- **Auto** measures your servers and moves to the fastest one when the current one fails.
+- **Chains** send one tunnel through another.
+- **Per-app routing**, sites and countries that bypass the tunnel, sharing on your local network.
+- Reads links, subscriptions, QR codes, `.ovpn` and JSON files.
 
-It reads share links, subscriptions, Hiddify and Clash links, Xray and sing-box files, `.ovpn`, Amnezia links and QR codes.
+Android has every protocol. Computers have the proxies, WireGuard, AmneziaWG, SSH, Tor, Psiphon and DNS tunnels.
 
-![First start, home, connection details](docs/images/start.png)
+## What it does not promise
 
-## Tested so far
-
-On 27 December 2026: the Android app builds for all four processor types. The Linux app was started, given a link, connected, and carried real traffic. Not tested yet: a phone, Windows, macOS, and a line inside Iran.
+No app is invisible. MSX sends no statistics, contacts only the servers, subscriptions and checks you use, and does not announce its name to them. The network can still see that you are connected to some address. Which protocol gets through depends on your operator and your server.
 
 ## Build
 
 ```sh
-python3 brand/apply.py           # on a clean checkout: the base becomes ARX VPN
-.devcontainer/build.sh           # Android, on any Linux machine with Java 21
+./tools/get-cores.sh linux && ./gradlew :desktop:run             # also: windows, macos-arm64, macos-x86_64
+./tools/get-cores.sh android && ./gradlew :app:assembleRelease
 ```
 
-| Folder | What it is |
+Java 21. The [release workflow](.github/workflows/release.yml) builds every system.
+
+| Folder | Contents |
 |---|---|
-| `app/` | The base, kept close to its source so that updates merge cleanly: ZedSecure (AGPL-3.0), release in `app.version` |
-| `brand/` | Name, mark, colours, links, version. The build stops if the old name is still visible |
-| `lists/` | Collects public servers and tests them |
-| `radar/` | Finds projects and changes worth a look |
-| `reference/nova-client/` | Nova Client (MIT), for ideas and parts |
+| `shared/` | Interface, settings, configs |
+| `android/` | Phone and TV app, VPN service |
+| `desktop/` | Windows, macOS and Linux app |
+| `tools/` | Engine download, checked against checksums |
 
-## Licence
-
-AGPL-3.0, like its base, [ZedSecure](https://github.com/CluvexStudio/ZedSecure). The complete source is `app/` and `brand/`. Credits: [app/NOTICE](app/NOTICE).
+[AGPL-3.0](LICENSE) · [Notices](NOTICE) · [Security](SECURITY.md)

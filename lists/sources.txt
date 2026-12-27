@@ -1,8 +1,0 @@
-# Public lists, one address per line. "clean" lines hold Cloudflare addresses used to revive dead entries.
-https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt
-https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt
-https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt
-https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt
-https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS.txt
-clean https://raw.githubusercontent.com/ircfspace/cf2dns/HEAD/list/ipv4.json
-clean https://raw.githubusercontent.com/ircfspace/shirokhorshid-cleanip/HEAD/v1.json
