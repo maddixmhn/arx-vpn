@@ -82,6 +82,28 @@ class SshController(
         }
     }
 
+    /** Feeds [script] to a root shell. The password goes to sudo through the encrypted channel, never on a command line. */
+    fun runAsRoot(script: String, onLine: (String) -> Unit) {
+        JSch.setConfig("CheckKexes", "")
+        JSch.setConfig("kex", KEX_ORDER)
+        val s = connect()
+        try {
+            val root = profile.username == "root"
+            val channel = s.openChannel("exec") as com.jcraft.jsch.ChannelExec
+            channel.setCommand(if (root) "bash -s" else SUDO_SHELL)
+            val input = channel.outputStream
+            val output = channel.inputStream.bufferedReader()
+            channel.connect(CONNECT_TIMEOUT_MS)
+            if (!root) input.write((profile.password + "\n").toByteArray())
+            input.write(script.toByteArray())
+            input.close()
+            output.forEachLine(onLine)
+            channel.disconnect()
+        } finally {
+            s.disconnect()
+        }
+    }
+
     private fun connect(): Session {
         val refusedTypes = LinkedHashSet<String>()
         var offered = ""
@@ -339,6 +361,9 @@ class SshController(
 
     private companion object {
         const val TAG = "Ssh"
+        /** Takes the password line itself when sudo needs none, so that line can never reach the shell as a command. */
+        const val SUDO_SHELL = "if sudo -k -n true 2>/dev/null; then IFS= read -r _; exec sudo bash -s; else exec sudo -S -k -p '' bash -s; fi"
+
         const val CONNECT_TIMEOUT_MS = 30_000
         const val PUMP_BUFFER = 16384
         const val MAX_ACCEPT_FAILURES = 20

@@ -1,8 +1,8 @@
 <resources>
-    <string name="noir_settings_design_name">نوآر</string>
+    <string name="noir_settings_design_name">MSX</string>
     <string name="noir_settings_search">جستجو در تنظیمات</string>
     <string name="noir_settings_no_results">نتیجه‌ای برای «%1$s» پیدا نشد</string>
-    <string name="noir_settings_customize_title">سفارشی‌سازی نوآر</string>
+    <string name="noir_settings_customize_title">سفارشی‌سازی MSX</string>
     <string name="noir_settings_customize_sub">رنگ، شکل، حرکت، صفحهٔ اصلی و بیشتر</string>
     <string name="noir_settings_on">روشن</string>
     <string name="noir_settings_off">خاموش</string>
@@ -10,7 +10,7 @@
     <string name="noir_settings_hide">پنهان کردن</string>
 
     <string name="noir_customize_title">سفارشی‌سازی</string>
-    <string name="noir_customize_sub">همهٔ بخش‌های طراحی نوآر</string>
+    <string name="noir_customize_sub">همهٔ بخش‌های طراحی MSX</string>
     <string name="noir_customize_search">جستجو در گزینه‌ها</string>
     <string name="noir_customize_colour">رنگ</string>
     <string name="noir_customize_shape">شکل</string>
@@ -114,7 +114,7 @@
     <string name="noir_customize_haptics">لرزش</string>
     <string name="noir_customize_haptics_sub">لرزش کوتاه هنگام لمس و تغییر کلیدها</string>
 
-    <string name="noir_customize_reset">بازنشانی نوآر</string>
-    <string name="noir_customize_reset_sub">همهٔ گزینه‌های نوآر به حالت پیش‌فرض برمی‌گردند. طراحی‌های دیگر دست نمی‌خورند.</string>
-    <string name="noir_customize_reset_confirm">نوآر بازنشانی شود؟</string>
+    <string name="noir_customize_reset">بازنشانی MSX</string>
+    <string name="noir_customize_reset_sub">همهٔ گزینه‌های MSX به حالت پیش‌فرض برمی‌گردند. طراحی‌های دیگر دست نمی‌خورند.</string>
+    <string name="noir_customize_reset_confirm">MSX بازنشانی شود؟</string>
 </resources>

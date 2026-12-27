@@ -1,18 +1,21 @@
 #!/bin/bash
-# Starts the desktop app on a virtual screen, connects it to a local test server, checks that traffic passes, takes pictures.
+# Starts the desktop app on a virtual screen, connects it to a REALITY server made by our own setup script, checks that traffic passes, takes pictures.
 mkdir -p look; export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1 MSX_SOFTWARE_RENDERING=1 XDG_CURRENT_DESKTOP=GNOME
 Xvfb :9 -screen 0 1100x940x24 >/dev/null 2>&1 & sleep 2; openbox >/dev/null 2>&1 & sleep 1
 mkdir -p /tmp/fake; printf '#!/bin/sh\n[ "$1" = get ] && echo "'"'none'"'"; exit 0\n' > /tmp/fake/gsettings; chmod +x /tmp/fake/gsettings; export PATH=/tmp/fake:$PATH
 bin=$(find desktop/build/compose/binaries/main/app -path '*/bin/*' -type f -perm -u+x | head -1); U=11111111-2222-4333-8444-555555555555
 echo '{"inbounds":[{"listen":"127.0.0.1","port":4430,"protocol":"vless","settings":{"clients":[{"id":"'$U'"}],"decryption":"none"}}],"outbounds":[{"protocol":"freedom"}]}' > /tmp/srv.json
 cp desktop/src/main/resources/bin/linux/xray /tmp/srv; chmod +x /tmp/srv; /tmp/srv run -c /tmp/srv.json >look/server.log 2>&1 &
+sudo MSX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh > /tmp/own.txt 2>&1; grep -E 'STEP|FAIL' /tmp/own.txt; LINK=$(sed -n 's/^MSX-LINK //p' /tmp/own.txt)
+[ -n "$LINK" ] && [ "$LINK" = "$(sudo MSX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh | sed -n 's/^MSX-LINK //p')" ] && echo "setup twice: same link"; systemctl is-active msx-server
 "$bin" > look/app.log 2>&1 & sleep 14
 W=$(xdotool search --onlyvisible --name '^MSX$' | head -1); [ -n "$W" ] || { import -window root look/none.png; tail -40 look/app.log; exit 1; }
 xdotool windowmove "$W" 20 40; sleep 1; eval "$(xdotool getwindowgeometry --shell "$W")"; echo "window $WIDTH x $HEIGHT"
 shot(){ import -window "$W" "look/$1.png"; }; c(){ xdotool mousemove $((X+$1)) $((Y+$2)) click 1; sleep "${3:-1.8}"; }; wheel(){ xdotool mousemove $((X+210)) $((Y+400)); for _ in $(seq "$1"); do xdotool click "${2:-5}"; done; sleep 1.2; }
 D=$((HEIGHT-50)); shot 01-start; c $((WIDTH-42)) 18; shot 02-home
-c 160 $D; shot 03-servers; printf 'vless://%s@127.0.0.1:4430?type=tcp&security=none&encryption=none#Frankfurt' $U | xclip -selection clipboard -i; xdotool key ctrl+v; sleep 2; shot 04-pasted; c 180 595; sleep 1; shot 05-added
+c 160 $D; shot 03-servers; printf 'vless://%s@127.0.0.1:4430?type=tcp&security=none&encryption=none#Frankfurt' $U | xclip -selection clipboard -i >/dev/null 2>&1; xdotool key ctrl+v; sleep 2; shot 04-pasted; c 180 595; sleep 1; shot 05-added
+if [ -n "$LINK" ]; then printf %s "$LINK" | xclip -selection clipboard -i >/dev/null 2>&1; xdotool key ctrl+v; sleep 2; shot 05b-reality; c 180 270; shot 05c-chosen; fi; c 385 36; sleep 1; shot 05d-add; xdotool key Escape; sleep 1
 c 68 $D; shot 06-ready; c $((WIDTH/2)) $((60+HEIGHT*21/100)); shot 07-tap; sleep 6
-for p in 10808; do for i in 1 2 3; do curl -s -m 40 -o /dev/null -w "through the app: %{http_code} %{speed_download} B/s\n" -x socks5h://127.0.0.1:$p "https://speed.cloudflare.com/__down?bytes=40000000" & done; done; sleep 2; shot 08-connected; sleep 1; shot 09-connected; wait $(jobs -p | tail -3); wheel 6; shot 10-below; wheel 20 4
-c 346 $D; shot 11-settings; wheel 40; shot 12-settings-end; c 254 $D; shot 13-vault
-exit 0
+for p in 10808; do for i in 1 2 3; do curl -s -m 20 -o /dev/null -w "through the app: %{http_code} %{speed_download} B/s\n" -x socks5h://127.0.0.1:$p "https://speed.cloudflare.com/__down?bytes=40000000" & done; done; sleep 2; shot 08-connected; sleep 1; shot 09-connected; sleep 12; wheel 6; shot 10-below; wheel 20 4
+c 346 $D; shot 11-settings; wheel 40; shot 12-settings-end; wheel 60 4; c 254 $D; shot 13-vault; sudo ss -Htn state established "( sport = :443 or sport = :8443 )" | wc -l | sed "s/^/connections on the REALITY port: /"
+pkill -P $$; pkill xclip; exit 0

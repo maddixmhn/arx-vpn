@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="own_server_group">Your own</string>
+    <string name="own_server_title">Build my own server</string>
+    <string name="own_server_body">Rent any small Linux server outside your country and enter its login here. MSX installs a private REALITY server on it and adds it to your list. Share it with family by link or QR code.</string>
+    <string name="own_server_password_note">Used once to log in. Never saved.</string>
+    <string name="own_server_action">Build the server</string>
+    <string name="own_server_done">Your server is ready</string>
+    <string name="own_server_step_login">Logging in</string>
+    <string name="own_server_step_check">Checking the machine</string>
+    <string name="own_server_step_download">Downloading the server</string>
+    <string name="own_server_step_keys">Making the keys on the machine</string>
+    <string name="own_server_step_start">Starting it</string>
+    <string name="own_server_fail_login">Could not log in. Check the address, port, user and password.</string>
+    <string name="own_server_fail_root">This user may not install programs. Log in as root, or as a user with sudo.</string>
+    <string name="own_server_fail_system">This machine is not supported. Use Ubuntu, Debian, Fedora or a similar Linux with systemd.</string>
+    <string name="own_server_fail_port">Ports 443, 8443, 2053 and 2087 are all in use on this machine.</string>
+    <string name="own_server_fail_download">The machine could not reach the download site or the camouflage site. Try again.</string>
+    <string name="own_server_fail_other">The setup stopped before it finished. You can run it again safely.</string>
+</resources>
