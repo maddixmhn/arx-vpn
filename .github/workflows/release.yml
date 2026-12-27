@@ -66,6 +66,9 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with: { name: android-apks, path: dist/*, retention-days: 30 }
+      # Most phones need only this one; alone it is a sixth of the download.
+      - uses: actions/upload-artifact@v7
+        with: { name: android-arm64-v8a, path: dist/*-arm64-v8a-unsigned.apk, retention-days: 30 }
 
   linux:
     strategy:
@@ -171,6 +174,8 @@ jobs:
           echo "tar.gz: $got"
           [ "$got" = "MSX $V" ]
 
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.artifact }}-appimage", path: dist/*.AppImage, retention-days: 30 }
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
