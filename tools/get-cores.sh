@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s inherit_errexit 2>/dev/null || true # a failed download inside $( ) must stop the build, not pass on an empty name
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="${1:?android, linux, linux-arm64, windows, windows-arm64, macos-arm64 or macos-x86_64}"
 CACHE="${CORES_CACHE:-$ROOT/build/cores}"
@@ -15,11 +16,11 @@ fetch() {
   dir="$CACHE/$repo/$tag"
   base="https://github.com/$repo/releases/download/$tag"
   mkdir -p "$dir"
-  [ -s "$dir/SHA256SUMS" ] || curl -fsSL --retry 3 -o "$dir/SHA256SUMS" "$base/SHA256SUMS"
+  [ -s "$dir/SHA256SUMS" ] || curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$dir/SHA256SUMS" "$base/SHA256SUMS"
   want=$(awk -v a="$asset" '$2 == a || $2 == "*" a { print $1 }' "$dir/SHA256SUMS")
   [ -n "$want" ] || { echo "$asset is not in $repo $tag" >&2; exit 1; }
   if [ ! -s "$dir/$asset" ] || [ "$(digest "$dir/$asset")" != "$want" ]; then
-    curl -fsSL --retry 3 -o "$dir/$asset" "$base/$asset"
+    curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$dir/$asset" "$base/$asset"
     [ "$(digest "$dir/$asset")" = "$want" ] || { echo "$asset from $repo $tag does not match its checksum" >&2; exit 1; }
   fi
   printf '%s\n' "$dir/$asset"
@@ -32,11 +33,11 @@ fetch_geo() {
   dir="$CACHE/$repo/$tag"
   base="https://github.com/$repo/releases/latest/download" # daily releases are deleted, so a pinned one soon breaks the build
   mkdir -p "$dir"
-  [ -s "$dir/$asset.sha256sum" ] || curl -fsSL --retry 3 -o "$dir/$asset.sha256sum" "$base/$asset.sha256sum"
+  [ -s "$dir/$asset.sha256sum" ] || curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$dir/$asset.sha256sum" "$base/$asset.sha256sum"
   want=$(awk '{ print $1; exit }' "$dir/$asset.sha256sum")
   [ -n "$want" ] || { echo "$asset has no checksum in $repo $tag" >&2; exit 1; }
   if [ ! -s "$dir/$asset" ] || [ "$(digest "$dir/$asset")" != "$want" ]; then
-    curl -fsSL --retry 3 -o "$dir/$asset" "$base/$asset"
+    curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$dir/$asset" "$base/$asset"
     [ "$(digest "$dir/$asset")" = "$want" ] || { echo "$asset from $repo $tag does not match its checksum" >&2; exit 1; }
   fi
   printf '%s\n' "$dir/$asset"
