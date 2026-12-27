@@ -86,7 +86,7 @@ internal fun OwnServerSheet(onDismiss: () -> Unit, onLink: (String) -> Unit) {
                 OutlinedTextField(
                     value = host,
                     onValueChange = { host = it.trim() },
-                    label = { Text(stringResource(Res.string.ssh_host)) },
+                    label = { Text(stringResource(Res.string.own_server_address)) },
                     placeholder = { Text("203.0.113.7") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),

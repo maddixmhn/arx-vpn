@@ -8,6 +8,10 @@
 
 ![MSX connected](images/app.png)
 
+## Build your own server
+
+Choose **Add server → Build my own server** and enter the address, user and password of any small Linux machine (Ubuntu, Debian, Fedora). MSX logs in over SSH, installs a private VLESS + REALITY server and adds it to your list. The keys are made on that machine, the password is used once and never saved, and running it again gives the same link. The script is [server.sh](shared/src/commonMain/composeResources/files/setup/server.sh); run it with `MSX_REMOVE=1` to remove everything.
+
 ## What it carries
 
 | Kind | Protocols |
