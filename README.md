@@ -6,11 +6,15 @@
 
 [فارسی](README.fa.md)
 
-![MSX connected](images/app.png)
-
 ## Download
 
-Take the newest version from [Releases](https://github.com/maddixmhn/msx/releases/latest). Most phones need `arm64-v8a.apk`; on Linux, `x86_64.AppImage` runs without installing.
+| 📱 Android | 🐧 Linux | 🪟 Windows | 🍎 Mac |
+|---|---|---|---|
+| **[Download](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-arm64-v8a.apk)** | [Download](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-x86_64.AppImage) | [Download](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-x86_64.msi) | [Apple chip](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-macos-arm64.dmg) · [Intel](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-macos-x86_64.dmg) |
+
+Other formats and older phones: [all files](https://github.com/maddixmhn/msx/releases/latest).
+
+![MSX connected](images/app.png)
 
 ## Build your own server
 
