@@ -8,6 +8,14 @@
 
 [English](README.md)
 
+## دریافت
+
+| 📱 اندروید | 🐧 لینوکس | 🪟 ویندوز | 🍎 مک |
+|---|---|---|---|
+| **[دریافت](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-arm64-v8a.apk)** | [دریافت](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-x86_64.AppImage) | [دریافت](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-x86_64.msi) | [تراشهٔ اپل](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-macos-arm64.dmg) · [اینتل](https://github.com/maddixmhn/msx/releases/download/v1.1.0/MSX-1.1.0-macos-x86_64.dmg) |
+
+قالب‌های دیگر و گوشی‌های قدیمی: [همهٔ فایل‌ها](https://github.com/maddixmhn/msx/releases/latest).
+
 ![MSX](images/app.png)
 
 - **پروکسی:** VLESS (Reality، Vision، XHTTP)، VMess، Trojan، Shadowsocks، Hysteria2، TUIC، Naive، AnyTLS، ShadowTLS
@@ -16,10 +24,6 @@
 - **راه آخر:** تونل DNS
 
 انتخاب خودکار، سرورها را می‌سنجد و اگر یکی از کار افتاد سراغ سریع‌ترین بعدی می‌رود. می‌توانید یک تونل را از داخل تونل دیگر رد کنید، برای هر برنامه مسیر جدا بگذارید و اتصال را در شبکهٔ خانگی به اشتراک بگذارید.
-
-## دریافت
-
-آخرین نسخه در [Releases](https://github.com/maddixmhn/msx/releases/latest) است. برای بیشتر گوشی‌ها `arm64-v8a.apk` و برای لینوکس `x86_64.AppImage` (بدون نصب) را بگیرید.
 
 ## ساخت سرور شخصی
 

@@ -1,10 +1,19 @@
-| System | File |
+## ⬇️ Pick one file
+
+| Your device | Download |
 |---|---|
-| Android 7 or newer, Android TV | `arm64-v8a.apk`; `armeabi-v7a.apk` for older 32-bit phones |
-| Windows 10 or newer | `.msi`, or the portable `.zip` |
-| macOS | `.dmg`: `arm64` for Apple chips, `x86_64` for Intel |
-| Linux | `.deb`, `.rpm`, `.AppImage` or `.tar.gz` |
+| 📱 **Android phone** | **[MSX for Android](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-arm64-v8a.apk)** |
+| 🐧 Linux | [MSX for Linux](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-x86_64.AppImage) (runs without installing) |
+| 🪟 Windows | [MSX for Windows](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-x86_64.msi) |
+| 🍎 Mac, Apple chip | [MSX for Mac](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-macos-arm64.dmg) |
+| 🍎 Mac, Intel | [MSX for Intel Mac](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-macos-x86_64.dmg) |
 
-The Windows and macOS files carry no paid developer certificate, so the system asks once before the first start.
+Old phone and the file does not install? Take [the 32-bit one](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-armeabi-v7a.apk).
 
-The Android files are signed by MSX. Every later version carries the same signature, so it installs over this one. `SHA256SUMS` lists the hash of every file.
+<div dir="rtl">
+
+**برای گوشی اندروید فقط ردیف اول را بزنید.** بعد از دریافت، فایل را باز کنید و اگر گوشی پرسید، اجازهٔ نصب بدهید.
+
+</div>
+
+The Android files are signed, and every later version installs over this one. Windows and macOS ask once before the first start, because the files carry no paid certificate. The list below holds the same apps in other formats; `SHA256SUMS` has the hash of each.
