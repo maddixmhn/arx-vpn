@@ -1671,7 +1671,12 @@ class ConfigRepository(private val store: KeyValueStore) {
     suspend fun updateDueSubscriptions(globalIntervalHours: Int): Int {
         var ok = 0
         dueSubscriptions(globalIntervalHours).forEach { sub ->
-            if (updateSubscription(sub.id).isSuccess) ok++
+            val nothingChosen = _activeId.value == null
+            if (updateSubscription(sub.id).isSuccess) {
+                ok++
+                // Servers that came by themselves: start with the group that looks for a working one, not with its first entry.
+                if (nothingChosen && autoSelectMembers(sub.id).size > 1) setActive(AutoSelectIds.of(sub.id))
+            }
         }
         return ok
     }

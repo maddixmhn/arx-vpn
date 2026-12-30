@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {isIP} from 'node:net';
 import {parse,split,same,rename,through,cloudflare,proxy} from './links.mjs';
 import {probe} from './probe.mjs';
+import {live} from './live.mjs';
 export async function pool(items,n,work,until=Infinity){const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<items.length&&Date.now()<until){const k=i++;out[k]=await work(items[k],k);}}));return out;}
 const shuffle=(a,r=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 /** Dead, encrypted web tunnels behind Cloudflare may still work through another Cloudflare address. */
@@ -31,8 +32,11 @@ if(process.argv[1]?.endsWith('collect.mjs')){
  const fetchList=async u=>{try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);const t=await r.text();report.push({url:u,lines:t.split('\n').length});return t;}catch(e){report.push({url:u,error:String(e.message)});return '';}};
  const proxies=await Promise.all(all.filter(l=>/^(socks5|http) /.test(l)).map(async l=>({kind:l.split(' ')[0],text:await fetchList(l.slice(l.indexOf(' ')+1).trim())})));
  const x=await collect({texts,clean,proxies,seconds:Number(process.argv[2]||50)});
+ // With an engine at hand (XRAY), "fast" means: a real page came through, twice.
+ let fast=x.good.filter(g=>g.r.level===3);
+ if(process.env.XRAY){const ends=Date.now()+Number(process.argv[3]||300)*1000,ok=[];await pool(x.good.slice(0,1500),32,async(g,i)=>{const ms=await live(g.c,20000+i,{xray:process.env.XRAY});if(ms!=null)ok.push({c:g.c,r:{...g.r,level:3,ms}});},ends);fast=ok.sort((a,b)=>a.r.ms-b.r.ms);console.log(`real traffic: ${fast.length} of ${Math.min(1500,x.good.length)}`);}
  const write=l=>l.map((g,i)=>rename(g.c,`ARX ${i+1} ${g.c.proto} ${g.r.ms}ms${g.r.level===3?'':' port only'}`)).join('\n')+'\n';
- await mkdir(at('./out'),{recursive:true});await writeFile(at('./out/proxies.txt'),x.proxies.slice(0,300).map((g,i)=>rename(g.c,`ARX low trust ${i+1} ${g.c.proto} ${g.r.ms}ms ${g.r.kbps}kB/s`)).join('\n')+'\n');await writeFile(at('./out/fast.txt'),write(x.good.filter(g=>g.r.level===3).slice(0,300)));await writeFile(at('./out/all.txt'),write(x.good));
- const summary={at:new Date().toISOString(),found:x.found,clean:clean.length,tested:x.tested,answered:x.good.length,full:x.good.filter(g=>g.r.level===3).length,revived:x.revived,proxies:x.proxies.length,sources:report};
+ await mkdir(at('./out'),{recursive:true});await writeFile(at('./out/proxies.txt'),x.proxies.slice(0,300).map((g,i)=>rename(g.c,`ARX low trust ${i+1} ${g.c.proto} ${g.r.ms}ms ${g.r.kbps}kB/s`)).join('\n')+'\n');await writeFile(at('./out/fast.txt'),write(fast.slice(0,150)));await writeFile(at('./out/all.txt'),write(x.good));
+ const summary={at:new Date().toISOString(),found:x.found,clean:clean.length,tested:x.tested,answered:x.good.length,full:fast.length,revived:x.revived,proxies:x.proxies.length,sources:report};
  await writeFile(at('./out/report.json'),JSON.stringify(summary,null,1)+'\n');console.log(JSON.stringify({...summary,sources:undefined}));for(const r of report)console.log(r.links??r.lines??r.error,r.url);
 }
