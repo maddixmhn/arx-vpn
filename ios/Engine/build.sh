@@ -18,7 +18,8 @@ print(m["Path"],m["Version"],m["Sum"])'
 }
 go mod download -json "$module@$revision" | identity > "$work/expected"
 go get "$module@$revision"
-go get golang.org/x/mobile/cmd/gomobile@v0.0.0-20261210021432-8278c22f72ca golang.org/x/mobile/cmd/gobind@v0.0.0-20261210021432-8278c22f72ca
+go get -tool golang.org/x/mobile/cmd/gomobile@v0.0.0-20261210021432-8278c22f72ca golang.org/x/mobile/cmd/gobind@v0.0.0-20261210021432-8278c22f72ca
+go mod tidy
 go mod download all
 go mod verify
 go list -m -json "$module" | identity > "$work/resolved"

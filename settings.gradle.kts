@@ -17,6 +17,8 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 dependencyResolutionManagement {
+    // Compose for iPhone is compiled with Kotlin 2.3, which 2.2 cannot read. Android and desktop keep the version of the catalog.
+    if (providers.gradleProperty("appleOnly").isPresent) versionCatalogs { create("libs") { version("kotlin", "2.3.21") } }
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
