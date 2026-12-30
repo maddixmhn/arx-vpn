@@ -1,0 +1,72 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {generateKeyPairSync,verify} from 'node:crypto'
+import {check} from '../check.mjs'
+import {envelope} from '../../tools/sign-news.mjs'
+const read=p=>readFileSync(p,'utf8')
+test('branding in UI, docs, setup and builds',()=>{
+  const bad=[]
+  for(const p of readdirSync('.',{recursive:true}).filter(p=>/\.(kt|kts|xml|md|sh|yml|properties)$/.test(p)&&!p.includes('/build/'))){
+    const text=read(p).replaceAll('MSX .zsx v2','').replaceAll('MSX_CONNS','')
+    if(/MSX|ZedSecure/.test(text)) bad.push(p)
+  }
+  assert.deepEqual(bad,[])
+})
+test('Play manifest rejects install, package discovery and missing disclosure metadata',t=>{
+  const dir=mkdtempSync(tmpdir()+'/arx-')
+  t.after(()=>rmSync(dir,{recursive:true}))
+  const file=dir+'/manifest.xml'
+  const queries=read('android/src/play/AndroidManifest.xml').match(/<queries>[^]*?<\/queries>/)[0]
+  const xml=read('android/src/main/AndroidManifest.xml').replace('<manifest ','<manifest package="app.arx.vpn" ').replace(/<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"[^>]*\/>/,queries)
+  writeFileSync(file,xml)
+  check(file)
+  for(const invalid of ['REQUEST_INSTALL_PACKAGES','QUERY_ALL_PACKAGES'].map(p=>xml.replace('<queries>', '<uses-permission android:name="android.permission.'+p+'"/><queries>')).concat(['LAUNCHER','specialUse','SPECIAL_USE_FGS_SUBTYPE','BIND_VPN_SERVICE'].map(k=>xml.replace(k,'missing')))){
+    writeFileSync(file,invalid)
+    assert.throws(()=>check(file))
+  }
+})
+test('signed bytes reject changes and unrelated signers',()=>{
+  const pair=generateKeyPairSync('ed25519')
+  const [data,sig]=envelope(readFileSync('content/feed.json'),pair.privateKey).split('.').map(v=>Buffer.from(v,'base64'))
+  assert.ok(verify(null,data,pair.publicKey,sig))
+  assert.ok(!verify(null,data,generateKeyPairSync('ed25519').publicKey,sig))
+  data[0]^=1
+  assert.ok(!verify(null,data,pair.publicKey,sig))
+})
+test('release matrix and pinned actions',()=>{
+  const y=read('.github/workflows/release.yml')
+  for(const line of y.split('\n').filter(l=>l.includes('uses:')))assert.match(line,/@[a-f0-9]{40}$/)
+  for(const task of ['assembleFullRelease','assemblePlayRelease','bundlePlayRelease','store/check.mjs','arm64-v8a armeabi-v7a x86 x86_64','.msi','.deb','.AppImage','.dmg'])assert.ok(y.includes(task))
+})
+const common='shared/src/commonMain/kotlin/app/msx/'
+test('both import schemes remain registered and readable',()=>{
+  for(const scheme of ['msx','arx']){
+    assert.ok(read('android/src/main/AndroidManifest.xml').includes('android:scheme="'+scheme+'"'))
+    assert.ok(read(common+'domain/config/MsxLink.kt').includes('"'+scheme+'://"'))
+    assert.ok(read(common+'domain/config/DeepLinkParser.kt').includes('"'+scheme+'"'))
+  }
+})
+test('Noir keeps its gate on the fixed surface and moves extras into a sheet',()=>{
+  const home=read(common+'ui/noir/NoirHome.kt')
+  const surface=home.slice(home.indexOf('val heroHeight'),home.indexOf('if (extras)'))
+  assert.match(surface,/MsxGate\(/)
+  assert.doesNotMatch(surface,/VerticalScroll/)
+  assert.match(home,/if \(extras\) \{\s+androidx.compose.material3.ModalBottomSheet/)
+})
+test('catalog defaults and Auto require explicit consent',()=>{
+  const repo=read(common+'data/config/ConfigRepository.kt')
+  assert.match(repo,/enabled = false, lowTrust = it.lowTrust/)
+  assert.match(repo,/!plain \|\| sub\?\.allowPlainAuto == true/)
+  assert.match(read(common+'domain/config/Subscription.kt'),/allowPlainAuto: Boolean = false/)
+  assert.match(read(common+'domain/model/AppSettings.kt'),/subscriptionUpdateIntervalHours: Int = 6/)
+  assert.match(repo,/it.id == _activeId.value \|\| it.subscriptionId !in lists/)
+})
+test('Play disclosure precedes planning and also guards service starts',()=>{
+  const root='android/src/main/java/app/msx/'
+  const activity=read(root+'MainActivity.kt')
+  assert.match(activity,/vpn_disclosure[^]*?AlertDialog[^]*?planner\.plan\(profile\)/)
+  assert.match(read(root+'core/MsxVpnService.kt'),/vpn_disclosure[^]*?return START_NOT_STICKY/)
+  assert.match(read(root+'platform/AndroidPlatform.kt'),/FLAVOR == "play"\) Distribution.PlayStore/)
+})

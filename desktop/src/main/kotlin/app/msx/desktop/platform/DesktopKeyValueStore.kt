@@ -60,7 +60,7 @@ class DesktopKeyValueStore(
         spared = true
         val tmp = File(file.parentFile, file.name + ".tmp")
         FileOutputStream(tmp).use { out ->
-            props.store(out, "MSX")
+            props.store(out, "ARX VPN")
             if (durable) out.fd.sync()
         }
         try {
@@ -84,8 +84,8 @@ class DesktopKeyValueStore(
             val os = System.getProperty("os.name").lowercase()
             val home = System.getProperty("user.home")
             return when {
-                os.contains("win") -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "MSX")
-                os.contains("mac") -> File("$home/Library/Application Support/MSX")
+                os.contains("win") -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "ARX VPN")
+                os.contains("mac") -> File("$home/Library/Application Support/ARX VPN")
                 else -> File(System.getenv("XDG_CONFIG_HOME") ?: "$home/.config", "msx")
             }
         }

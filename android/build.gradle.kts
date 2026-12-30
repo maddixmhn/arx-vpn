@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.msx"
+        applicationId = "app.arx.vpn"
         minSdk = 24
         targetSdk = 36
         versionCode = (project.property("msx.versionCode") as String).toInt()
@@ -32,6 +32,12 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("full") { dimension = "distribution" }
+        create("play") { dimension = "distribution" }
     }
 
     signingConfigs {

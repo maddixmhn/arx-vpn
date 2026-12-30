@@ -28,9 +28,9 @@ jobs:
           for sig in "$DIR"/*.sig; do
             abi=$(basename "$sig" .sig)
             gh run download "$RUN" -n "android-$abi" -D apk
-            python3 tools/signature.py put "apk/MSX-$V-$abi-unsigned.apk" "$sig" "out/MSX-$V-$abi.apk"
-            "$BT/apksigner" verify --print-certs "out/MSX-$V-$abi.apk" > cert.txt; grep -qi "SHA-256 digest: $(cat signatures/certificate)" cert.txt
+            python3 tools/signature.py put "apk/ARX-VPN-$V-$abi-unsigned.apk" "$sig" "out/ARX-VPN-$V-$abi.apk"
+            "$BT/apksigner" verify --print-certs "out/ARX-VPN-$V-$abi.apk" > cert.txt; grep -qi "SHA-256 digest: $(cat signatures/certificate)" cert.txt
           done
-          ( cd out && sha256sum MSX-* > SHA256SUMS ); ls -lh out
+          ( cd out && sha256sum ARX-VPN-* > SHA256SUMS ); ls -lh out
           sed "s/VERSION/$V/g" .github/release-notes.md > notes.md
-          gh release create "$TAG" out/* --target "$SHA" --title "MSX $V" --notes-file notes.md --latest
+          gh release create "$TAG" out/* --target "$SHA" --title "ARX VPN $V" --notes-file notes.md --latest

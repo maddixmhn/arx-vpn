@@ -449,7 +449,7 @@ internal fun NoirCustomizeBoardDemo(board: NoirBoard, modifier: Modifier = Modif
     val c = Noir.colors
     val m = Noir.motion
     val seen = remember { NoirCustomizeSeen() }
-    val words = remember { listOf("GATE", "MSX ", "FLAP") }
+    val words = remember { listOf("GATE", "ARX VPN ", "FLAP") }
     var index by remember { mutableIntStateOf(0) }
     val live = seen.on && m.animate
     LaunchedEffect(live, m.speed) {

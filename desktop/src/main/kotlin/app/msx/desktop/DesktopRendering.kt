@@ -33,11 +33,11 @@ object DesktopRendering {
         if (external != null) return Decision(external.uppercase().startsWith("SOFTWARE"), Source.External, automatic)
         if ("--software-rendering" in args) return Decision(true, Source.Flag, automatic)
         if ("--gpu-rendering" in args) return Decision(false, Source.Flag, automatic)
-        when (env["MSX_RENDERING"]?.trim()?.lowercase()) {
+        when (env["ARX_RENDERING"]?.trim()?.lowercase()) {
             "software" -> return Decision(true, Source.Environment, automatic)
             "gpu" -> return Decision(false, Source.Environment, automatic)
         }
-        when (env["MSX_SOFTWARE_RENDERING"]?.trim()?.lowercase()) {
+        when (env["ARX_SOFTWARE_RENDERING"]?.trim()?.lowercase()) {
             "1", "true", "yes" -> return Decision(true, Source.Environment, automatic)
             "0", "false", "no" -> return Decision(false, Source.Environment, automatic)
         }

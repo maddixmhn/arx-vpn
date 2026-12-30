@@ -14,6 +14,9 @@ object AndroidVpn {
         engine: String = app.msx.domain.config.VpnProfile.ENGINE_XRAY,
         proxyOnly: Boolean = false,
     ) {
+        if (app.msx.BuildConfig.FLAVOR == "play" &&
+            !context.getSharedPreferences("vpn_disclosure", Context.MODE_PRIVATE).getBoolean("accepted", false)
+        ) return
         VpnManager.onStarting(remark)
 
         val viaFile = configJson.length > INLINE_CONFIG_LIMIT

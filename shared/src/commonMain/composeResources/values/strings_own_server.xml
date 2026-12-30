@@ -2,7 +2,7 @@
 <resources>
     <string name="own_server_group">Your own</string>
     <string name="own_server_title">Build my own server</string>
-    <string name="own_server_body">Rent any small Linux server outside your country and enter its login here. MSX installs a private REALITY server on it and adds it to your list. Share it with family by link or QR code.</string>
+    <string name="own_server_body">Rent any small Linux server outside your country and enter its login here. ARX VPN installs a private REALITY server on it and adds it to your list. Share it with family by link or QR code.</string>
     <string name="own_server_password_note">Used once to log in. Never saved.</string>
     <string name="own_server_action">Build the server</string>
     <string name="own_server_done">Your server is ready</string>

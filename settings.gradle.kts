@@ -26,7 +26,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MSX"
+rootProject.name = "ARX VPN"
 include(":app")
 project(":app").projectDir = file("android")
 include(":shared")

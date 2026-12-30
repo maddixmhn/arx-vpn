@@ -23,11 +23,11 @@ object ServerSetup {
         var failure: String? = null
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             onStep(Step.Login)
-            runOnServer(profile, "export MSX_ADDRESS='${profile.host}'\n$script") { line ->
+            runOnServer(profile, "export ARX_ADDRESS='${profile.host}'\n$script") { line ->
                 when {
-                    line.startsWith("MSX-STEP ") -> Step.entries.firstOrNull { it.name == line.substringAfter(' ').trim() }?.let(onStep)
-                    line.startsWith("MSX-FAIL ") -> failure = line.substringAfter(' ').trim()
-                    line.startsWith("MSX-LINK ") -> link = line.substringAfter(' ').trim()
+                    line.startsWith("ARX-VPN-STEP ") -> Step.entries.firstOrNull { it.name == line.substringAfter(' ').trim() }?.let(onStep)
+                    line.startsWith("ARX-VPN-FAIL ") -> failure = line.substringAfter(' ').trim()
+                    line.startsWith("ARX-VPN-LINK ") -> link = line.substringAfter(' ').trim()
                 }
             }
         }

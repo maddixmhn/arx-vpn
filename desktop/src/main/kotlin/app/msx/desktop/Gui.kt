@@ -124,11 +124,11 @@ fun main(args: Array<String>) {
         return
     }
     if (args.firstOrNull() == "--version") {
-        println("MSX $BUILD_VERSION")
+        println("ARX VPN $BUILD_VERSION")
         return
     }
     if (!SingleInstance.claim()) {
-        println("MSX is already running; its window was brought to the front")
+        println("ARX VPN is already running; its window was brought to the front")
         return
     }
     AppInfo.versionName = BUILD_VERSION
@@ -280,15 +280,15 @@ fun main(args: Array<String>) {
                 previous = status.state
                 val notice = when {
                     status.state == ConnectionState.Connected && was != ConnectionState.Connected ->
-                        Notification("MSX", "Connected · ${status.serverName ?: "tunnel up"}", Notification.Type.Info)
+                        Notification("ARX VPN", "Connected · ${status.serverName ?: "tunnel up"}", Notification.Type.Info)
                     status.state == ConnectionState.Error ->
                         Notification(
-                            "MSX",
+                            "ARX VPN",
                             "Could not connect" + (status.error?.takeIf { it.isNotBlank() }?.let { ": ${it.take(140)}" } ?: ""),
                             Notification.Type.Error,
                         )
                     status.state == ConnectionState.Idle && was == ConnectionState.Disconnecting ->
-                        Notification("MSX", "Disconnected", Notification.Type.None)
+                        Notification("ARX VPN", "Disconnected", Notification.Type.None)
                     else -> null
                 }
                 notice?.let {
@@ -336,7 +336,7 @@ fun main(args: Array<String>) {
                 }
             }
             val tip = buildString {
-                append("MSX · ").append(statusLine)
+                append("ARX VPN · ").append(statusLine)
                 if (connected && speeds.isNotEmpty()) append("\n").append(speeds)
             }
             val active = profiles.firstOrNull { it.id == activeId }
@@ -446,7 +446,7 @@ fun main(args: Array<String>) {
                             LogBus.append("W/Desktop there is no system tray here; the window was minimized because a connection is open")
                             if (Os.current == Os.LINUX) {
                                 val gnome = System.getenv("XDG_CURRENT_DESKTOP").orEmpty().contains("GNOME", ignoreCase = true)
-                                LinuxDesktop.notify("MSX", if (gnome) "$noTrayNotice $noTrayGnomeHint" else noTrayNotice)
+                                LinuxDesktop.notify("ARX VPN", if (gnome) "$noTrayNotice $noTrayGnomeHint" else noTrayNotice)
                             }
                         }
                     }
@@ -454,7 +454,7 @@ fun main(args: Array<String>) {
                 }
             },
             visible = windowVisible,
-            title = "MSX",
+            title = "ARX VPN",
             icon = painterResource(Res.drawable.ic_msx_mark),
             resizable = false,
             state = windowState,

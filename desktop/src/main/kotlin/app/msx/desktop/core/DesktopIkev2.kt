@@ -173,9 +173,9 @@ class DesktopIkev2(
     private fun mac(): Result<Unit> {
         val installed = exec("scutil", "--nc", "list", timeoutSec = 10).second.contains("\"$NAME\"")
         if (!installed) {
-            val config = File(workDir.also { it.mkdirs() }, "MSX-IKEv2.mobileconfig").apply { writeText(macProfile()) }
+            val config = File(workDir.also { it.mkdirs() }, "ARX-VPN-IKEv2.mobileconfig").apply { writeText(macProfile()) }
             exec("open", config.absolutePath, timeoutSec = 20)
-            return fail("Install the MSX IKEv2 profile in System Settings › Privacy & Security › Profiles, then connect again")
+            return fail("Install the ARX VPN IKEv2 profile in System Settings › Privacy & Security › Profiles, then connect again")
         }
         val started = exec("scutil", "--nc", "start", NAME, timeoutSec = 20)
         if (started.first != 0) return fail("macOS did not start IKEv2: ${started.second.trim()}")
@@ -341,7 +341,7 @@ class DesktopIkev2(
     private fun fail(message: String): Result<Unit> = Result.failure(IllegalStateException(message))
 
     companion object {
-        const val NAME = "MSX IKEv2"
+        const val NAME = "ARX VPN IKEv2"
 
         fun availableHere(os: Os = Os.current): Boolean = when (os) {
             Os.LINUX -> onPath("nmcli") && STRONGSWAN_PLUGIN.any { File(it).isFile }

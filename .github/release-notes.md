@@ -2,13 +2,13 @@
 
 | Your device | Download |
 |---|---|
-| 📱 **Android phone** | **[MSX for Android](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-arm64-v8a.apk)** |
-| 🐧 Linux | [MSX for Linux](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-x86_64.AppImage) (runs without installing) |
-| 🪟 Windows | [MSX for Windows](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-x86_64.msi) |
-| 🍎 Mac, Apple chip | [MSX for Mac](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-macos-arm64.dmg) |
-| 🍎 Mac, Intel | [MSX for Intel Mac](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-macos-x86_64.dmg) |
+| 📱 **Android phone** | **[ARX VPN for Android](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-arm64-v8a.apk)** |
+| 🐧 Linux | [ARX VPN for Linux](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-x86_64.AppImage) (runs without installing) |
+| 🪟 Windows | [ARX VPN for Windows](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-x86_64.msi) |
+| 🍎 Mac, Apple chip | [ARX VPN for Mac](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-macos-arm64.dmg) |
+| 🍎 Mac, Intel | [ARX VPN for Intel Mac](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-macos-x86_64.dmg) |
 
-Old phone and the file does not install? Take [the 32-bit one](https://github.com/maddixmhn/msx/releases/download/vVERSION/MSX-VERSION-armeabi-v7a.apk).
+Old phone and the file does not install? Take [the 32-bit one](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-armeabi-v7a.apk).
 
 <div dir="rtl">
 

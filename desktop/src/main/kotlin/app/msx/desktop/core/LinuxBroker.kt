@@ -16,7 +16,7 @@ object LinuxBroker {
         "/run/wrappers/bin:/run/current-system/sw/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
     const val HOME_DIR = "/var/lib/msx"
     const val TUN_NAME = "msx0"
-    const val HELLO = "MSX_BROKER"
+    const val HELLO = "ARX_BROKER"
     private const val LABEL = "root"
     private const val PKEXEC_DISMISSED = 126
     private const val PKEXEC_REFUSED = 127
@@ -91,7 +91,7 @@ object LinuxBroker {
                 }
                 Outcome.Dismissed -> return false
                 Outcome.Refused -> {
-                    println("[$LABEL] polkit did not authorise this account; MSX will ask for the sudo password itself from now on")
+                    println("[$LABEL] polkit did not authorise this account; ARX VPN will ask for the sudo password itself from now on")
                     setPrefersSudo()
                 }
                 Outcome.Failed -> return false

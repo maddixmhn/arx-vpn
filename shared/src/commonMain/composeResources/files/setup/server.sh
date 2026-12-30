@@ -1,13 +1,13 @@
 #!/bin/bash
 # Sets up a private VLESS + REALITY server on the owner's own machine. Keys are made here and never leave except in
-# the link printed at the end. Running it again changes nothing and prints the same link. Remove with: MSX_REMOVE=1
+# the link printed at the end. Running it again changes nothing and prints the same link. Remove with: ARX_REMOVE=1
 set -u; umask 077
 main() {
-D=/opt/msx; U=/etc/systemd/system/msx-server.service; ADDR=${MSX_ADDRESS:-}
-say() { echo "MSX-STEP $1"; }; die() { echo "MSX-FAIL $1"; exit 1; }
+D=/opt/arx-vpn; U=/etc/systemd/system/arx-vpn-server.service; ADDR=${ARX_ADDRESS:-}
+say() { echo "ARX-VPN-STEP $1"; }; die() { echo "ARX-VPN-FAIL $1"; exit 1; }
 [ "$(id -u)" = 0 ] || die root
 [ -d /run/systemd/system ] || die system
-if [ "${MSX_REMOVE:-}" = 1 ]; then systemctl disable --now msx-server >/dev/null 2>&1; rm -f "$U"; rm -rf "$D"; systemctl daemon-reload; say removed; exit 0; fi
+if [ "${ARX_REMOVE:-}" = 1 ]; then systemctl disable --now arx-vpn-server >/dev/null 2>&1; rm -f "$U"; rm -rf "$D"; systemctl daemon-reload; say removed; exit 0; fi
 [ -n "$ADDR" ] || die address
 case "$(uname -m)" in x86_64) A=64;; aarch64|arm64) A=arm64-v8a;; *) die system;; esac
 say check
@@ -35,7 +35,7 @@ if [ ! -s "$D/config.json" ] || [ ! -s "$D/public" ] || [ ! -x "$D/core" ]; then
   done; [ -n "$S" ] || die site
   ID=$("$D/core" uuid); K=$("$D/core" x25519); PRV=$(awk 'tolower($0) ~ /^private ?key:/ {print $NF}' <<<"$K"); PUB=$(awk 'tolower($0) ~ /^(public ?key|password)/ {print $NF; exit}' <<<"$K"); SID=$(openssl rand -hex 8)
   [ -n "$ID" ] && [ ${#PRV} -ge 40 ] && [ ${#PUB} -ge 40 ] || die keys
-  id msx-server >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin msx-server || die system
+  id arx-vpn-server >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin arx-vpn-server || die system
   cat > "$D/config.json" <<J
 {"log":{"access":"none","loglevel":"warning"},
  "inbounds":[{"port":$P,"protocol":"vless","settings":{"clients":[{"id":"$ID","flow":"xtls-rprx-vision"}],"decryption":"none"},
@@ -43,18 +43,18 @@ if [ ! -s "$D/config.json" ] || [ ! -s "$D/public" ] || [ ! -x "$D/core" ]; then
  "outbounds":[{"protocol":"freedom"},{"protocol":"blackhole","tag":"block"}],
  "routing":{"rules":[{"type":"field","ip":["127.0.0.0/8","10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","::1/128","fc00::/7","fe80::/10"],"outboundTag":"block"}]}}
 J
-  chown root:msx-server "$D/config.json"; chmod 640 "$D/config.json"
+  chown root:arx-vpn-server "$D/config.json"; chmod 640 "$D/config.json"
   echo "$ID $P $S $PUB $SID" > "$D/public"
 fi
 read -r ID P S PUB SID < "$D/public"
 say start
 cat > "$U" <<J
 [Unit]
-Description=MSX private server
+Description=ARX VPN private server
 After=network-online.target
 Wants=network-online.target
 [Service]
-User=msx-server
+User=arx-vpn-server
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 NoNewPrivileges=yes
@@ -68,12 +68,12 @@ LimitNOFILE=65535
 [Install]
 WantedBy=multi-user.target
 J
-chmod 644 "$U"; systemctl daemon-reload; systemctl enable msx-server >/dev/null 2>&1; systemctl restart msx-server || die start
+chmod 644 "$U"; systemctl daemon-reload; systemctl enable arx-vpn-server >/dev/null 2>&1; systemctl restart arx-vpn-server || die start
 if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q '^Status: active'; then ufw allow "$P/tcp" >/dev/null; fi
 if command -v firewall-cmd >/dev/null && firewall-cmd --state >/dev/null 2>&1; then firewall-cmd -q --permanent --add-port="$P/tcp"; firewall-cmd -q --reload; fi
-ok=; for _ in 1 2 3 4 5 6 7 8; do sleep 1; [ -n "$(ss -Hltn "sport = :$P")" ] && systemctl is-active -q msx-server && { ok=1; break; }; done; [ -n "$ok" ] || die start
+ok=; for _ in 1 2 3 4 5 6 7 8; do sleep 1; [ -n "$(ss -Hltn "sport = :$P")" ] && systemctl is-active -q arx-vpn-server && { ok=1; break; }; done; [ -n "$ok" ] || die start
 case "$ADDR" in *:*) H="[$ADDR]";; *) H=$ADDR;; esac
-echo "MSX-LINK vless://$ID@$H:$P?encryption=none&flow=xtls-rprx-vision&security=reality&sni=$S&fp=chrome&pbk=$PUB&sid=$SID&type=tcp#My%20server"
+echo "ARX-VPN-LINK vless://$ID@$H:$P?encryption=none&flow=xtls-rprx-vision&security=reality&sni=$S&fp=chrome&pbk=$PUB&sid=$SID&type=tcp#My%20server"
 }
 # The script arrives on standard input: nothing it starts may read from there.
 main </dev/null

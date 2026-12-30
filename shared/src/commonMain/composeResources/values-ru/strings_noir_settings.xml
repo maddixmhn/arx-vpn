@@ -1,8 +1,8 @@
 <resources>
-    <string name="noir_settings_design_name">MSX</string>
+    <string name="noir_settings_design_name">ARX VPN</string>
     <string name="noir_settings_search">Поиск настроек</string>
     <string name="noir_settings_no_results">Ничего не найдено по запросу «%1$s»</string>
-    <string name="noir_settings_customize_title">Настроить MSX</string>
+    <string name="noir_settings_customize_title">Настроить ARX VPN</string>
     <string name="noir_settings_customize_sub">Цвет, форма, анимация, главный экран и другое</string>
     <string name="noir_settings_on">Вкл.</string>
     <string name="noir_settings_off">Выкл.</string>
@@ -10,7 +10,7 @@
     <string name="noir_settings_hide">Скрыть</string>
 
     <string name="noir_customize_title">Настройка</string>
-    <string name="noir_customize_sub">Все части оформления MSX</string>
+    <string name="noir_customize_sub">Все части оформления ARX VPN</string>
     <string name="noir_customize_search">Поиск параметров</string>
     <string name="noir_customize_colour">Цвет</string>
     <string name="noir_customize_shape">Форма</string>
@@ -114,7 +114,7 @@
     <string name="noir_customize_haptics">Виброотклик</string>
     <string name="noir_customize_haptics_sub">Лёгкая вибрация при нажатиях и переключениях</string>
 
-    <string name="noir_customize_reset">Сбросить MSX</string>
-    <string name="noir_customize_reset_sub">Все параметры MSX вернутся к исходным. Другие оформления не изменятся.</string>
-    <string name="noir_customize_reset_confirm">Сбросить MSX?</string>
+    <string name="noir_customize_reset">Сбросить ARX VPN</string>
+    <string name="noir_customize_reset_sub">Все параметры ARX VPN вернутся к исходным. Другие оформления не изменятся.</string>
+    <string name="noir_customize_reset_confirm">Сбросить ARX VPN?</string>
 </resources>

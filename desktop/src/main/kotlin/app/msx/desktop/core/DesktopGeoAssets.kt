@@ -82,8 +82,8 @@ object DesktopGeoAssets : GeoAssets {
     private fun dataDir(): File {
         val home = System.getProperty("user.home")
         return when (Os.current) {
-            Os.WINDOWS -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "MSX")
-            Os.MACOS -> File("$home/Library/Application Support/MSX")
+            Os.WINDOWS -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "ARX VPN")
+            Os.MACOS -> File("$home/Library/Application Support/ARX VPN")
             else -> File(System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() } ?: "$home/.local/share", "msx")
         }
     }

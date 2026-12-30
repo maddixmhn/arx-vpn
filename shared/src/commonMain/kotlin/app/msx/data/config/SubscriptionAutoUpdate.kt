@@ -38,7 +38,8 @@ object SubscriptionAutoUpdate {
 
     fun startTest(repository: ConfigRepository, plan: AfterUpdate): Boolean {
         if (!plan.test || PingCoordinator.progress.value != null) return false
-        val profiles = repository.profiles.value
+        val disabled = repository.subscriptions.value.filterNot { it.enabled }.map { it.id }.toSet()
+        val profiles = repository.profiles.value.filterNot { it.subscriptionId in disabled }
         if (profiles.isEmpty()) return false
         PingCoordinator.start(
             profiles = profiles,
@@ -57,7 +58,7 @@ object SubscriptionAutoUpdate {
 
     fun afterTest(repository: ConfigRepository, removeInvalid: Boolean, sort: Boolean) {
         val reachable = repository.profiles.value.any { (it.lastPingMs ?: 0) > 0 }
-        if (removeInvalid && reachable) repository.removeInvalid()
+        if (removeInvalid && reachable) repository.removeInvalid(subscribedOnly = true)
         if (sort) repository.sortByTestResults()
     }
 }

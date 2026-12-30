@@ -9,20 +9,20 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 object PlayStore {
-    const val PACKAGE = "app.msx"
+    const val PACKAGE = "app.arx.vpn"
 
     const val MARKET_URL = "market://details?id=$PACKAGE"
     const val WEB_URL = "https://play.google.com/store/apps/details?id=$PACKAGE"
 
     fun listingUrl(lang: String): String = "$WEB_URL&hl=$lang"
 
-    const val SIGNING_CERT_SHA256 = "4a54234609158a2cbb07b30f024751c236dbcf55242aed7b0fd1cd3a7d0d98ec"
+
 }
 
 enum class Distribution { PlayStore, GitHub }
 
 object GitHubReleases {
-    const val REPO = "maddixmhn/msx"
+    const val REPO = "maddixmhn/arx-vpn"
 
     const val PROJECT_URL = "https://github.com/$REPO"
 
@@ -91,7 +91,7 @@ object UpdateChecker {
             name to url
         }.toMap()
         val apk = if (abis.isEmpty()) null else {
-            (abis.map { "MSX-$version-$it.apk" } + "MSX-$version-universal.apk")
+            (abis.map { "ARX-VPN-$version-$it.apk" } + "ARX-VPN-$version-universal.apk")
                 .firstNotNullOfOrNull { assets[it] }
         }
         return UpdateInfo(

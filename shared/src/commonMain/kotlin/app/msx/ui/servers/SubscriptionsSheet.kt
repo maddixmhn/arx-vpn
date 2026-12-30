@@ -112,6 +112,12 @@ fun SubscriptionsPanel(
     val scope = rememberCoroutineScope()
     val noir = app.msx.ui.noir.Noir.active
     val subs by repository.subscriptions.collectAsStateWithLifecycle()
+    val profiles by repository.profiles.collectAsStateWithLifecycle()
+    var feed by remember { mutableStateOf<app.msx.data.config.SignedFeed?>(null) }
+    LaunchedEffect(repository) {
+        feed = app.msx.data.config.fetchFeed()
+        feed?.let { repository.offerSources(it.sources) }
+    }
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var userAgent by remember { mutableStateOf("") }
@@ -138,6 +144,7 @@ fun SubscriptionsPanel(
             )
         }
 
+        feed?.news?.get(stringResource(Res.string.feed_locale))?.takeIf { it.isNotBlank() }?.let { Text(it) }
         SectionTitle(stringResource(Res.string.subs_add))
         OutlinedTextField(
             value = name,
@@ -249,6 +256,21 @@ fun SubscriptionsPanel(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                           Column {
+                            val members = profiles.filter { it.subscriptionId == sub.id }
+                            if (sub.lowTrust || members.any {
+                                (it.source as? app.msx.domain.config.ProfileSource.Link)?.link?.substringBefore(':')?.lowercase() in setOf("socks", "socks5", "http")
+                            }) {
+                                Text(stringResource(Res.string.source_warning), Modifier.padding(12.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(Res.string.source_allow), Modifier.weight(1f).padding(12.dp))
+                                    Switch(checked = sub.allowPlainAuto, onCheckedChange = { repository.allowPlainAuto(sub.id, it) })
+                                }
+                            }
+                            if (sub.url.isNotBlank()) {
+                                val ago = app.msx.ui.bento.bentoUpdatedAgo(sub.lastUpdated)
+                                val count = members.count { (it.lastPingMs ?: 0) > 0 }
+                                Text(listOfNotNull(ago, stringResource(Res.string.source_working, count)).joinToString(" · "), Modifier.padding(horizontal = 12.dp))
+                            }
                             Row(
                                 Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,

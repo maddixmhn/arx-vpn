@@ -8,7 +8,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 @OptIn(ExperimentalEncodingApi::class)
 object MsxLink {
-    const val SCHEME = "msx://"
+    const val SCHEME = "arx://"
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -24,7 +24,7 @@ object MsxLink {
         @SerialName("m") val members: List<String> = emptyList(),
     )
 
-    fun isMsxLink(text: String): Boolean = text.trim().startsWith(SCHEME, ignoreCase = true)
+    fun isMsxLink(text: String): Boolean = text.trim().startsWith(SCHEME, ignoreCase = true) || text.trim().startsWith("msx://", ignoreCase = true)
 
     fun build(name: String, source: ProfileSource, members: List<String> = emptyList()): String? {
         val payload = runCatching {
