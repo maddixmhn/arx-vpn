@@ -11,6 +11,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: lists }
       - run: gh release download engines-1 -p xray-linux -p SHA256SUMS -D engine; cd engine; grep ' xray-linux$' SHA256SUMS | sha256sum -c -; chmod +x xray-linux
+      - name: Restore source history
+        run: |
+          if ! gh release view lists --json assets --jq '.assets[].name' > assets; then
+            gh release create lists --prerelease --latest=false --title "Public server lists" --notes "Checked every six hours."
+          fi
+          if grep -Fxq report.json assets; then
+            gh release download lists -p report.json
+          fi
       - env: { XRAY: "${{ github.workspace }}/engine/xray-linux" }
-        run: node lists/collect.mjs 90 300; test -s lists/out/fast.txt
-      - run: gh release view lists >/dev/null 2>&1 || gh release create lists --prerelease --latest=false --title "Public server lists" --notes "Replaced every six hours."; gh release upload lists lists/out/* --clobber
+        run: |
+          history=()
+          if [[ -f report.json ]]; then history=(report.json); fi
+          node lists/collect.mjs 90 300 "${history[@]}"
+      - name: Keep the last good copy of each empty list
+        run: |
+          gh release upload lists lists/out/report.json --clobber
+          for name in fast.txt all.txt proxies.txt; do
+            if [[ -f lists/out/$name ]] && grep -q '[^[:space:]]' "lists/out/$name"; then
+              gh release upload lists "lists/out/$name" --clobber
+            else
+              echo "No verified entries for $name. Kept the previous asset." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
