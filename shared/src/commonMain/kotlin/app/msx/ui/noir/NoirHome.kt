@@ -253,7 +253,12 @@ internal fun NoirHome(
             flashKey++
         } else if (state == ConnectionState.Error && before != ConnectionState.Error) {
             haptics.reject()
+            extras = true
         }
+    }
+    val liveFault = if (live) info.fault else null
+    LaunchedEffect(liveFault != null) {
+        if (liveFault != null) extras = true
     }
 
     val down = remember { mutableStateListOf<Float>() }
@@ -329,6 +334,7 @@ internal fun NoirHome(
             val bottom = contentPadding.calculateBottomPadding()
             val blocks = prefs.shownBlocks
             val boardFirst = blocks.firstOrNull() == NoirBlock.Board
+            val speedOnHome = NoirBlock.Speed in blocks && maxHeight >= 740.dp
             val heroHeight = (maxHeight * 0.42f).coerceIn(240.dp, 380.dp)
             Column(
                 Modifier
@@ -390,6 +396,17 @@ internal fun NoirHome(
                         onClick = onBrowseConfigs,
                         modifier = Modifier.rise(3).tourTargetInPage(TourTargets.CONFIG_CARD),
                     )
+                    if (speedOnHome) {
+                        Spacer(Modifier.height(16.dp))
+                        MsxTape(
+                            down = ui.downloadBps,
+                            up = ui.uploadBps,
+                            totalDown = ui.totalDownload,
+                            totalUp = ui.totalUpload,
+                            live = live,
+                            modifier = Modifier.rise(4).tourTargetInPage(TourTargets.TRAFFIC),
+                        )
+                    }
                     androidx.compose.material3.TextButton(onClick = { extras = true }) {
                         Text(detailsLabel, color = c.text)
                     }
@@ -462,7 +479,7 @@ internal fun NoirHome(
                                                     modifier = Modifier.rise(order),
                                                 )
                                             }
-                                            NoirBlock.Speed -> {
+                                            NoirBlock.Speed -> if (!speedOnHome) {
                                                 Spacer(Modifier.height(20.dp))
                                                 MsxTape(
                                                     down = ui.downloadBps,

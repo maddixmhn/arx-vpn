@@ -57,7 +57,12 @@ test('Noir keeps its gate on the fixed surface and moves extras into a sheet',()
 })
 test('catalog defaults and Auto require explicit consent',()=>{
   const repo=read(common+'data/config/ConfigRepository.kt')
-  assert.match(repo,/enabled = false, lowTrust = it.lowTrust/)
+  // tested public lists may start switched on; plain proxies never do, whatever the list says
+  assert.match(repo,/enabled = it\.on && !it\.lowTrust, lowTrust = it\.lowTrust/)
+  assert.match(repo,/_subscriptions\.value\.map \{ it\.url \} \+ offered/)
+  const feed=JSON.parse(read('content/feed.json'))
+  assert.ok(feed.sources.some(x=>x.lowTrust))
+  assert.ok(feed.sources.every(x=>!(x.lowTrust&&x.on)))
   assert.match(repo,/!plain \|\| sub\?\.allowPlainAuto == true/)
   assert.match(read(common+'domain/config/Subscription.kt'),/allowPlainAuto: Boolean = false/)
   assert.match(read(common+'domain/model/AppSettings.kt'),/subscriptionUpdateIntervalHours: Int = 6/)

@@ -6,7 +6,8 @@
   "sources": [
     {
       "name": "ARX",
-      "url": "https://github.com/maddixmhn/arx-vpn/releases/download/lists/fast.txt"
+      "url": "https://github.com/maddixmhn/arx-vpn/releases/download/lists/fast.txt",
+      "on": true
     },
     {
       "name": "Public",
@@ -19,35 +20,43 @@
     },
     {
       "name": "Public · Patterniha",
-      "url": "https://raw.githubusercontent.com/patterniha/Free-Configs/refs/heads/main/configs.txt"
+      "url": "https://raw.githubusercontent.com/patterniha/Free-Configs/refs/heads/main/configs.txt",
+      "on": true
     },
     {
       "name": "Public · Anonymous",
-      "url": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt"
+      "url": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt",
+      "on": true
     },
     {
       "name": "Public · Mahsa MCI",
-      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt"
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt",
+      "on": true
     },
     {
       "name": "Public · Mahsa MTN",
-      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt"
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt",
+      "on": true
     },
     {
       "name": "Public · barry-far",
-      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt"
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
+      "on": true
     },
     {
       "name": "Public · V2RayAggregator",
-      "url": "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt"
+      "url": "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt",
+      "on": true
     },
     {
       "name": "Public · 0xRadikal Iran",
-      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt"
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt",
+      "on": true
     },
     {
       "name": "Public · morpheusadam Iran",
-      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified-iran.txt"
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified-iran.txt",
+      "on": true
     },
     {
       "name": "Public · FreeHarbor",

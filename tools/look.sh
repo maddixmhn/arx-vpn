@@ -1,5 +1,7 @@
 #!/bin/bash
 # Starts the desktop app on a virtual screen, connects it to a REALITY server made by our own setup script, checks that traffic passes, takes pictures.
+# The pictures need a quiet, empty app: public sources stay unreachable here
+grep -q 'raw.githubusercontent.com' /etc/hosts || echo '127.0.0.1 raw.githubusercontent.com' | sudo tee -a /etc/hosts >/dev/null
 mkdir -p look; export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1 ARX_SOFTWARE_RENDERING=1 XDG_CURRENT_DESKTOP=GNOME
 Xvfb :9 -screen 0 1100x940x24 >/dev/null 2>&1 & sleep 2; openbox >/dev/null 2>&1 & sleep 1
 mkdir -p /tmp/fake; printf '#!/bin/sh\n[ "$1" = get ] && echo "'"'none'"'"; exit 0\n' > /tmp/fake/gsettings; chmod +x /tmp/fake/gsettings; export PATH=/tmp/fake:$PATH

@@ -1318,10 +1318,13 @@ class ConfigRepository(private val store: KeyValueStore) {
     )
 
     internal fun offerSources(sources: List<FeedSource>) {
-        val known = _subscriptions.value.map { it.url }.toMutableSet()
+        // Each address is offered once: a source that somebody deleted does not come back.
+        val offered = getExtra(OFFERED_SOURCES).orEmpty().lines().filter { it.isNotBlank() }.toSet()
+        val known = (_subscriptions.value.map { it.url } + offered).toMutableSet()
         val fresh = sources.filter { known.add(it.url) }.map {
-            Subscription(id = newId(), name = it.name, url = it.url, enabled = false, lowTrust = it.lowTrust)
+            Subscription(id = newId(), name = it.name, url = it.url, enabled = it.on && !it.lowTrust, lowTrust = it.lowTrust)
         }
+        putExtra(OFFERED_SOURCES, (offered + sources.map { it.url }).joinToString("\n"))
         if (fresh.isNotEmpty()) {
             _subscriptions.update { it + fresh }
             persistSubscriptions()
@@ -1836,6 +1839,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_PROFILES = "profiles"
         private const val KEY_PROFILES_UNREAD = "profiles_unread"
         private const val KEY_SUBS = "subscriptions"
+        private const val OFFERED_SOURCES = "offered_sources"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
         private const val STAGING = "staging:"
