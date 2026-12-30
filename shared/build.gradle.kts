@@ -34,6 +34,7 @@ kotlin {
                 implementation(libs.snakeyaml.engine)
             }
         }
+        getByName("commonTest") { dependencies { implementation(kotlin("test")) } }
         getByName("commonMain") {
             dependencies {
                 implementation(libs.compose.runtime)
