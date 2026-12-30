@@ -17,7 +17,7 @@ The Apple build selects a small shared source set with its own Compose entry poi
 
 ## Without an Apple account
 
-Run the **iOS** workflow on an Apple silicon macOS runner. The simulator job has no engine dependency. It builds the Compose framework, runs the Swift import checks and the shared simulator tests, then uses XCTest to tap through Home, Servers, Sources and Settings in English and Persian. Download **ios-screens** and inspect all 16 pictures. Check that the entire Home fits on the SE, Persian reads right to left and the large phone has the same controls. The simulator cannot prove a tunnel. The device job verifies the engine archive and builds an unsigned archive separately.
+Run the **iOS** workflow on an Apple silicon macOS runner. The simulator job has no engine dependency. It builds the Compose framework, runs the Swift import checks and the shared simulator tests, then uses XCTest to tap through Home, Servers, Sources and Settings in English and Persian. Download **ios-screens** and inspect all 16 pictures. Check that the entire Home fits on the SE, Persian reads right to left and the large phone has the same controls. The simulator cannot prove a tunnel. The device job verifies the engine archive and builds an unsigned archive separately. On a successful run, **ios-simulator-arm64-preview** contains the tested ARM64 simulator app ZIP and **ios-device-unsigned-preview** contains the unsigned device Xcode archive ZIP, with build identity manifests and SHA-256 digests. Neither is installable on a physical iPhone or iPad.
 
 From the repository root on an Apple silicon Mac with Xcode, an iOS runtime, Java 17 and XcodeGen, run:
 
@@ -31,6 +31,12 @@ bash ios/screens.sh
 For a device build, put Engine.zip and Engine.zip.sha256 from the same **apple-engine** artifact in ios/ and run `bash ios/build.sh device`. Open ios/Arx.xcodeproj. Use the archive command in ios.yml for an unsigned build. The simulator and device scripts regenerate the same project for different architectures.
 
 The engine job resolves the [official Xray revision](https://github.com/XTLS/Xray-core/commit/cb0b20ee851d7fd68a903756b0c6ae3cd6486349) through Go's checksum database, compares its authenticated version and checksum with the final dependency graph, verifies the module cache and saves go.sum. The zip checksum checks transport within the run. An independently reviewed, committed module checksum is still needed for offline pin verification. The build extracts the existing public feed verification material. It never needs a feed signing credential.
+
+## Draft a GitHub engineering preview
+
+After the iOS changes and preview workflow are reviewed and merged, manually run **iOS** from `main`. Record that successful run ID and its exact 40-character commit SHA. Then, if you want to prepare a GitHub Releases preview, manually run **iOS engineering preview draft** from `main` with those two values. The publisher accepts only a successful manually dispatched iOS run from this repository's `main`, verifies both ZIPs and their build manifests against that run and attempt, and creates a draft prerelease using a dedicated `ios-preview-` tag. It never publishes or replaces a release, touches a regular `v*` release, signs an app, or uploads to TestFlight. Review the draft before choosing whether to publish.
+
+The simulator ZIP is for Xcode on an Apple silicon Mac and omits the packet tunnel. The unsigned device `.xcarchive.zip` is a developer build output, not a distributable `.ipa`. Do not describe either as an iPhone download. The existing **iOS TestFlight** workflow remains separate and needs an authorized Apple organization account, app and extension identifiers, signing permissions, provisioning and the real-device checks described below.
 
 ## What to try
 

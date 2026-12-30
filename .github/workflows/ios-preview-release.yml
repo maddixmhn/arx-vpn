@@ -1,0 +1,68 @@
+name: iOS engineering preview draft
+# The owner may manually draft a clearly labelled non-device-installable release
+# after a successful, reviewed main-branch iOS workflow run. No signing or upload to Apple.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed manual iOS build run ID on main
+        required: true
+        type: string
+      commit_sha:
+        description: Exact reviewed 40-character main commit from that run
+        required: true
+        type: string
+permissions: { actions: read, contents: read }
+concurrency: { group: ios-preview-release }
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { actions: read, contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN: ${{ inputs.run_id }}
+      EXPECTED_SHA: ${{ inputs.commit_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify reviewed build provenance and prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ && "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN" > "$RUNNER_TEMP/build-run.json"
+          jq -e --arg repo "$GH_REPO" --arg sha "$EXPECTED_SHA" '
+            .repository.full_name == $repo and .head_repository.full_name == $repo and
+            .path == ".github/workflows/ios.yml" and .event == "workflow_dispatch" and
+            .head_branch == "main" and .head_sha == $sha and
+            .status == "completed" and .conclusion == "success"
+          ' "$RUNNER_TEMP/build-run.json" >/dev/null
+          ATTEMPT=$(jq -er '.run_attempt' "$RUNNER_TEMP/build-run.json")
+          gh run download "$BUILD_RUN" -n ios-simulator-arm64-preview -D "$RUNNER_TEMP/simulator"
+          gh run download "$BUILD_RUN" -n ios-device-unsigned-preview -D "$RUNNER_TEMP/device"
+          python3 ios/preview_artifacts.py verify "$EXPECTED_SHA" "$BUILD_RUN" "$ATTEMPT" "$RUNNER_TEMP/simulator" "$RUNNER_TEMP/device" "$RUNNER_TEMP/release"
+      - name: Create draft engineering prerelease only
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="ios-preview-${EXPECTED_SHA:0:12}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "A release for this preview already exists; refusing to replace it."
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/preview-notes.md" <<EOF
+          **Engineering preview only. Neither archive is installable on a physical iPhone or iPad.**
+
+          - Simulator ARM64 .app ZIP: for Xcode on an Apple silicon Mac, without the packet tunnel extension. It cannot test a real VPN tunnel.
+          - Device .xcarchive ZIP: built without device signing. It is not an IPA or distributable iOS release.
+          - Real-device testing, Apple organization entitlements, signing, and provisioning are still required before a production release. The separate iOS TestFlight workflow is not run by this workflow.
+
+          Source commit: \`$EXPECTED_SHA\`
+          Successful build: https://github.com/$GH_REPO/actions/runs/$BUILD_RUN
+          Check SHA256SUMS-ios.txt before using the archives.
+          EOF
+          gh release create "$TAG" "$RUNNER_TEMP/release/"* --draft --prerelease --latest=false --target "$EXPECTED_SHA" --title "ARX VPN iOS engineering preview (${EXPECTED_SHA:0:12})" --notes-file "$RUNNER_TEMP/preview-notes.md"
