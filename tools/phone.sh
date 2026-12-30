@@ -3,6 +3,9 @@
 mkdir -p phone; bad=0; P=app.arx.vpn
 # taps the first thing on the screen with this text
 press(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; local b; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -m1 -E "(text|content-desc)=\"$1\"" | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' '); set -- $b; [ $# -ge 4 ] || return 1; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
+# the address the outside world sees, asked by the phone itself
+address(){ adb shell "(printf 'GET / HTTP/1.0\\r\\nHost: api.ipify.org\\r\\n\\r\\n'; sleep 4) | toybox nc -w 8 api.ipify.org 80 2>/dev/null" | tr -d '\r' | tail -1 | grep -oE '^[0-9a-f.:]{7,}$'; }
+adb shell settings put global hide_error_dialogs 1; sleep 30; press Wait   # a slow virtual phone may complain about its own launcher
 for e in full play; do
   adb uninstall $P >/dev/null 2>&1; adb install -r -g "test-$e-.apk" || { bad=1; continue; }
   adb logcat -c
@@ -16,10 +19,12 @@ for e in full play; do
   sleep 100                                                 # the sources arrive and are tested
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
   adb exec-out screencap -p > phone/$e-4-servers.png
-  adb shell appops set $P ACTIVATE_VPN allow; press Home; sleep 2; press Connect; sleep 3; press Agree && sleep 3
-  on=0; for i in $(seq 1 30); do adb shell dumpsys connectivity | grep -qE 'type: VPN|VPN CONNECTED|Transports: [A-Z|]*VPN' && { on=1; break; }; sleep 2; done
-  sleep 12; adb exec-out screencap -p > phone/$e-5-connected.png
-  page=$(adb shell "toybox nc -w 8 1.1.1.1 80 </dev/null >/dev/null 2>&1; echo \$?"); echo "$e: tunnel up=$on, open port through it: exit $page"
+  before=$(address); [ -n "$before" ] || { echo "::error::$e: the phone has no internet, so the connection proves nothing"; bad=1; }
+  adb shell appops set $P ACTIVATE_VPN allow; press Home; sleep 2; press Connect; sleep 4; press AGREE || press Agree; sleep 3
+  # connected means one thing: the world sees another address than before
+  on=0; for i in $(seq 1 12); do now=$(address); [ -n "$before" ] && [ -n "$now" ] && [ "$now" != "$before" ] && { on=1; break; }; sleep 5; done
+  adb exec-out screencap -p > phone/$e-5-connected.png
+  echo "$e: address changed=$on"
   [ "$on" = 1 ] || { echo "::error::$e did not connect"; bad=1; }
   adb logcat -d > phone/$e.log
   adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee phone/$e-top.txt
