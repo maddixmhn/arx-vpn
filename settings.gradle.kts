@@ -27,7 +27,12 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ARX VPN"
+if (providers.gradleProperty("appleOnly").isPresent) {
+    include(":shared")
+    project(":shared").buildFileName = "apple.gradle.kts"
+} else {
 include(":app")
 project(":app").projectDir = file("android")
 include(":shared")
 include(":desktop")
+}

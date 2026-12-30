@@ -1,0 +1,5 @@
+// Copy to Signing.xcconfig after joining the organization.
+ARX_TEAM =
+ARX_BUNDLE = app.arx.vpn
+DEVELOPMENT_TEAM = $(ARX_TEAM)
+CODE_SIGN_STYLE = Automatic

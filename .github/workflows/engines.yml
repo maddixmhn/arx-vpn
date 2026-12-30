@@ -1,9 +1,11 @@
 name: engines
 # Copies the engine builds listed in NOTICE into a release here, checked and under the names the build expects.
-on: { workflow_dispatch: {}, push: { branches: [engines] } }
-permissions: { contents: write }
+on: { workflow_call: { inputs: { apple_only: { type: boolean, default: true } } }, workflow_dispatch: {}, push: { branches: [engines] } }
+permissions: { contents: read }
 jobs:
   copy:
+    if: ${{ !inputs.apple_only }}
+    permissions: { contents: write }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env: { GH_TOKEN: "${{ github.token }}", T: engines-1 }
@@ -22,3 +24,18 @@ jobs:
           ( cd out; sha256sum * > SHA256SUMS; ls -l )
           gh release view $T -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create $T -R "$GITHUB_REPOSITORY" --latest=false --prerelease --title "Engines 1" --notes "Files the build downloads. Not for installing. Sources and licences: NOTICE."
           gh release upload $T out/* -R "$GITHUB_REPOSITORY" --clobber
+
+  apple:
+    runs-on: macos-26
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.27.x', cache: false }
+      - run: bash ios/Engine/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apple-engine
+          path: |
+            ios/Engine.zip*
+            ios/Engine/go.sum

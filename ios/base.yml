@@ -1,0 +1,44 @@
+name: Arx
+options:
+  deploymentTarget:
+    iOS: '16.0'
+configFiles:
+  Debug: Base.xcconfig
+  Release: Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    TARGETED_DEVICE_FAMILY: '1,2'
+    MARKETING_VERSION: '1.2.1'
+    CURRENT_PROJECT_VERSION: '1'
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  Arx:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Vault.swift
+      - path: Feed.der
+        buildPhase: resources
+      - Assets.xcassets
+      - ../store/ios/PrivacyInfo.xcprivacy
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: ARX VPN
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, fa]
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        CADisableMinimumFrameDurationOnPhone: true
+        VaultService: $(ARX_BUNDLE)
+        VaultGroup: $(ARX_VAULT)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ARX_BUNDLE)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - framework: ArxUI.framework
+        embed: false

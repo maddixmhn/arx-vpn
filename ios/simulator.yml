@@ -1,0 +1,20 @@
+include: [base.yml]
+targets:
+  Screens:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Screens]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.arx.vpn.tests
+        TEST_TARGET_NAME: Arx
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Arx
+schemes:
+  Arx:
+    build:
+      targets:
+        Arx: all
+    test:
+      targets: [Screens]

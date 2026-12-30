@@ -1,0 +1,5 @@
+ARX_BUNDLE = app.arx.vpn
+ARX_TEAM =
+#include? "Signing.xcconfig"
+ARX_GROUP = group.$(ARX_TEAM).$(ARX_BUNDLE)
+ARX_VAULT = $(ARX_TEAM).$(ARX_BUNDLE).shared
