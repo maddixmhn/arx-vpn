@@ -58,5 +58,6 @@ clean https://raw.githubusercontent.com/ircfspace/cf2dns/HEAD/list/ipv4.json
 clean https://raw.githubusercontent.com/ircfspace/shirokhorshid-cleanip/HEAD/v1.json
 https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/base64.txt             # the WhiteDNS team's own subscription, named in WhiteVPN's README
 https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/cloudflare-base64.txt  # the same team, servers behind Cloudflare
+https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/mihomo.yaml            # the same team, Clash YAML
 # Added 2026-12-31 with a licence:
 https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/HEAD/configs.txt   # MIT, daily
