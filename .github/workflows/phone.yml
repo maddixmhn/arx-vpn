@@ -1,0 +1,25 @@
+name: phone
+# Installs the packages of the last finished build on virtual phones, opens them, and looks for crashes.
+on: { workflow_dispatch: {}, push: { branches: [dev], paths: [".github/workflows/phone.yml", "tools/phone.sh"] } }
+permissions: { contents: read, actions: read }
+jobs:
+  phone:
+    strategy: { fail-fast: false, matrix: { api: [26, 35] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          RUN=$(gh run list -w release -s success -L 1 --json databaseId -q '.[0].databaseId'); echo "build $RUN"
+          gh run download "$RUN" -n android-apks -D apk; ls apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore /tmp/test.jks -storepass testing -keypass testing -alias t -keyalg RSA -dname CN=test
+          for e in "" play-; do f=$(ls apk/ARX-VPN-*-x86_64-unsigned.apk | grep -v play | head -1); [ -n "$e" ] && f=$(ls apk/ARX-VPN-*-play-x86_64-unsigned.apk); "$BT/apksigner" sign --ks /tmp/test.jks --ks-pass pass:testing --alignment-preserved true --out "test-${e:-full-}.apk" "$f"; done
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with: { api-level: "${{ matrix.api }}", arch: x86_64, target: google_apis, profile: pixel_5, disable-animations: true, script: bash tools/phone.sh }
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: { name: "phone-${{ matrix.api }}", path: phone/, retention-days: 7 }
