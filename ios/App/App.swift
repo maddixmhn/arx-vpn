@@ -27,7 +27,7 @@ private func download(_ value: String, limit: Int) async throws -> String {
     guard let url = secureURL(value) else { throw ImportFailure.invalid }
     let session = URLSession(configuration: .ephemeral, delegate: HTTPSOnly(), delegateQueue: nil)
     defer { session.invalidateAndCancel() }
-    let (bytes, response) = try await session.bytes(from: URLRequest(url: url, timeoutInterval: 20))
+    let (bytes, response) = try await session.bytes(for: URLRequest(url: url, timeoutInterval: 20))
     guard (response as? HTTPURLResponse)?.statusCode == 200, response.expectedContentLength <= Int64(limit)
     else { throw ImportFailure.invalid }
     var data = Data()

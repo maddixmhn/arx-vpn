@@ -22,10 +22,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         setTunnelNetworkSettings(settings) { error in
             self.queue.async {
                 guard error == nil, !self.stopped else { completionHandler(Failure.unavailable); return }
-                do {
-                    try EngineStart(data)
-                    completionHandler(nil)
-                } catch { completionHandler(Failure.unavailable) }
+                var failure: NSError?
+                completionHandler(EngineStart(data, &failure) ? nil : Failure.unavailable)
             }
         }
     }
