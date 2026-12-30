@@ -6,7 +6,8 @@ export function parse(line){
  const raw=line.trim();
  try{
   if(raw.startsWith('vmess://')){
-   const v=JSON.parse(b64(raw.slice(8))),port=Number(v.port);if(!v.add||!v.id||!port)return null;
+   const v=JSON.parse(b64(raw.slice(8))),port=Number(v.port);if(!v.add||!v.id||!Number.isInteger(port)||port<1||port>65535)return null;
+   if([v.add,v.id,v.net,v.path,v.host,v.sni,v.tls].some(x=>x!=null&&typeof x!=='string'))return null;
    return {raw,proto:'vmess',host:String(v.add),port,id:String(v.id),net:v.net||'tcp',security:v.tls==='tls'?'tls':'none',sni:v.sni||v.host||'',front:v.host||'',path:v.path||'/',name:String(v.ps||'')};
   }
   const m=/^(vless|trojan|ss|hysteria2|hy2|tuic):\/\//.exec(raw);if(!m)return null;
@@ -18,10 +19,12 @@ export function parse(line){
   return {raw,proto,host,port,id:dec(u.username)+(u.password?':'+dec(u.password):''),net:q.get('type')||'tcp',security:q.get('security')||(proto==='trojan'?'tls':'none'),sni:q.get('sni')||q.get('peer')||q.get('host')||'',front:q.get('host')||'',path:q.get('path')||'/',name:dec(u.hash.slice(1))};
  }catch{return null;}
 }
+import {structured,limit} from './formats.mjs';
 export function split(text){
+ if(Buffer.byteLength(text)>limit)return [];
  const t=text.trim();
  const body=/^[A-Za-z0-9+/=_\s-]+$/.test(t)&&!t.includes('://')?b64(t.replace(/\s/g,'')):t;
- return body.split(/[\r\n]+/).filter(l=>/^[a-z0-9]+:\/\//.test(l.trim()));
+ return structured(body.trim(),inside)??body.split(/[\r\n]+/).filter(l=>/^[a-z0-9]+:\/\//.test(l.trim()));
 }
 /** One line of a public proxy list: "ip:port", or the same with a socks5://, socks4:// or http:// in front. */
 export function proxy(line,kind){

@@ -14,15 +14,12 @@
 https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt        # barry-far/V2ray-Config, MIT, 15 min
 https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt   # MatinGhanbari/v2ray-configs, MIT, 15 min
 https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt        # mahdibland/V2RayAggregator, GPL-3.0, tested by its own action
-https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt              # Surfboardv2ray/TGParse, Telegram channels
 https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS.txt   # igareck/vpn-configs-for-russia, GPL-3.0, tested from Russia
 https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt # Au1rxx/free-vpn-subscriptions, MIT, hourly with live status
 https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt       # MahanKenway/Freedom-V2Ray, MIT, 2 hours
 # The Iranian collectors Hiddify offers in its own free list (hiddify/hiddify-app test.configs/free_configs):
 https://raw.githubusercontent.com/patterniha/Free-Configs/refs/heads/main/configs.txt   # patterniha/Free-Configs, MIT, hourly, tested by its author
 https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt  # 4n0nymou3/multi-proxy-config-fetcher, MIT, hourly
-https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt   # mahsanet/MahsaFreeConfig, no licence file, per operator
-https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt
 # From GitHub's v2ray-config topic (62 repositories, checked 2026-12-29). Kept: active this month, a licence, real share links.
 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt   # 0xRadikal/Free-v2ray-Configs, MIT, 15 min, three tunnel rounds
 https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified.txt  # morpheusadam/v2ray-config, MIT, 3 hours, opened real sites
@@ -49,7 +46,17 @@ https://raw.githubusercontent.com/YawStar/Proxy-Hunter/main/configs/proxy_config
 #     ConfigGenerator, TunnelBypass, dohwanyeo/V2Ray, my-v2ray-checker, V2TOClash, PingRay, encryption, MistLink, v2forge
 #   off topic: a carrier free-data bypass (tianjun588) and an unrelated game repository
 socks5 https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt    # monosans/proxy-list, MIT, hourly, already checked by its author
+http https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/http/data.txt  # proxifly/free-proxy-list, GPL-3.0, HTTP CONNECT
 http https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/http.txt        # monosans/proxy-list, MIT, hourly
 socks5 https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/socks5/data.txt  # proxifly/free-proxy-list, GPL-3.0, 5 min
+
+# Put back or added 2026-12-31. No licence file, but published by their makers for everybody to subscribe to; only links are read, no code.
+https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt              # Surfboardv2ray/TGParse, Telegram channels
+https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt   # mahsanet/MahsaFreeConfig, no licence file, per operator
+https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt
 clean https://raw.githubusercontent.com/ircfspace/cf2dns/HEAD/list/ipv4.json
 clean https://raw.githubusercontent.com/ircfspace/shirokhorshid-cleanip/HEAD/v1.json
+https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/base64.txt             # the WhiteDNS team's own subscription, named in WhiteVPN's README
+https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/cloudflare-base64.txt  # the same team, servers behind Cloudflare
+# Added 2026-12-31 with a licence:
+https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/HEAD/configs.txt   # MIT, daily
