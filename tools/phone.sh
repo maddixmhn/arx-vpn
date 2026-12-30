@@ -32,12 +32,15 @@ for e in full play; do
     adb shell "svc wifi disable; svc data disable"; sleep 25; adb shell "svc wifi enable; svc data enable"
     if back; then echo "$e: came back after the network was gone, ${took}s"; else echo "::error::$e did not come back after the network was gone"; bad=1; fi
     adb exec-out screencap -p > phone/$e-6-after-cut.png
+    adb shell dumpsys activity services $P > phone/$e-service-before.txt
     old=$(adb shell pidof $P); adb shell su 0 kill -9 $old; sleep 2
+    adb shell dumpsys activity services $P > phone/$e-service-after.txt   # does Android plan to start it again?
     if back; then echo "$e: came back after the app was killed, ${took}s (process $old, now $(adb shell pidof $P))"; else echo "::error::$e did not come back after the app was killed"; bad=1; fi
     adb exec-out screencap -p > phone/$e-7-after-kill.png
     adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8   # the kill closed the window; it has to open again
   fi
   adb logcat -d > phone/$e.log
+  adb logcat -b events -d > phone/$e-events.log
   adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee phone/$e-top.txt
   adb shell pidof $P >/dev/null || { echo "::error::$e is not running any more"; bad=1; }
   grep -q "$P" phone/$e-top.txt || { echo "::error::$e is not on the screen"; bad=1; }
