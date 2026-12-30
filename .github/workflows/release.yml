@@ -84,9 +84,9 @@ jobs:
         with: { name: android-apks, path: dist/*, if-no-files-found: error, retention-days: 30 }
       # Most phones need only this one; alone it is a sixth of the download.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: { name: android-arm64-v8a, path: dist/*-arm64-v8a-unsigned.apk, if-no-files-found: error, retention-days: 30 }
+        with: { name: android-arm64-v8a, path: "dist/*-arm64-v8a-unsigned.apk\n!dist/*-play-*", if-no-files-found: error, retention-days: 30 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: { name: android-armeabi-v7a, path: dist/*-armeabi-v7a-unsigned.apk, if-no-files-found: error, retention-days: 30 }
+        with: { name: android-armeabi-v7a, path: "dist/*-armeabi-v7a-unsigned.apk\n!dist/*-play-*", if-no-files-found: error, retention-days: 30 }
 
   linux:
     strategy:

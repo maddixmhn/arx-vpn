@@ -13,9 +13,14 @@ for e in full play; do
   adb exec-out screencap -p > phone/$e-2-home.png
   adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 300; sleep 2
   adb exec-out screencap -p > phone/$e-3-after-swipe.png
-  sleep 45                                                  # the sources arrive and are tested
+  sleep 100                                                 # the sources arrive and are tested
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
   adb exec-out screencap -p > phone/$e-4-servers.png
+  adb shell appops set $P ACTIVATE_VPN allow; press Home; sleep 2; press Connect; sleep 3; press Agree && sleep 3
+  on=0; for i in $(seq 1 30); do adb shell dumpsys connectivity | grep -qE 'type: VPN|VPN CONNECTED|Transports: [A-Z|]*VPN' && { on=1; break; }; sleep 2; done
+  sleep 12; adb exec-out screencap -p > phone/$e-5-connected.png
+  page=$(adb shell "toybox nc -w 8 1.1.1.1 80 </dev/null >/dev/null 2>&1; echo \$?"); echo "$e: tunnel up=$on, open port through it: exit $page"
+  [ "$on" = 1 ] || { echo "::error::$e did not connect"; bad=1; }
   adb logcat -d > phone/$e.log
   adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee phone/$e-top.txt
   adb shell pidof $P >/dev/null || { echo "::error::$e is not running any more"; bad=1; }

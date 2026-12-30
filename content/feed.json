@@ -5,7 +5,7 @@
   },
   "sources": [
     {
-      "name": "ARX",
+      "name": "Public · ARX tested",
       "url": "https://github.com/maddixmhn/arx-vpn/releases/download/lists/fast.txt",
       "on": true
     },
@@ -25,8 +25,7 @@
     },
     {
       "name": "Public · Anonymous",
-      "url": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt",
-      "on": true
+      "url": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt"
     },
     {
       "name": "Public · Mahsa MCI",
@@ -40,18 +39,15 @@
     },
     {
       "name": "Public · barry-far",
-      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
-      "on": true
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt"
     },
     {
       "name": "Public · V2RayAggregator",
-      "url": "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt",
-      "on": true
+      "url": "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt"
     },
     {
       "name": "Public · 0xRadikal Iran",
-      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt",
-      "on": true
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt"
     },
     {
       "name": "Public · morpheusadam Iran",
