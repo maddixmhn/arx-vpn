@@ -10,9 +10,13 @@
 
 Old phone and the file does not install? Take [the 32-bit one](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-armeabi-v7a.apk).
 
+**Coming from MSX?** ARX VPN is its new name and installs as a separate app. Copy your own servers over first, then remove MSX.
+
 <div dir="rtl">
 
 **برای گوشی اندروید فقط ردیف اول را بزنید.** بعد از دریافت، فایل را باز کنید و اگر گوشی پرسید، اجازهٔ نصب بدهید.
+
+**قبلاً MSX داشتید؟** ARX VPN نام تازهٔ همان برنامه است و جداگانه نصب می‌شود. اول سرورهای خودتان را منتقل کنید، بعد MSX را پاک کنید.
 
 </div>
 
