@@ -35,6 +35,7 @@ for e in full play; do
     old=$(adb shell pidof $P); adb shell su 0 kill -9 $old; sleep 2
     if back; then echo "$e: came back after the app was killed, ${took}s (process $old, now $(adb shell pidof $P))"; else echo "::error::$e did not come back after the app was killed"; bad=1; fi
     adb exec-out screencap -p > phone/$e-7-after-kill.png
+    adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8   # the kill closed the window; it has to open again
   fi
   adb logcat -d > phone/$e.log
   adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee phone/$e-top.txt
