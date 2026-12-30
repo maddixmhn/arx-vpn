@@ -5,6 +5,8 @@ mkdir -p phone; bad=0; P=app.arx.vpn
 press(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; local b; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -m1 -E "(text|content-desc)=\"$1\"" | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' '); set -- $b; [ $# -ge 4 ] || return 1; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 # the address the outside world sees, asked by the phone itself
 address(){ adb shell "(printf 'GET / HTTP/1.0\\r\\nHost: api.ipify.org\\r\\n\\r\\n'; sleep 4) | toybox nc -w 8 api.ipify.org 80 2>/dev/null" | tr -d '\r' | tail -1 | grep -oE '^[0-9a-f.:]{7,}$'; }
+# waits until the outside world sees the tunnel's address again, twice in a row
+back(){ local t0=$SECONDS n=0 now; while [ $((SECONDS-t0)) -lt 150 ]; do now=$(address); if [ -n "$now" ] && [ "$now" != "$before" ]; then n=$((n+1)); [ $n = 2 ] && { took=$((SECONDS-t0)); return 0; }; else n=0; fi; sleep 3; done; return 1; }
 adb shell settings put global hide_error_dialogs 1; sleep 30; press Wait   # a slow virtual phone may complain about its own launcher
 for e in full play; do
   adb uninstall $P >/dev/null 2>&1; adb install -r -g "test-$e-.apk" || { bad=1; continue; }
@@ -26,6 +28,14 @@ for e in full play; do
   adb exec-out screencap -p > phone/$e-5-connected.png
   echo "$e: address changed=$on"
   [ "$on" = 1 ] || { echo "::error::$e did not connect"; bad=1; }
+  if [ "$on" = 1 ]; then
+    adb shell "svc wifi disable; svc data disable"; sleep 25; adb shell "svc wifi enable; svc data enable"
+    if back; then echo "$e: came back after the network was gone, ${took}s"; else echo "::error::$e did not come back after the network was gone"; bad=1; fi
+    adb exec-out screencap -p > phone/$e-6-after-cut.png
+    old=$(adb shell pidof $P); adb shell su 0 kill -9 $old; sleep 2
+    if back; then echo "$e: came back after the app was killed, ${took}s (process $old, now $(adb shell pidof $P))"; else echo "::error::$e did not come back after the app was killed"; bad=1; fi
+    adb exec-out screencap -p > phone/$e-7-after-kill.png
+  fi
   adb logcat -d > phone/$e.log
   adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee phone/$e-top.txt
   adb shell pidof $P >/dev/null || { echo "::error::$e is not running any more"; bad=1; }
