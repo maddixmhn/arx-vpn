@@ -93,7 +93,7 @@ class DesktopTor(
             val preferred = File(workDir, "tor")
             if (Os.current != Os.WINDOWS || ' ' !in preferred.absolutePath) return preferred
             val programData = System.getenv("ProgramData")?.takeIf { ' ' !in it } ?: "C:\\ProgramData"
-            return File(programData, "MSX\\tor")
+            return File(programData, "ARX VPN\\tor")
         }
 
         fun transports(root: File, windows: Boolean = Os.current == Os.WINDOWS): TorConfigBuilder.Transports {

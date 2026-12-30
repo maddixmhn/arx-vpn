@@ -299,7 +299,7 @@ class DesktopOpenConnect(
     }.getOrNull()?.takeIf { it.isNotBlank() }
 
     companion object {
-        const val ADAPTER = "MSX OpenConnect"
+        const val ADAPTER = "ARX VPN OpenConnect"
         private const val LABEL = "openconnect"
         private const val SECRET = "secret"
         private const val LOG = "openconnect.log"

@@ -1,0 +1,12 @@
+name: watch
+on: { schedule: [{ cron: "0 3 3 * *" }], workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: watch
+jobs:
+  radar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test radar/tests/*.mjs lists/tests/*.mjs && node --test store/tests/*.mjs && node radar/radar.mjs && cat radar/PROPOSALS.md >> "$GITHUB_STEP_SUMMARY"

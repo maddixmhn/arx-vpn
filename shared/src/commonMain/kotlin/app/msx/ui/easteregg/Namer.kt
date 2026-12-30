@@ -109,7 +109,7 @@ private val CONSTELLATIONS = listOf(
     "Vela", "Virgo", "Volans", "Vulpecula",
 )
 
-private val RARE_CONSTELLATIONS = listOf("MSX", "Needle", "Bugdroid", "Tunnelis", "Onionis")
+private val RARE_CONSTELLATIONS = listOf("ARX VPN", "Needle", "Bugdroid", "Tunnelis", "Onionis")
 
 private val SUFFIXES = listOf(
     "Prime", "Major", "Minor", "Australis", "Borealis", "Alpha", "Beta", "Gamma", "Delta",

@@ -168,7 +168,7 @@ private class GameState(seed: Long) {
         val altitude = ((closest.pos - ship.pos).mag() - closest.radius).roundToInt()
 
         val catalog = buildString {
-            appendLine("  STAR: ${universe.star.name.uppercase()} (MSX-${universe.seed % 100_000})")
+            appendLine("  STAR: ${universe.star.name.uppercase()} (ARX-VPN-${universe.seed % 100_000})")
             appendLine(" CLASS: ${universe.star.cls.name}")
             appendLine("RADIUS: ${universe.star.radius.roundToInt()}")
             appendLine("  MASS: %.3g".format(universe.star.mass))

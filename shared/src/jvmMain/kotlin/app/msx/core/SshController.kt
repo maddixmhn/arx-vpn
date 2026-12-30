@@ -189,7 +189,7 @@ class SshController(
 
         override fun getHostKey(): Array<HostKey> = getHostKey(null, null)
 
-        override fun getKnownHostsRepositoryID(): String = "MSX"
+        override fun getKnownHostsRepositoryID(): String = "ARX VPN"
 
         override fun add(hostkey: HostKey?, ui: UserInfo?) = Unit
 

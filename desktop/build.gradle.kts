@@ -52,7 +52,7 @@ tasks.withType<Test>().configureEach {
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-        showStandardStreams = System.getenv("MSX_LIVE_TUN") == "1"
+        showStandardStreams = System.getenv("ARX_LIVE_TUN") == "1"
     }
 }
 
@@ -91,23 +91,23 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Msi, TargetFormat.Dmg)
             modules("java.net.http", "jdk.localedata")
-            packageName = "MSX"
+            packageName = "ARX VPN"
             packageVersion = msxVersion
-            description = "MSX client"
-            vendor = "MSX Studio"
+            description = "ARX VPN client"
+            vendor = "ARX VPN Studio"
             linux {
-                iconFile.set(project.file("icons/msx.png"))
-                packageName = "msx"
+                iconFile.set(project.file("icons/arx-vpn.png"))
+                packageName = "arx-vpn"
                 menuGroup = "Network"
                 shortcut = true
             }
             windows {
-                iconFile.set(project.file("icons/msx.ico"))
-                menuGroup = "MSX"
+                iconFile.set(project.file("icons/arx-vpn.ico"))
+                menuGroup = "ARX VPN"
                 shortcut = true
             }
             macOS {
-                iconFile.set(project.file("icons/msx.icns"))
+                iconFile.set(project.file("icons/arx-vpn.icns"))
                 bundleID = "app.msx"
                 minimumSystemVersion = "12.0"
             }

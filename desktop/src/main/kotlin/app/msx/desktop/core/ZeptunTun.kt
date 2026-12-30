@@ -126,13 +126,13 @@ class ZeptunTun(
     }
 
     companion object {
-        const val ADAPTER = "MSX"
+        const val ADAPTER = "ARX VPN"
         const val TUN_V4 = "172.19.0.1"
         const val TUN_V6 = "fdfe:dcba:9876::1"
         const val DEFAULT_DNS = "1.1.1.1"
         const val ADAPTER_GUID = "7E2B5D41-0C9A-4F3E-8B6D-2A91C4E7F053"
         const val MAC_TUN_DNS = "172.19.0.2"
-        const val MAC_DNS_RESTORE = "/Library/Application Support/MSX/dns-restore"
+        const val MAC_DNS_RESTORE = "/Library/Application Support/ARX VPN/dns-restore"
         private const val LOG_TAIL = 40
 
         private val IPV4 = Regex("""^\d{1,3}(\.\d{1,3}){3}$""")

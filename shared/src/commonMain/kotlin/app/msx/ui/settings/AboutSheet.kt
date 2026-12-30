@@ -42,7 +42,7 @@ import app.msx.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val SOURCE_URL = "https://github.com/maddixmhn/msx"
+private const val SOURCE_URL = "https://github.com/maddixmhn/arx-vpn"
 private const val NOTICE_URL = "$SOURCE_URL/blob/main/NOTICE"
 
 @Composable
@@ -59,7 +59,7 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
         SettingsGroup(stringResource(Res.string.about_source_title)) {
             SettingsMenuRow(
                 title = stringResource(Res.string.about_source_app),
-                subtitle = "github.com/maddixmhn/msx",
+                subtitle = "github.com/maddixmhn/arx-vpn",
                 art = SettingsArts.AppSource,
             ) { platform.openUri(SOURCE_URL) }
             SettingsMenuRow(

@@ -859,7 +859,10 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun autoSelectMembers(subscriptionId: String?, excluded: Set<String> = emptySet()): List<VpnProfile> = _profiles.value.filter { p ->
-        !p.isLocked &&
+        val sub = _subscriptions.value.firstOrNull { it.id == p.subscriptionId }
+        val scheme = (p.source as? ProfileSource.Link)?.link?.substringBefore(':')?.lowercase()
+        val plain = scheme in setOf("http", "socks", "socks5", "socks4", "socks4a")
+        !p.isLocked && sub?.enabled != false && (!plain || sub?.allowPlainAuto == true) &&
             (subscriptionId == null || p.subscriptionId == subscriptionId) &&
             (p.source is ProfileSource.Link || p.source is ProfileSource.RawJson || p.source is ProfileSource.SingBox || p.ikev2OnSingBox) &&
             (excluded.isEmpty() || app.msx.domain.config.ProfileCountry.of(p) !in excluded)
@@ -1063,9 +1066,10 @@ class ConfigRepository(private val store: KeyValueStore) {
         return removed
     }
 
-    fun removeInvalid(): Int {
+    fun removeInvalid(subscribedOnly: Boolean = false): Int {
+        val lists = _subscriptions.value.filter { it.enabled && it.url.isNotBlank() }.map { it.id }.toSet()
         val before = _profiles.value.size
-        _profiles.value = _profiles.value.filter { keepAsValid(it) }
+        _profiles.value = _profiles.value.filter { keepAsValid(it) || subscribedOnly && (it.id == _activeId.value || it.subscriptionId !in lists) }
         val removed = before - _profiles.value.size
         if (removed > 0) {
             if (!activeExists()) {
@@ -1312,6 +1316,25 @@ class ConfigRepository(private val store: KeyValueStore) {
 
         val duplicates: Int = 0,
     )
+
+    internal fun offerSources(sources: List<FeedSource>) {
+        // Each address is offered once: a source that somebody deleted does not come back.
+        val offered = getExtra(OFFERED_SOURCES).orEmpty().lines().filter { it.isNotBlank() }.toSet()
+        val known = (_subscriptions.value.map { it.url } + offered).toMutableSet()
+        val fresh = sources.filter { known.add(it.url) }.map {
+            Subscription(id = newId(), name = it.name, url = it.url, enabled = it.on && !it.lowTrust, lowTrust = it.lowTrust)
+        }
+        putExtra(OFFERED_SOURCES, (offered + sources.map { it.url }).joinToString("\n"))
+        if (fresh.isNotEmpty()) {
+            _subscriptions.update { it + fresh }
+            persistSubscriptions()
+        }
+    }
+
+    fun allowPlainAuto(id: String, allow: Boolean) {
+        _subscriptions.update { rows -> rows.map { if (it.id == id) it.copy(allowPlainAuto = allow) else it } }
+        persistSubscriptions()
+    }
 
     fun addSubscription(name: String, url: String, userAgent: String? = null): Subscription {
         val sub = Subscription(
@@ -1743,7 +1766,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             isLocked = true,
             note = meta.note.takeIf { it.isNotBlank() },
         )
-        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format MSX cannot run")) {
+        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format ARX VPN cannot run")) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.SingBox -> profile.toXrayConfigJson()
             else -> Unit
         }
@@ -1816,6 +1839,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_PROFILES = "profiles"
         private const val KEY_PROFILES_UNREAD = "profiles_unread"
         private const val KEY_SUBS = "subscriptions"
+        private const val OFFERED_SOURCES = "offered_sources"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
         private const val STAGING = "staging:"

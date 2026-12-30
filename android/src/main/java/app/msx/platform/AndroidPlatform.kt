@@ -172,7 +172,7 @@ class AndroidPlatform(
 
     override fun copyToClipboard(text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("MSX", text))
+        cm.setPrimaryClip(ClipData.newPlainText("ARX VPN", text))
     }
 
     override fun readClipboard(): String? {
@@ -362,25 +362,10 @@ class AndroidPlatform(
     override val supportsNetworkTypeRules: Boolean get() = true
 
     override val distribution: Distribution by lazy {
-        if (signingCertSha256() == PlayStore.SIGNING_CERT_SHA256) Distribution.PlayStore else Distribution.GitHub
+        if (app.msx.BuildConfig.FLAVOR == "play") Distribution.PlayStore else Distribution.GitHub
     }
 
     override val deviceAbis: List<String> get() = android.os.Build.SUPPORTED_ABIS.toList()
-
-    @Suppress("DEPRECATION")
-    private fun signingCertSha256(): String? = runCatching {
-        val pm = context.packageManager
-        val cert = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            val info = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
-            if (info == null) null
-            else if (info.hasMultipleSigners()) info.apkContentsSigners.firstOrNull()
-            else info.signingCertificateHistory.lastOrNull()
-        } else {
-            pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures?.firstOrNull()
-        } ?: return@runCatching null
-        java.security.MessageDigest.getInstance("SHA-256").digest(cert.toByteArray())
-            .joinToString("") { "%02x".format(it) }
-    }.getOrNull()
 
     override fun openStorePage() {
         if (distribution != Distribution.PlayStore) {

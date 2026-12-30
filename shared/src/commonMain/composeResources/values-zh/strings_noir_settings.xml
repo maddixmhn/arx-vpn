@@ -1,8 +1,8 @@
 <resources>
-    <string name="noir_settings_design_name">MSX</string>
+    <string name="noir_settings_design_name">ARX VPN</string>
     <string name="noir_settings_search">搜索设置</string>
     <string name="noir_settings_no_results">没有与“%1$s”匹配的结果</string>
-    <string name="noir_settings_customize_title">自定义 MSX</string>
+    <string name="noir_settings_customize_title">自定义 ARX VPN</string>
     <string name="noir_settings_customize_sub">颜色、形状、动效、主页等</string>
     <string name="noir_settings_on">开</string>
     <string name="noir_settings_off">关</string>
@@ -10,7 +10,7 @@
     <string name="noir_settings_hide">隐藏</string>
 
     <string name="noir_customize_title">自定义</string>
-    <string name="noir_customize_sub">MSX 设计的每个部分</string>
+    <string name="noir_customize_sub">ARX VPN 设计的每个部分</string>
     <string name="noir_customize_search">搜索选项</string>
     <string name="noir_customize_colour">颜色</string>
     <string name="noir_customize_shape">形状</string>
@@ -114,7 +114,7 @@
     <string name="noir_customize_haptics">触感反馈</string>
     <string name="noir_customize_haptics_sub">点按和切换时轻微振动</string>
 
-    <string name="noir_customize_reset">重置 MSX</string>
-    <string name="noir_customize_reset_sub">所有 MSX 选项都会恢复默认，其他设计不受影响。</string>
-    <string name="noir_customize_reset_confirm">重置 MSX？</string>
+    <string name="noir_customize_reset">重置 ARX VPN</string>
+    <string name="noir_customize_reset_sub">所有 ARX VPN 选项都会恢复默认，其他设计不受影响。</string>
+    <string name="noir_customize_reset_confirm">重置 ARX VPN？</string>
 </resources>

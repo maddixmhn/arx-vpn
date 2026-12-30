@@ -1,8 +1,8 @@
 <resources>
-    <string name="noir_settings_design_name">MSX</string>
+    <string name="noir_settings_design_name">ARX VPN</string>
     <string name="noir_settings_search">Search settings</string>
     <string name="noir_settings_no_results">Nothing matches “%1$s”</string>
-    <string name="noir_settings_customize_title">Customize MSX</string>
+    <string name="noir_settings_customize_title">Customize ARX VPN</string>
     <string name="noir_settings_customize_sub">Colour, shape, motion, home and more</string>
     <string name="noir_settings_on">On</string>
     <string name="noir_settings_off">Off</string>
@@ -10,7 +10,7 @@
     <string name="noir_settings_hide">Hide</string>
 
     <string name="noir_customize_title">Customize</string>
-    <string name="noir_customize_sub">Every part of the MSX design</string>
+    <string name="noir_customize_sub">Every part of the ARX VPN design</string>
     <string name="noir_customize_search">Search options</string>
     <string name="noir_customize_colour">Colour</string>
     <string name="noir_customize_shape">Shape</string>
@@ -114,7 +114,7 @@
     <string name="noir_customize_haptics">Haptics</string>
     <string name="noir_customize_haptics_sub">Small vibrations on taps and toggles</string>
 
-    <string name="noir_customize_reset">Reset MSX</string>
-    <string name="noir_customize_reset_sub">Every MSX option goes back to its default. Other designs stay as they are.</string>
-    <string name="noir_customize_reset_confirm">Reset MSX?</string>
+    <string name="noir_customize_reset">Reset ARX VPN</string>
+    <string name="noir_customize_reset_sub">Every ARX VPN option goes back to its default. Other designs stay as they are.</string>
+    <string name="noir_customize_reset_confirm">Reset ARX VPN?</string>
 </resources>

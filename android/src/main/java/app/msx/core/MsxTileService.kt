@@ -63,6 +63,12 @@ class MsxTileService : TileService() {
     }
 
     private fun connectOrOpen() {
+        if (app.msx.BuildConfig.FLAVOR == "play" &&
+            !getSharedPreferences("vpn_disclosure", android.content.Context.MODE_PRIVATE).getBoolean("accepted", false)
+        ) {
+            openAppToConnect()
+            return
+        }
         val profile = runCatching {
             (application as app.msx.MsxApp).container.configRepository.activeProfile()
         }.getOrNull()

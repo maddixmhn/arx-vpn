@@ -89,7 +89,7 @@ class HevWindowsTun(
     }
 
     companion object {
-        const val ADAPTER = "MSX"
+        const val ADAPTER = "ARX VPN"
         const val ADDRESS = "172.19.0.1"
         const val ADDRESS6 = "fdfe:dcba:9876::1"
         const val MTU = 1500

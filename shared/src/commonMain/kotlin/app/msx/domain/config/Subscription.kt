@@ -8,6 +8,8 @@ data class Subscription(
     val name: String,
     val url: String,
     val enabled: Boolean = true,
+    val lowTrust: Boolean = false,
+    val allowPlainAuto: Boolean = false,
     val lastUpdated: Long = 0,
     val serverCount: Int = 0,
 

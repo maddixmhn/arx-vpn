@@ -66,7 +66,7 @@ object WarpMasque {
             put("key", Base64.encode(keys.public.encoded))
             put("key_type", "secp256r1")
             put("tunnel_type", "masque")
-            put("name", "MSX")
+            put("name", "ARX VPN")
         }
         val enrolled = httpPatchJson(
             "$REG_URL/$id",

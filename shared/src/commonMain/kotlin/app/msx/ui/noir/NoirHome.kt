@@ -235,7 +235,7 @@ internal fun NoirHome(
     val live = state == ConnectionState.Connected
     val connecting = state == ConnectionState.Connecting || state == ConnectionState.Reconnecting
     val showInfo = live && showConnectionInfo
-    val scroll = rememberScrollState()
+    var extras by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var flashKey by remember { mutableIntStateOf(0) }
     var boardReplay by remember { mutableIntStateOf(0) }
@@ -253,7 +253,12 @@ internal fun NoirHome(
             flashKey++
         } else if (state == ConnectionState.Error && before != ConnectionState.Error) {
             haptics.reject()
+            extras = true
         }
+    }
+    val liveFault = if (live) info.fault else null
+    LaunchedEffect(liveFault != null) {
+        if (liveFault != null) extras = true
     }
 
     val down = remember { mutableStateListOf<Float>() }
@@ -329,11 +334,11 @@ internal fun NoirHome(
             val bottom = contentPadding.calculateBottomPadding()
             val blocks = prefs.shownBlocks
             val boardFirst = blocks.firstOrNull() == NoirBlock.Board
+            val speedOnHome = NoirBlock.Speed in blocks && maxHeight >= 740.dp
             val heroHeight = (maxHeight * 0.42f).coerceIn(240.dp, 380.dp)
             Column(
                 Modifier
                     .fillMaxSize()
-                    .appVerticalScroll(scroll, contentPadding)
                     .padding(top = top + 8.dp, bottom = bottom + 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -357,7 +362,7 @@ internal fun NoirHome(
                         animate = animate,
                         height = heroHeight,
                         onToggle = onToggleConnection,
-                        modifier = Modifier.rise(1).tourTargetInPage(TourTargets.CORE),
+                        modifier = Modifier.weight(1f, fill = false).rise(1).tourTargetInPage(TourTargets.CORE),
                     ) {
                         HeroOverlay(
                             state = state,
@@ -374,7 +379,7 @@ internal fun NoirHome(
                         place ?: statusTitle,
                         style = NoirType.hero(38.sp),
                         color = if (state == ConnectionState.Error) c.bad else c.text,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .rise(2)
@@ -385,66 +390,55 @@ internal fun NoirHome(
                             }
                             .padding(top = 6.dp),
                     )
-                    val fault = if (live) info.fault else null
-                    val faultKeep = remember { arrayOfNulls<ConnectionFault>(1) }
-                    if (fault != null) faultKeep[0] = fault
-                    val shownFault = fault ?: faultKeep[0]
-                    AnimatedVisibility(
-                        visible = fault != null,
-                        enter = expandVertically(motion.spring(0.8f, 380f)) + fadeIn(motion.tween(240)),
-                        exit = shrinkVertically(motion.tween(220)) + fadeOut(motion.tween(160)),
-                    ) {
-                        Column {
-                            Spacer(Modifier.height(12.dp))
-                            if (shownFault != null) FaultStrip(shownFault, onShowLogs)
-                        }
-                    }
-                    if (state == ConnectionState.Error) {
-                        Spacer(Modifier.height(12.dp))
-                        ErrorCard(
-                            error = ui.error,
-                            locked = active?.locked == true,
-                            onRetry = onToggleConnection,
-                            onOtherServer = onBrowseConfigs,
-                            onShowLogs = onShowLogs,
-                        )
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    if (boardFirst) {
-                        NoirBoardDisplay(
-                            text = boardText,
-                            tone = boardTone,
-                            description = boardDescription,
-                            replay = boardReplay,
-                            onClick = {
-                                boardReplay++
-                                onStatusTap()
-                            },
-                            modifier = Modifier.rise(2),
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
                     ServerLine(
                         active = active,
                         flag = serverFlagOf(info, active?.country, showInfo).takeIf { showLocation && it.shown },
                         onClick = onBrowseConfigs,
                         modifier = Modifier.rise(3).tourTargetInPage(TourTargets.CONFIG_CARD),
                     )
-                    Spacer(Modifier.height(16.dp))
-                    if (localProxyAddress != null && live) {
-                        Spacer(Modifier.height(12.dp))
-                        ProxyChip(localProxyAddress, Modifier.align(Alignment.CenterHorizontally))
+                    if (speedOnHome) {
+                        Spacer(Modifier.height(16.dp))
+                        MsxTape(
+                            down = ui.downloadBps,
+                            up = ui.uploadBps,
+                            totalDown = ui.totalDownload,
+                            totalUp = ui.totalUpload,
+                            live = live,
+                            modifier = Modifier.rise(4).tourTargetInPage(TourTargets.TRAFFIC),
+                        )
                     }
-                    if (!lockedNote.isNullOrBlank()) {
-                        Spacer(Modifier.height(12.dp))
-                        LockedNote(lockedNote)
+                    androidx.compose.material3.TextButton(onClick = { extras = true }) {
+                        Text(detailsLabel, color = c.text)
                     }
-                    blocks.forEachIndexed { i, block ->
-                        if (!(i == 0 && block == NoirBlock.Board)) {
-                            val order = 5 + i
-                            when (block) {
-                                NoirBlock.Board -> {
-                                    Spacer(Modifier.height(20.dp))
+                    if (extras) {
+                        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { extras = false }, containerColor = c.raised2) {
+                            Column(Modifier.fillMaxWidth().appVerticalScroll(rememberScrollState()).padding(Gutter)) {
+                                val fault = if (live) info.fault else null
+                                val faultKeep = remember { arrayOfNulls<ConnectionFault>(1) }
+                                if (fault != null) faultKeep[0] = fault
+                                val shownFault = fault ?: faultKeep[0]
+                                AnimatedVisibility(
+                                    visible = fault != null,
+                                    enter = expandVertically(motion.spring(0.8f, 380f)) + fadeIn(motion.tween(240)),
+                                    exit = shrinkVertically(motion.tween(220)) + fadeOut(motion.tween(160)),
+                                ) {
+                                    Column {
+                                        Spacer(Modifier.height(12.dp))
+                                        if (shownFault != null) FaultStrip(shownFault, onShowLogs)
+                                    }
+                                }
+                                if (state == ConnectionState.Error) {
+                                    Spacer(Modifier.height(12.dp))
+                                    ErrorCard(
+                                        error = ui.error,
+                                        locked = active?.locked == true,
+                                        onRetry = onToggleConnection,
+                                        onOtherServer = onBrowseConfigs,
+                                        onShowLogs = onShowLogs,
+                                    )
+                                }
+                                Spacer(Modifier.height(16.dp))
+                                if (boardFirst) {
                                     NoirBoardDisplay(
                                         text = boardText,
                                         tone = boardTone,
@@ -454,35 +448,66 @@ internal fun NoirHome(
                                             boardReplay++
                                             onStatusTap()
                                         },
-                                        modifier = Modifier.rise(order),
+                                        modifier = Modifier.rise(2),
                                     )
+                                    Spacer(Modifier.height(8.dp))
                                 }
-                                NoirBlock.Speed -> {
-                                    Spacer(Modifier.height(20.dp))
-                                    MsxTape(
-                                        down = ui.downloadBps,
-                                        up = ui.uploadBps,
-                                        totalDown = ui.totalDownload,
-                                        totalUp = ui.totalUpload,
-                                        live = live,
-                                        modifier = Modifier.rise(order).tourTargetInPage(TourTargets.TRAFFIC),
-                                    )
+                                Spacer(Modifier.height(16.dp))
+                                if (localProxyAddress != null && live) {
+                                    Spacer(Modifier.height(12.dp))
+                                    ProxyChip(localProxyAddress, Modifier.align(Alignment.CenterHorizontally))
                                 }
-                                NoirBlock.Quick -> {
-                                    Spacer(Modifier.height(20.dp))
-                                    QuickBlock(
-                                        picks = picks,
-                                        showLocation = showLocation,
-                                        onPick = onPickServer,
-                                        onBrowse = onBrowseConfigs,
-                                        modifier = Modifier.rise(order),
-                                    )
+                                if (!lockedNote.isNullOrBlank()) {
+                                    Spacer(Modifier.height(12.dp))
+                                    LockedNote(lockedNote)
                                 }
-                                NoirBlock.Plan -> {
-                                    val sub = active?.subscription?.takeIf { it.used != null || it.expireAt != null }
-                                    if (sub != null) {
-                                        Spacer(Modifier.height(20.dp))
-                                        PlanBlock(sub, onBrowseConfigs, Modifier.rise(order))
+                                blocks.forEachIndexed { i, block ->
+                                    if (!(i == 0 && block == NoirBlock.Board)) {
+                                        val order = 5 + i
+                                        when (block) {
+                                            NoirBlock.Board -> {
+                                                Spacer(Modifier.height(20.dp))
+                                                NoirBoardDisplay(
+                                                    text = boardText,
+                                                    tone = boardTone,
+                                                    description = boardDescription,
+                                                    replay = boardReplay,
+                                                    onClick = {
+                                                        boardReplay++
+                                                        onStatusTap()
+                                                    },
+                                                    modifier = Modifier.rise(order),
+                                                )
+                                            }
+                                            NoirBlock.Speed -> if (!speedOnHome) {
+                                                Spacer(Modifier.height(20.dp))
+                                                MsxTape(
+                                                    down = ui.downloadBps,
+                                                    up = ui.uploadBps,
+                                                    totalDown = ui.totalDownload,
+                                                    totalUp = ui.totalUpload,
+                                                    live = live,
+                                                    modifier = Modifier.rise(order).tourTargetInPage(TourTargets.TRAFFIC),
+                                                )
+                                            }
+                                            NoirBlock.Quick -> {
+                                                Spacer(Modifier.height(20.dp))
+                                                QuickBlock(
+                                                    picks = picks,
+                                                    showLocation = showLocation,
+                                                    onPick = onPickServer,
+                                                    onBrowse = onBrowseConfigs,
+                                                    modifier = Modifier.rise(order),
+                                                )
+                                            }
+                                            NoirBlock.Plan -> {
+                                                val sub = active?.subscription?.takeIf { it.used != null || it.expireAt != null }
+                                                if (sub != null) {
+                                                    Spacer(Modifier.height(20.dp))
+                                                    PlanBlock(sub, onBrowseConfigs, Modifier.rise(order))
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

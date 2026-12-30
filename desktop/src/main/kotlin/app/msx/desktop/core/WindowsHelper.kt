@@ -278,7 +278,7 @@ object WindowsHelper {
             val store = KeyStore.getInstance("Windows-ROOT-LOCALMACHINE").apply { load(null, null) }
             if (store.getCertificateAlias(cert) == null) {
                 val thumb = MessageDigest.getInstance("SHA-1").digest(cert.encoded).joinToString("") { "%02x".format(it) }
-                store.setCertificateEntry("MSX IKEv2 CA $thumb", cert)
+                store.setCertificateEntry("ARX VPN IKEv2 CA $thumb", cert)
             }
             return "OK"
         }
@@ -347,6 +347,6 @@ object WindowsHelper {
     private const val OC_WAIT_MS = 90_000L
     private const val STOP_WAIT_MS = 10_000L
     private const val HEV_STOP_WAIT_MS = 1_500L
-    private const val LAN_RULE = "MSX LAN sharing"
+    private const val LAN_RULE = "ARX VPN LAN sharing"
     private const val POLL_MS = 200L
 }

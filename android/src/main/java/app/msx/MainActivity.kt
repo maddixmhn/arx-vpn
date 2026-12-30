@@ -435,6 +435,20 @@ class MainActivity : ComponentActivity() {
             toast(getString(R.string.select_config_first))
             return
         }
+        val disclosure = getSharedPreferences("vpn_disclosure", MODE_PRIVATE)
+        if (app.msx.BuildConfig.FLAVOR == "play" && !disclosure.getBoolean("accepted", false)) {
+            val fa = resources.configuration.locales[0].language == "fa"
+            android.app.AlertDialog.Builder(this)
+                .setTitle(if (fa) "اجازهٔ اتصال" else "VPN permission")
+                .setMessage(if (fa) "برای عبور ترافیک دستگاه از سرور انتخابی شما، به اجازهٔ وی‌پی‌ان نیاز داریم. مدیر سرور می‌تواند مقصد و داده‌های رمزنگاری‌نشده را ببیند. هنگام اتصال، یک سرویس با اعلان فعال می‌ماند تا تونل باز بماند."
+                    else "ARX VPN needs VPN permission to route device traffic through your chosen server. Its operator can see destinations and unencrypted data. A foreground service keeps the tunnel open and shows a notification while connected.")
+                .setNegativeButton(if (fa) "لغو" else "Cancel", null)
+                .setPositiveButton(if (fa) "موافقم" else "Agree") { _, _ ->
+                    disclosure.edit().putBoolean("accepted", true).apply()
+                    toggleConnection()
+                }.show()
+            return
+        }
         planning = true
         lifecycleScope.launch {
             val plan = try {

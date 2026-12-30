@@ -1,15 +1,17 @@
 #!/bin/bash
 # Starts the desktop app on a virtual screen, connects it to a REALITY server made by our own setup script, checks that traffic passes, takes pictures.
-mkdir -p look; export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1 MSX_SOFTWARE_RENDERING=1 XDG_CURRENT_DESKTOP=GNOME
+# The pictures need a quiet, empty app: public sources stay unreachable here
+grep -q 'raw.githubusercontent.com' /etc/hosts || echo '127.0.0.1 raw.githubusercontent.com' | sudo tee -a /etc/hosts >/dev/null
+mkdir -p look; export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1 ARX_SOFTWARE_RENDERING=1 XDG_CURRENT_DESKTOP=GNOME
 Xvfb :9 -screen 0 1100x940x24 >/dev/null 2>&1 & sleep 2; openbox >/dev/null 2>&1 & sleep 1
 mkdir -p /tmp/fake; printf '#!/bin/sh\n[ "$1" = get ] && echo "'"'none'"'"; exit 0\n' > /tmp/fake/gsettings; chmod +x /tmp/fake/gsettings; export PATH=/tmp/fake:$PATH
 bin=$(find desktop/build/compose/binaries/main/app -path '*/bin/*' -type f -perm -u+x | head -1)
-sudo MSX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh > /tmp/own.txt 2>&1; grep -E 'STEP|FAIL' /tmp/own.txt; LINK=$(sed -n 's/^MSX-LINK //p' /tmp/own.txt)
-[ -n "$LINK" ] && [ "$LINK" = "$(sudo MSX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh | sed -n 's/^MSX-LINK //p')" ] && echo "setup twice: same link"; systemctl is-active msx-server
+sudo ARX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh > /tmp/own.txt 2>&1; grep -E 'STEP|FAIL' /tmp/own.txt; LINK=$(sed -n 's/^ARX-VPN-LINK //p' /tmp/own.txt)
+[ -n "$LINK" ] && [ "$LINK" = "$(sudo ARX_ADDRESS=127.0.0.1 bash -s < shared/src/commonMain/composeResources/files/setup/server.sh | sed -n 's/^ARX-VPN-LINK //p')" ] && echo "setup twice: same link"; systemctl is-active arx-vpn-server
 PW=$(openssl rand -hex 8); sudo useradd -m -s /bin/bash msxtest; echo "msxtest:$PW" | sudo chpasswd; echo 'msxtest ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/msxtest >/dev/null; echo 'PasswordAuthentication yes' | sudo tee /etc/ssh/sshd_config.d/00-msx.conf >/dev/null; sudo mkdir -p /run/sshd; sudo systemctl restart ssh
 RP=$(sed -n 's/.*@127.0.0.1:\([0-9]*\)?.*/\1/p' <<<"$LINK")
 "$bin" > look/app.log 2>&1 & sleep 14
-W=$(xdotool search --onlyvisible --name '^MSX$' | head -1); [ -n "$W" ] || { import -window root look/none.png; tail -40 look/app.log; exit 1; }
+W=$(xdotool search --onlyvisible --name '^ARX VPN$' | head -1); [ -n "$W" ] || { import -window root look/none.png; tail -40 look/app.log; exit 1; }
 xdotool windowmove "$W" 20 40; sleep 1; eval "$(xdotool getwindowgeometry --shell "$W")"; echo "window $WIDTH x $HEIGHT"
 shot(){ import -window "$W" "look/$1.png"; }; c(){ xdotool mousemove $((X+$1)) $((Y+$2)) click 1; sleep "${3:-1.8}"; }; wheel(){ xdotool mousemove $((X+210)) $((Y+400)); for _ in $(seq "$1"); do xdotool click "${2:-5}"; done; sleep 1.2; }
 D=$((HEIGHT-50)); shot 01-start; c $((WIDTH-42)) 18; shot 02-home

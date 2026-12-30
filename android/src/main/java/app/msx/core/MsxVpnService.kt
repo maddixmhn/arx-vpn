@@ -141,6 +141,12 @@ class MsxVpnService : VpnService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (app.msx.BuildConfig.FLAVOR == "play" &&
+            !getSharedPreferences("vpn_disclosure", android.content.Context.MODE_PRIVATE).getBoolean("accepted", false)
+        ) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         lastCommandId = startId
         val command = intent?.getStringExtra(VpnManager.EXTRA_COMMAND)
 
@@ -309,7 +315,7 @@ class MsxVpnService : VpnService() {
         sniSpoofEdge = spoofBypassIp
         val descriptor = try {
             Builder().apply {
-                setSession(remark.ifBlank { "MSX" })
+                setSession(remark.ifBlank { "ARX VPN" })
                 setMtu(tunMtu)
 
                 addAddress(iface.ipv4Router, 30)

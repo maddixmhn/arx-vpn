@@ -41,7 +41,7 @@ object WindowsElevation {
             ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
                 server.soTimeout = 1_000
                 val (file, parameters) = launchCommand(server.localPort, tokenFile) ?: run {
-                    println("[$LABEL] could not find MSX's own program to run as administrator")
+                    println("[$LABEL] could not find ARX VPN's own program to run as administrator")
                     return false
                 }
                 val handle = try {
