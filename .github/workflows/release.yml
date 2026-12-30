@@ -10,12 +10,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Select runner JDK 21
-        shell: bash
-        run: |
-          jdk="${JAVA_HOME_21_ARM64:-$JAVA_HOME_21_X64}"
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          test -n "$jdk"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Read the version
         id: v
@@ -99,12 +96,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Select runner JDK 21
-        shell: bash
-        run: |
-          jdk="${JAVA_HOME_21_ARM64:-$JAVA_HOME_21_X64}"
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          test -n "$jdk"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Read the version
         id: v
@@ -215,12 +209,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Select runner JDK 21
-        shell: bash
-        run: |
-          jdk="${JAVA_HOME_21_ARM64:-$JAVA_HOME_21_X64}"
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          test -n "$jdk"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Read the version
         id: v
@@ -284,12 +275,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Select runner JDK 21
-        shell: bash
-        run: |
-          jdk="${JAVA_HOME_21_ARM64:-$JAVA_HOME_21_X64}"
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          test -n "$jdk"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Read the version
         id: v
