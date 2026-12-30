@@ -11,4 +11,4 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: lists }
       - run: node lists/collect.mjs 90; test -s lists/out/fast.txt
-      - run: gh release view lists >/dev/null 2>&1 || gh release create lists --title "Public server lists" --notes "Replaced every six hours."; gh release upload lists lists/out/* --clobber
+      - run: gh release view lists >/dev/null 2>&1 || gh release create lists --prerelease --latest=false --title "Public server lists" --notes "Replaced every six hours."; gh release upload lists lists/out/* --clobber

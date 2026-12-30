@@ -1,30 +1,65 @@
-<img src="brand/icons/arx-vpn.png" width="84" alt="">
+<p align="center"><img src="desktop/icons/arx-vpn.png" width="112" alt=""></p>
 
 # ARX VPN
 
+**One app instead of five.** Every way through that you might need is already inside, so when one closes you switch instead of searching for another app.
+
 [فارسی](README.fa.md)
 
-Connect through a server you control or import a subscription. No app account is required.
+## Download
 
-## Downloads
+| 📱 Android | 🐧 Linux | 🪟 Windows | 🍎 Mac |
+|---|---|---|---|
+| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-arm64-v8a.apk)** | [Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-x86_64.AppImage) | [Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-x86_64.msi) | [Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-macos-arm64.dmg) · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-macos-x86_64.dmg) |
 
-Check [Releases](../../releases) for published files. Only install a signed build.
+Other formats and older phones: [all files](https://github.com/maddixmhn/arx-vpn/releases/latest).
 
-| System | File |
-| --- | --- |
-| Android | Full APK for your processor, or the universal ARM APK |
-| Windows | MSI or ZIP |
-| Linux | DEB or AppImage |
-| macOS | DMG for Apple silicon or Intel |
+![ARX VPN connected](images/app.png)
 
-## Your server
+## Build your own server
 
-Choose **Add server → Build my own server**. Use a Linux machine you administer. The app connects over SSH, installs a system service and imports the connection. Review the [setup script](shared/src/commonMain/composeResources/files/setup/server.sh) first.
+Choose **Add server → Build my own server** and enter the address, user and password of any small Linux machine (Ubuntu, Debian, Fedora). ARX VPN logs in over SSH, installs a private VLESS + REALITY server and adds it to your list. The keys are made on that machine, the password is used once and never saved, and running it again gives the same link. The script is [server.sh](shared/src/commonMain/composeResources/files/setup/server.sh); run it with `ARX_REMOVE=1` to remove everything.
 
-## Sources
+## Servers from the first start
 
-Paste a subscription URL in **Sources**. Enable only lists you trust. The default refresh interval is six hours. A successful test means the server responded at that moment.
+You can use the app before you have a server. **Sources** holds public server lists; the tested ones are switched on, are read again every six hours, tested, sorted, and dead servers disappear. Your own subscription links go in the same place.
 
-The public catalog needs a signed feed. Plain proxies are low trust. The operator can see unencrypted traffic. A VPN cannot guarantee anonymity, uninterrupted access or a trustworthy server.
+Public servers belong to strangers. They can see which sites you visit, not what you do on a site with https. For anything private, build your own server. Plain SOCKS5 and HTTP proxies are marked "low trust", start switched off, and Auto never picks them unless you allow it.
 
-[License](LICENSE) · [Credits](NOTICE) · [Security](SECURITY.md)
+## What it carries
+
+| Kind | Protocols |
+|---|---|
+| Proxies | VLESS (Reality, Vision, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, Naive, AnyTLS, ShadowTLS |
+| Tunnels | WireGuard, AmneziaWG, OpenVPN, OpenConnect, IKEv2, SSH |
+| Free, no server needed | WARP, Psiphon, Tor with bridges |
+| Last resort | DNS tunnels |
+
+- **Auto** measures your servers and moves to the fastest one when the current one fails.
+- **Chains** send one tunnel through another.
+- **Per-app routing**, sites and countries that bypass the tunnel, sharing on your local network.
+- Reads links, subscriptions, QR codes, `.ovpn` and JSON files.
+
+Android has every protocol. Computers have the proxies, WireGuard, AmneziaWG, SSH, Tor, Psiphon and DNS tunnels.
+
+## What it does not promise
+
+No app is invisible. ARX VPN sends no statistics, contacts only the servers, sources and checks you use, plus this page on GitHub for the list of sources and new versions, and does not announce its name to them. The network can still see that you are connected to some address. Which protocol gets through depends on your operator and your server.
+
+## Build
+
+```sh
+./tools/get-cores.sh linux && ./gradlew :desktop:run             # also: windows, macos-arm64, macos-x86_64
+./tools/get-cores.sh android && ./gradlew :app:assembleRelease
+```
+
+Java 21. The [release workflow](.github/workflows/release.yml) builds every system.
+
+| Folder | Contents |
+|---|---|
+| `shared/` | Interface, settings, configs |
+| `android/` | Phone and TV app, VPN service |
+| `desktop/` | Windows, macOS and Linux app |
+| `tools/` | Engine download, checked against checksums |
+
+[AGPL-3.0](LICENSE) · [Notices](NOTICE) · [Security](SECURITY.md)
