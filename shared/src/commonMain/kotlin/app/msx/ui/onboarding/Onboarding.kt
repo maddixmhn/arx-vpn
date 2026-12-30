@@ -318,7 +318,6 @@ private fun WelcomeStep(settings: AppSettings, onLanguage: (AppLanguage) -> Unit
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(Modifier.fillMaxWidth().height(250.dp), contentAlignment = Alignment.Center) {
-            app.msx.ui.noir.MsxWeave(c.ink, c.lime, Modifier.matchParentSize())
             Box(
                 Modifier.background(c.ground, androidx.compose.foundation.shape.CircleShape).padding(8.dp).size(104.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape).background(c.lime),

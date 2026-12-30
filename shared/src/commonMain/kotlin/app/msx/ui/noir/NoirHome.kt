@@ -129,6 +129,8 @@ private val HeaderHeight = 52.dp
 private val ServerLineHeight = 60.dp
 private val BoardSpace = 62.dp
 private val MinimalHero = 140.dp
+private val DetailsSpace = 48.dp
+private val SpeedSpace = 168.dp
 private val RiseEase = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
 private val HomeMark: Path by lazy { PathParser().parsePathString(GlassIcons.MsxMark).toPath() }
 
@@ -334,11 +336,21 @@ internal fun NoirHome(
             val bottom = contentPadding.calculateBottomPadding()
             val blocks = prefs.shownBlocks
             val boardFirst = blocks.firstOrNull() == NoirBlock.Board
-            val speedOnHome = NoirBlock.Speed in blocks && maxHeight >= 740.dp
-            val heroHeight = (maxHeight * 0.42f).coerceIn(240.dp, 380.dp)
+            // The page stands still: the flag gives way first, then the speed. It scrolls only where even the
+            // connect button would not fit (a phone on its side, very large text).
+            val fixed = top + 8.dp + HeaderHeight + 12.dp + 16.dp +
+                (if (boardFirst) BoardSpace + 8.dp else 0.dp) +
+                ServerLineHeight + 16.dp + NoirConnectMetrics.height(prefs.connect) + DetailsSpace + bottom + 20.dp
+            val wantedHero = if (prefs.hero == NoirHero.Minimal) MinimalHero else 168.dp
+            val speedOnHome = NoirBlock.Speed in blocks && maxHeight - fixed - SpeedSpace >= wantedHero
+            val room = maxHeight - fixed - (if (speedOnHome) SpeedSpace else 0.dp)
+            val heroHeight = if (prefs.hero == NoirHero.Minimal) MinimalHero else room.coerceIn(MinimalHero, 300.dp)
+            val standsStill = room >= MinimalHero
+            val scroll = rememberScrollState()
             Column(
                 Modifier
                     .fillMaxSize()
+                    .then(if (standsStill) Modifier else Modifier.appVerticalScroll(scroll, contentPadding))
                     .padding(top = top + 8.dp, bottom = bottom + 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -355,60 +367,80 @@ internal fun NoirHome(
                         modifier = Modifier.rise(0),
                     )
                     Spacer(Modifier.height(12.dp))
-                    MsxGate(
-                        state = state,
-                        statusTitle = statusTitle,
-                        elapsedSeconds = ui.elapsedSeconds,
+                    NoirTunnelHero(
+                        on = live,
+                        connecting = connecting,
+                        glowColors = glowColors,
+                        exitCode = exitCode,
+                        originCode = originCode?.takeIf { it.isNotBlank() }
+                            ?: info.countryCode?.takeIf { !live && !connecting && !info.underVpn && !info.loading }
+                            ?: homeCountry,
+                        flashKey = flashKey,
                         animate = animate,
                         height = heroHeight,
-                        onToggle = onToggleConnection,
-                        modifier = Modifier.weight(1f, fill = false).rise(1).tourTargetInPage(TourTargets.CORE),
+                        clickLabel = detailsLabel,
+                        onClick = openSheet,
+                        modifier = Modifier
+                            .rise(1)
+                            .graphicsLayer {
+                                val l = lifted
+                                scaleX = 1f - 0.04f * l
+                                scaleY = 1f - 0.04f * l
+                                alpha = 1f - 0.4f * l
+                            },
                     ) {
                         HeroOverlay(
                             state = state,
                             statusTitle = statusTitle,
                             info = info,
                             showInfo = showInfo,
-                            minimal = false,
+                            minimal = prefs.hero == NoirHero.Minimal,
                             elapsedSeconds = ui.elapsedSeconds,
                             animate = animate,
                             onPing = onRefreshPing,
                         )
                     }
-                    Text(
-                        place ?: statusTitle,
-                        style = NoirType.hero(38.sp),
-                        color = if (state == ConnectionState.Error) c.bad else c.text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .rise(2)
-                            .clip(NoirShapes.small())
-                            .clickable(onClickLabel = detailsLabel, role = Role.Button) {
+                    Spacer(Modifier.height(16.dp))
+                    if (boardFirst) {
+                        NoirBoardDisplay(
+                            text = boardText,
+                            tone = boardTone,
+                            description = boardDescription,
+                            replay = boardReplay,
+                            onClick = {
+                                boardReplay++
                                 onStatusTap()
-                                openSheet()
-                            }
-                            .padding(top = 6.dp),
-                    )
+                            },
+                            modifier = Modifier.rise(2),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
                     ServerLine(
                         active = active,
                         flag = serverFlagOf(info, active?.country, showInfo).takeIf { showLocation && it.shown },
                         onClick = onBrowseConfigs,
                         modifier = Modifier.rise(3).tourTargetInPage(TourTargets.CONFIG_CARD),
                     )
+                    Spacer(Modifier.height(16.dp))
+                    NoirConnectControl(
+                        state = state,
+                        elapsedSeconds = ui.elapsedSeconds,
+                        onToggle = onToggleConnection,
+                        animate = animate,
+                        modifier = Modifier.rise(4).tourTargetInPage(TourTargets.CORE),
+                    )
                     if (speedOnHome) {
-                        Spacer(Modifier.height(16.dp))
-                        MsxTape(
-                            down = ui.downloadBps,
-                            up = ui.uploadBps,
-                            totalDown = ui.totalDownload,
-                            totalUp = ui.totalUpload,
+                        Spacer(Modifier.height(20.dp))
+                        SpeedBlock(
+                            ui = ui,
                             live = live,
-                            modifier = Modifier.rise(4).tourTargetInPage(TourTargets.TRAFFIC),
+                            down = down,
+                            up = up,
+                            modifier = Modifier.rise(5).tourTargetInPage(TourTargets.TRAFFIC),
                         )
                     }
-                    androidx.compose.material3.TextButton(onClick = { extras = true }) {
-                        Text(detailsLabel, color = c.text)
+                    androidx.compose.material3.TextButton(onClick = { extras = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                        Text(detailsLabel, color = c.text2)
                     }
                     if (extras) {
                         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { extras = false }, containerColor = c.raised2) {
@@ -437,22 +469,6 @@ internal fun NoirHome(
                                         onShowLogs = onShowLogs,
                                     )
                                 }
-                                Spacer(Modifier.height(16.dp))
-                                if (boardFirst) {
-                                    NoirBoardDisplay(
-                                        text = boardText,
-                                        tone = boardTone,
-                                        description = boardDescription,
-                                        replay = boardReplay,
-                                        onClick = {
-                                            boardReplay++
-                                            onStatusTap()
-                                        },
-                                        modifier = Modifier.rise(2),
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                }
-                                Spacer(Modifier.height(16.dp))
                                 if (localProxyAddress != null && live) {
                                     Spacer(Modifier.height(12.dp))
                                     ProxyChip(localProxyAddress, Modifier.align(Alignment.CenterHorizontally))
@@ -481,12 +497,11 @@ internal fun NoirHome(
                                             }
                                             NoirBlock.Speed -> if (!speedOnHome) {
                                                 Spacer(Modifier.height(20.dp))
-                                                MsxTape(
-                                                    down = ui.downloadBps,
-                                                    up = ui.uploadBps,
-                                                    totalDown = ui.totalDownload,
-                                                    totalUp = ui.totalUpload,
+                                                SpeedBlock(
+                                                    ui = ui,
                                                     live = live,
+                                                    down = down,
+                                                    up = up,
                                                     modifier = Modifier.rise(order).tourTargetInPage(TourTargets.TRAFFIC),
                                                 )
                                             }

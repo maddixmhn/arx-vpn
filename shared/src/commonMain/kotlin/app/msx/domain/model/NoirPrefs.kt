@@ -32,11 +32,11 @@ enum class NoirBlock { Board, Speed, Quick, Plan }
 
 @Serializable
 data class NoirPrefs(
-    val accent: NoirAccent = NoirAccent.Gold,
+    val accent: NoirAccent = NoirAccent.Chalk,
     val customAccent: Long = 0xFFF2F2EFL,
-    @SerialName("groundKind") val ground: NoirGround = NoirGround.Ink,
-    val corners: Int = 16,
-    val glow: Boolean = false,
+    @SerialName("groundKind") val ground: NoirGround = NoirGround.Black,
+    val corners: Int = 26,
+    val glow: Boolean = true,
     val glowStrength: Float = 0.6f,
     val flagGlow: Boolean = true,
     @SerialName("heroKind") val hero: NoirHero = NoirHero.Flag,
@@ -54,7 +54,7 @@ data class NoirPrefs(
     val dockAutoHide: Boolean = true,
     val statusPill: Boolean = true,
     val blocks: List<NoirBlock> = NoirBlock.entries.toList(),
-    val hiddenBlocks: Set<NoirBlock> = setOf(NoirBlock.Board),
+    val hiddenBlocks: Set<NoirBlock> = emptySet(),
     @SerialName("rowFlagOn") val rowFlag: Boolean = false,
     val rowSignal: Boolean = true,
     val rowPing: Boolean = true,
