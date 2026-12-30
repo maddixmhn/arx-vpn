@@ -810,7 +810,7 @@ fun NoirServersEmptyState(onAdd: () -> Unit, onPaste: () -> Unit, modifier: Modi
                 .padding(horizontal = 32.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            MsxWeave(c.text, c.accent, Modifier.fillMaxWidth().height(150.dp), tight = false, animate = Noir.motion.animate, threads = 22)
+            ServersRadar(Modifier.size(148.dp))
             Spacer(Modifier.height(26.dp))
             Text(
                 stringResource(Res.string.servers_empty_title),
@@ -1457,5 +1457,51 @@ private fun ServersAddRow(entry: NoirServersAddEntry, free: String) {
             ServersTag(free, color = c.onAccent, container = c.accent)
         }
         Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(13.dp))
+    }
+}
+
+@Composable
+private fun ServersRadar(modifier: Modifier = Modifier) {
+    val c = Noir.colors
+    val m = Noir.motion
+    val sweep = if (m.animate) {
+        rememberInfiniteTransition(label = "noir-servers-radar").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(tween(m.ms(5200), easing = LinearEasing), RepeatMode.Restart),
+            label = "noir-servers-radar-turn",
+        )
+    } else {
+        null
+    }
+    val ring = c.line2
+    val beam = c.accent
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val r = size.minDimension / 2f
+            val stroke = Stroke(1.dp.toPx())
+            for (i in 1..3) drawCircle(ring, radius = r * i / 3f, style = stroke)
+            rotate(sweep?.value ?: 300f) {
+                drawCircle(
+                    brush = Brush.sweepGradient(
+                        0f to Color.Transparent,
+                        0.78f to Color.Transparent,
+                        1f to beam.copy(alpha = 0.32f),
+                        center = center,
+                    ),
+                    radius = r,
+                )
+            }
+        }
+        Box(
+            Modifier
+                .size(58.dp)
+                .clip(CircleShape)
+                .background(c.raised2)
+                .border(1.dp, c.line2, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(GlassIcons.Server, contentDescription = null, tint = c.text, modifier = Modifier.size(24.dp))
+        }
     }
 }

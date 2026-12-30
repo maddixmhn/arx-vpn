@@ -75,20 +75,20 @@ object NoirPalette {
         NoirAccent.Rose to Color(0xFFFF8FB4),
         NoirAccent.Violet to Color(0xFFB9A6FF),
         NoirAccent.Mint to Color(0xFF7EF0C6),
-        NoirAccent.Gold to Color(0xFFFFC531),
+        NoirAccent.Gold to Color(0xFFF5D25C),
     )
 
     fun accentOf(p: NoirPrefs): Color =
         if (p.accent == NoirAccent.Custom) Color(p.customAccent).copy(alpha = 1f) else accents[p.accent] ?: Color(0xFFF2F2EF)
 
-    fun onColor(c: Color): Color = if (c.luminance() > 0.36f) Color(0xFF0E111B) else Color(0xFFF7F7F4)
+    fun onColor(c: Color): Color = if (c.luminance() > 0.36f) Color(0xFF0A0A0A) else Color(0xFFF7F7F4)
 
     fun of(p: NoirPrefs): NoirColors {
         val accent = accentOf(p)
         val g = when (p.ground) {
             NoirGround.Carbon -> Ground(0xFF0A0A0A, 0xFF111111, 0xFF1A1A1A, 0xFF242424, 0xFF1F1F1F, 0xFF2E2E2C, 0xFFF2F2EF, 0xFF9A9A96, 0xFF5E5E5A)
             NoirGround.Black -> Ground(0xFF000000, 0xFF0C0C0C, 0xFF151515, 0xFF1F1F1F, 0xFF1A1A1A, 0xFF2A2A2A, 0xFFF2F2EF, 0xFF9A9A96, 0xFF5C5C58)
-            NoirGround.Ink -> Ground(0xFF0E111B, 0xFF161A28, 0xFF1E2335, 0xFF292F46, 0xFF232940, 0xFF3A4260, 0xFFEEF1FA, 0xFFA5AEC9, 0xFF717B9A)
+            NoirGround.Ink -> Ground(0xFF06080D, 0xFF0D1118, 0xFF141A23, 0xFF1C2330, 0xFF1A202B, 0xFF283040, 0xFFEEF1F6, 0xFF94A0B4, 0xFF566076)
         }
         val raised = Color(g.raised)
         val text = Color(g.text)

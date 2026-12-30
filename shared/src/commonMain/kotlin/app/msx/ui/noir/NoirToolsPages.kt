@@ -102,8 +102,7 @@ internal fun NoirToolsAboutHero(name: String, version: String, builtOn: String) 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(230.dp), contentAlignment = Alignment.Center) {
-            MsxWeave(c.text, c.accent, Modifier.matchParentSize(), animate = Noir.motion.animate)
+        Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.background(c.ground, RoundedCornerShape(34.dp)).padding(8.dp).size(96.dp).clip(RoundedCornerShape(26.dp)).background(c.accent),
                 contentAlignment = Alignment.Center,

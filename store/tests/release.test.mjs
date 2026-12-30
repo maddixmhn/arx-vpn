@@ -48,12 +48,22 @@ test('both import schemes remain registered and readable',()=>{
     assert.ok(read(common+'domain/config/DeepLinkParser.kt').includes('"'+scheme+'"'))
   }
 })
-test('Noir keeps its gate on the fixed surface and moves extras into a sheet',()=>{
+test('Noir home is the original black and white page, stands still and moves extras into a sheet',()=>{
   const home=read(common+'ui/noir/NoirHome.kt')
   const surface=home.slice(home.indexOf('val heroHeight'),home.indexOf('if (extras)'))
-  assert.match(surface,/MsxGate\(/)
-  assert.doesNotMatch(surface,/VerticalScroll/)
+  for(const part of ['NoirTunnelHero(','NoirBoardDisplay(','ServerLine(','NoirConnectControl('])assert.ok(surface.includes(part),part)
+  assert.doesNotMatch(surface,/Msx(Gate|Tape|Weave)/)
+  // the only way to a scrolling page is a window where the connect button itself would not fit
+  assert.match(surface,/val standsStill = room >= MinimalHero/)
+  assert.equal(surface.match(/VerticalScroll/g).length,1)
+  assert.match(surface,/if \(standsStill\) Modifier else Modifier\.appVerticalScroll/)
   assert.match(home,/if \(extras\) \{\s+androidx.compose.material3.ModalBottomSheet/)
+})
+test('the default look has no colour of its own',()=>{
+  const prefs=read(common+'domain/model/NoirPrefs.kt')
+  assert.match(prefs,/accent: NoirAccent = NoirAccent\.Chalk/);assert.match(prefs,/ground: NoirGround = NoirGround\.Black/)
+  for(const f of ['ui/bento/BentoPalette.kt','ui/noir/NoirTheme.kt'])assert.doesNotMatch(read(common+f),/FFC531/)
+  for(const f of ['ic_launcher_background','tv_banner'])assert.doesNotMatch(read('android/src/main/res/drawable/'+f+'.xml'),/FFC531/)
 })
 test('catalog defaults and Auto require explicit consent',()=>{
   const repo=read(common+'data/config/ConfigRepository.kt')
