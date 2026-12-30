@@ -45,6 +45,8 @@ interface Platform {
 
     val isComputer: Boolean get() = false
 
+    val analyticsQaConsent: AnalyticsQaConsent? get() = null
+
     fun cryptoAcceleration(): String = ""
 
     fun installedApps(): List<InstalledApp> = emptyList()
@@ -132,6 +134,12 @@ interface Platform {
             else GitHubReleases.PROJECT_URL,
         )
     }
+}
+
+/** Optional, internal Analytics QA consent only; absent from normal distributions. */
+interface AnalyticsQaConsent {
+    val enabled: kotlinx.coroutines.flow.StateFlow<Boolean>
+    fun setAllowed(allow: Boolean): Result<Unit>
 }
 
 enum class AutomaticRendering { Gpu, SoftwareWindows, SoftwareNvidiaWayland }

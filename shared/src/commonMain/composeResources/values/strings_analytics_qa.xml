@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analytics_qa_headline">Internal Analytics QA only. Use an isolated test device and synthetic inputs.</string>
+    <string name="analytics_qa_title">Optional Firebase Analytics test</string>
+    <string name="analytics_qa_disclosure">Off until you explicitly enable it. If enabled, Google receives its automatic app-usage and device metadata, including an app-instance identifier and approximate location inferred from the connection IP. This is not anonymous. The app adds no VPN events, traffic, server details, config, credentials or custom user identifiers. Advertising consent and automatic screen reporting are disabled. Do not enter real VPN configurations or use this QA app for private browsing.</string>
+    <string name="analytics_qa_opt_in">Allow Google Analytics test data</string>
+    <string name="analytics_qa_withdrawal">Turn this off at any time to disable collection and reset local Analytics data and its instance identifier. Previously received data is not automatically deleted from Google.</string>
+    <string name="analytics_qa_change_failed">Consent change failed. Stop testing and clear this QA app's data before use.</string>
+</resources>

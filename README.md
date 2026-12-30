@@ -44,7 +44,9 @@ Android has every protocol. Computers have the proxies, WireGuard, AmneziaWG, SS
 
 ## What it does not promise
 
-No app is invisible. ARX VPN sends no statistics, contacts only the servers, sources and checks you use, plus this page on GitHub for the list of sources and new versions, and does not announce its name to them. The network can still see that you are connected to some address. Which protocol gets through depends on your operator and your server.
+No app is invisible. Regular Android (full/play) and desktop builds contain no Firebase Analytics SDK. They send no statistics and contact only the servers, sources and checks you use, plus this page on GitHub for the list of sources and new versions; they do not announce their name to them. The network can still see that you are connected to some address. Which protocol gets through depends on your operator and your server.
+
+A separately configured **Analytics QA** Android build is available for internal synthetic-input testing only. It uses a different package, has Firebase Analytics disabled until the tester explicitly opts in, and must not be used for real VPN configurations. It is not a public distribution, is not built by normal releases, and is not anonymous. See [Analytics QA](docs/ANALYTICS-QA.md) for its limitations and verification gates.
 
 ## Build
 

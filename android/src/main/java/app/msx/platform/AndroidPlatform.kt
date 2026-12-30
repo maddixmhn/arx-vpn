@@ -32,6 +32,8 @@ class AndroidPlatform(
 
     private val imagePicker: suspend () -> ByteArray? = { null },
 ) : Platform {
+    override val analyticsQaConsent = app.msx.analytics.createAnalyticsQaConsent(context.applicationContext)
+
     override fun scanQrCode(onResult: (String?) -> Unit) = qrScanner(onResult)
 
     override fun liveStats(): app.msx.ui.platform.LiveStats {

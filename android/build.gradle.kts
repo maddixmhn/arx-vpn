@@ -1,4 +1,5 @@
 import java.io.FileInputStream
+import groovy.json.JsonSlurper
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -15,6 +16,39 @@ val keystoreProperties = Properties().apply {
     }
 }
 val hasReleaseKeystore = keystorePropertiesFile.exists()
+
+// Internal synthetic-input QA only. Ordinary full/play release and debug builds
+// never resolve the Firebase SDK or read the private test config.
+val analyticsQaRequested = providers.gradleProperty("arxAnalyticsQa").orNull == "true"
+val analyticsQaPackage = "app.arx.vpn.analyticsqa"
+val analyticsQaResources: Map<String, String>? = if (analyticsQaRequested) {
+    val configPath = providers.environmentVariable("ARX_FIREBASE_QA_CONFIG").orNull
+        ?: error("Analytics QA requires ARX_FIREBASE_QA_CONFIG pointing to its separate app config outside the checkout.")
+    val config = file(configPath).canonicalFile
+    require(config.isFile && !config.toPath().startsWith(rootProject.projectDir.canonicalFile.toPath())) {
+        "Provide the Analytics QA config outside the repository."
+    }
+    val document = runCatching { JsonSlurper().parse(config) as? Map<*, *> }.getOrNull()
+        ?: error("Invalid Analytics QA Firebase configuration.")
+    val projectInfo = document["project_info"] as? Map<*, *> ?: error("Missing Firebase project information.")
+    val clients = (document["client"] as? List<*>)?.mapNotNull { it as? Map<*, *> }.orEmpty()
+    val client = clients.singleOrNull { item ->
+        val info = item["client_info"] as? Map<*, *>
+        (info?.get("android_client_info") as? Map<*, *>)?.get("package_name") == analyticsQaPackage
+    } ?: error("Firebase configuration must contain exactly one Android client for the separate Analytics QA package.")
+    val info = client["client_info"] as? Map<*, *> ?: error("Missing Firebase QA app information.")
+    val appId = info["mobilesdk_app_id"] as? String ?: error("Missing Firebase QA app ID.")
+    val projectNumber = projectInfo["project_number"] as? String ?: error("Missing Firebase project number.")
+    val projectId = projectInfo["project_id"] as? String ?: error("Missing Firebase project ID.")
+    val apiKey = (client["api_key"] as? List<*>)?.mapNotNull { (it as? Map<*, *>)?.get("current_key") as? String }
+        ?.firstOrNull() ?: error("Missing Firebase QA API key.")
+    // Only the selected QA client and non-service-account client configuration.
+    require(projectNumber.matches(Regex("[0-9]+")) && appId.matches(Regex("1:$projectNumber:android:[a-fA-F0-9]+")) &&
+        projectId.matches(Regex("[a-z0-9-]+")) && apiKey.matches(Regex("[A-Za-z0-9_-]+"))) {
+        "Invalid Firebase QA client configuration."
+    }
+    mapOf("google_app_id" to appId, "google_api_key" to apiKey, "gcm_defaultSenderId" to projectNumber, "project_id" to projectId)
+} else null
 
 android {
     namespace = "app.msx"
@@ -67,6 +101,20 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+        if (analyticsQaResources != null) {
+            create("analyticsQa") {
+                initWith(getByName("release"))
+                applicationIdSuffix = ".analyticsqa"
+                matchingFallbacks += listOf("release")
+                // QA has its own package and test signature, never the owner's release key.
+                signingConfig = signingConfigs.getByName("debug")
+                isDebuggable = false
+                // Retain generated Firebase resource names for SDK string-resource lookup.
+                isMinifyEnabled = false
+                isShrinkResources = false
+                analyticsQaResources.forEach { (name, value) -> resValue("string", name, value) }
+            }
+        }
     }
 
     compileOptions {
@@ -77,8 +125,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        if (analyticsQaResources != null) resValues = true
     }
 
+    sourceSets.getByName("debug").kotlin.srcDir("src/noAnalyticsQa/kotlin")
+    sourceSets.getByName("release").kotlin.srcDir("src/noAnalyticsQa/kotlin")
     sourceSets.getByName("main").assets.directories.add(
         rootProject.file("shared/build/composeResForAndroid").path,
     )
@@ -101,6 +152,15 @@ android {
         jniLibs {
             useLegacyPackaging = true
             keepDebugSymbols += "**/*.so"
+        }
+    }
+}
+
+if (analyticsQaResources != null) {
+    androidComponents {
+        beforeVariants(selector().withBuildType("analyticsQa")) { variant ->
+            // No QA variant derived from the Play distribution.
+            if (variant.productFlavors.any { it.first == "distribution" && it.second == "play" }) variant.enable = false
         }
     }
 }
@@ -128,6 +188,9 @@ tasks.matching {
 }
 
 dependencies {
+    if (analyticsQaResources != null) {
+        add("analyticsQaImplementation", "com.google.firebase:firebase-analytics:24.0.0")
+    }
     implementation(project(":shared"))
 
     implementation(platform(libs.androidx.compose.bom))
