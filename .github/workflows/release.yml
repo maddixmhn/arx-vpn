@@ -42,7 +42,10 @@ jobs:
           find android/src/main/jniLibs -name '*.so' | sort
 
       - name: Build
-        run: ./gradlew --warning-mode all :app:assembleFullRelease :app:assemblePlayRelease :app:bundlePlayRelease
+        # The bundle has a run of its own: asking for one switches off the packages per processor.
+        run: |
+          ./gradlew --warning-mode all :app:assembleFullRelease :app:assemblePlayRelease
+          ./gradlew --warning-mode all :app:bundlePlayRelease
 
       # The signing key never comes here: the owner signs these files on their own machine.
       - name: Name them for people
