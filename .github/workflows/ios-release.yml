@@ -18,7 +18,7 @@ jobs:
           fi
   engine:
     needs: check
-    uses: ./.github/workflows/engines.yml
+    uses: ./.github/workflows/engine-apple.yml
   upload:
     needs: engine
     runs-on: macos-26

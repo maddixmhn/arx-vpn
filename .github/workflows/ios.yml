@@ -2,7 +2,7 @@ name: iOS
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['ios/**', 'shared/**', 'store/ios/**', '.github/workflows/ios*.yml', '.github/workflows/engines.yml', 'settings.gradle.kts']
+    paths: ['ios/**', 'shared/**', 'store/ios/**', '.github/workflows/ios*.yml', '.github/workflows/engine-apple.yml', 'settings.gradle.kts']
 permissions: { contents: read }
 jobs:
   simulator:
@@ -26,7 +26,7 @@ jobs:
             *.xcresult
             shared/build/reports/tests/
   engine:
-    uses: ./.github/workflows/engines.yml
+    uses: ./.github/workflows/engine-apple.yml
   archive:
     needs: engine
     runs-on: macos-26
