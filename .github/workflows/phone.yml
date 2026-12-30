@@ -16,6 +16,7 @@ jobs:
           RUN=$(gh run list -w release -s success -L 1 --json databaseId -q '.[0].databaseId'); echo "build $RUN"
           gh run download "$RUN" -n android-apks -D apk; ls apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p phone; cp "$BT/lib/apksigner.jar" phone/; sha256sum phone/apksigner.jar   # the owner signs at home with the same tool
           keytool -genkeypair -keystore /tmp/test.jks -storepass testing -keypass testing -alias t -keyalg RSA -dname CN=test
           for e in "" play-; do f=$(ls apk/ARX-VPN-*-x86_64-unsigned.apk | grep -v play | head -1); [ -n "$e" ] && f=$(ls apk/ARX-VPN-*-play-x86_64-unsigned.apk); "$BT/apksigner" sign --ks /tmp/test.jks --ks-pass pass:testing --alignment-preserved true --out "test-${e:-full-}.apk" "$f"; done
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d

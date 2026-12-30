@@ -1,18 +1,20 @@
 #!/bin/bash
 # Opens each edition on the running virtual phone, in English and Persian. Fails when the app crashes or is not on the screen.
 mkdir -p phone; bad=0; P=app.arx.vpn
+# taps the first thing on the screen with this text
+press(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; local b; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -m1 -E "(text|content-desc)=\"$1\"" | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' '); set -- $b; [ $# -ge 4 ] || return 1; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 for e in full play; do
-  adb uninstall $P >/dev/null 2>&1; adb install -r "test-$e-.apk" || { bad=1; continue; }
+  adb uninstall $P >/dev/null 2>&1; adb install -r -g "test-$e-.apk" || { bad=1; continue; }
   adb logcat -c
   adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 14
   adb exec-out screencap -p > phone/$e-1-start.png
   size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${size%x*}; H=${size#*x}
-  adb shell input tap $((W*88/100)) $((H*6/100)); sleep 5   # Skip
+  press Skip || adb shell input tap $((W*88/100)) $((H*6/100)); sleep 5
   adb exec-out screencap -p > phone/$e-2-home.png
   adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 300; sleep 2
   adb exec-out screencap -p > phone/$e-3-after-swipe.png
   sleep 45                                                  # the sources arrive and are tested
-  adb shell input tap $((W*37/100)) $((H*93/100)); sleep 4
+  press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
   adb exec-out screencap -p > phone/$e-4-servers.png
   adb logcat -d > phone/$e.log
   adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tee phone/$e-top.txt
