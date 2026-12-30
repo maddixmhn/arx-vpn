@@ -1,36 +1,151 @@
 name: publish
-# Runs when the owner adds signatures/v<version>: `run` names the finished build, each .sig belongs to one APK of it.
-# The key never comes here. tools/signature.py joins signature and APK and refuses anything the owner did not sign.
+# Stages one owner-signed build for review. Never promotes unsigned desktop binaries to latest.
 on: { push: { branches: [main, dev], paths: ["signatures/**"] } }
-permissions: { contents: write, actions: read }
+permissions: { contents: read }
 concurrency: { group: publish }
 jobs:
   publish:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    permissions:
+      contents: write
+      actions: read
+      attestations: write
+      id-token: write
     env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
     steps:
-      - uses: actions/checkout@v7
-      - name: Take the build, join the signatures, publish
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: Select the owner-approved completed build
+        id: build
         run: |
           set -euo pipefail
-          compgen -G "signatures/v*/run" >/dev/null || { echo "nothing signed yet"; exit 0; }
-          DIR=$(ls -d signatures/v* | sort -V | tail -1); TAG=${DIR##*/}; V=${TAG#v}; RUN=$(cat "$DIR/run")
-          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG is already published"; exit 0; fi
-          SHA=$(gh api "repos/$GH_REPO/actions/runs/$RUN" -q '.head_sha')
-          mkdir -p out apk
+          DIR=$(ls -d signatures/v* | sort -V | tail -1)
+          TAG=${DIR##*/}; V=${TAG#v}; RUN=$(cat "$DIR/run")
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already exists; leaving it untouched"
+            exit 0
+          fi
+          gh api "repos/$GH_REPO/actions/runs/$RUN" > run.json
+          # PR runs may checkout a synthetic merge commit, not head_sha.
+          # Fork, cancelled, partial and arbitrary-workflow runs are never accepted.
+          jq -e --arg repo "$GH_REPO" '
+            .path == ".github/workflows/release.yml"
+            and .conclusion == "success" and .status == "completed"
+            and .event == "workflow_dispatch"
+            and .head_repository.full_name == $repo
+            and (.head_branch == "main" or .head_branch == "dev")
+          ' run.json >/dev/null
+          SHA=$(jq -er '.head_sha | select(test("^[a-f0-9]{40}$"))' run.json)
+          printf 'tag=%s\nversion=%s\nrun=%s\nsha=%s\n' "$TAG" "$V" "$RUN" "$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Check out exact build source for the source SBOM
+        if: steps.build.outputs.sha != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.build.outputs.sha }}
+          path: build-source
+          persist-credentials: false
+
+      - name: Verify matrix artifacts and owner signatures
+        if: steps.build.outputs.sha != ''
+        env:
+          TAG: ${{ steps.build.outputs.tag }}
+          V: ${{ steps.build.outputs.version }}
+          RUN: ${{ steps.build.outputs.run }}
+        run: |
+          set -euo pipefail
+          test "$(grep '^msx.versionName=' build-source/gradle.properties | cut -d= -f2)" = "$V"
+          mkdir -p out downloads
           for a in desktop-linux desktop-linux-arm64 desktop-windows desktop-windows-arm64 desktop-macos-arm64 desktop-macos-x86_64; do
-            gh run download "$RUN" -n "$a" -D out || echo "::warning::$a is not in this build"
+            mkdir "downloads/$a"
+            gh run download "$RUN" -n "$a" -D "downloads/$a"
+            (
+              cd "downloads/$a"
+              sums=(SHA256SUMS*)
+              test "${#sums[@]}" -eq 1
+              test -f "${sums[0]}"
+              sha256sum --strict -c "${sums[0]}"
+              for f in ARX-VPN-"$V"-*; do
+                test -f "$f"
+                grep -E "^[0-9a-f]{64}  " "${sums[0]}" | cut -c67- | grep -Fx -- "$f" >/dev/null
+                test ! -e "../../out/$f"
+                cp "$f" ../../out/
+              done
+            )
           done
-          find out -type f -name 'SHA256SUMS*' -delete
-          find out -mindepth 2 -type f -exec mv -t out {} +; find out -mindepth 1 -type d -empty -delete
+          for f in amd64.deb arm64.deb x86_64.rpm aarch64.rpm \
+            x86_64.AppImage aarch64.AppImage linux-x86_64.tar.gz linux-aarch64.tar.gz \
+            x86_64.msi arm64.msi windows-x86_64.zip windows-arm64.zip macos-arm64.dmg macos-x86_64.dmg; do
+            test -s "out/ARX-VPN-$V-$f"
+          done
+          test "$(find out -maxdepth 1 -type f | wc -l)" -eq 14
+
+          CERT=$(tr '[:upper:]' '[:lower:]' < signatures/certificate)
+          [[ "$CERT" =~ ^[a-f0-9]{64}$ ]]
+          test "$CERT" = "$(tr '[:upper:]' '[:lower:]' < build-source/signatures/certificate)"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          for sig in "$DIR"/*.sig; do
-            abi=$(basename "$sig" .sig)
-            gh run download "$RUN" -n "android-$abi" -D apk
-            python3 tools/signature.py put "apk/ARX-VPN-$V-$abi-unsigned.apk" "$sig" "out/ARX-VPN-$V-$abi.apk"
-            "$BT/apksigner" verify --print-certs "out/ARX-VPN-$V-$abi.apk" > cert.txt; grep -qi "SHA-256 digest: $(cat signatures/certificate)" cert.txt
+          for abi in arm64-v8a armeabi-v7a; do
+            mkdir "downloads/android-$abi"
+            test -s "signatures/$TAG/$abi.sig"
+            gh run download "$RUN" -n "android-$abi" -D "downloads/android-$abi"
+            APK="out/ARX-VPN-$V-$abi.apk"
+            python3 tools/signature.py put "downloads/android-$abi/ARX-VPN-$V-$abi-unsigned.apk" "signatures/$TAG/$abi.sig" "$APK"
+            "$BT/apksigner" verify --print-certs "$APK" > "downloads/$abi-cert.txt"
+            mapfile -t CERTS < <(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "downloads/$abi-cert.txt")
+            test "${#CERTS[@]}" -eq 1
+            test "${CERTS[0],,}" = "$CERT"
           done
-          ( cd out && sha256sum ARX-VPN-* > SHA256SUMS ); ls -lh out
+
+      - name: Inventory build-source dependencies (not a binary SBOM)
+        if: steps.build.outputs.sha != ''
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610
+        with:
+          path: build-source
+          format: spdx-json
+          output-file: out/source-sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+          dependency-snapshot: false
+
+      - name: Record trust status and checksum final bytes
+        if: steps.build.outputs.sha != ''
+        env:
+          TAG: ${{ steps.build.outputs.tag }}
+          RUN: ${{ steps.build.outputs.run }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          jq -n --arg run "$RUN" --arg sha "$SHA" --arg cert "$(cat signatures/certificate)"             --arg publication "$GITHUB_SHA"             '{build_run_id:$run,build_source_sha:$sha,publication_source_sha:$publication,
+              android:{signature:"apksigner verified",certificate_sha256:$cert},
+              windows:{authenticode:"not verified"},macos:{developer_id:"not verified",notarization:"not verified"},
+              linux:{native_package_signatures:"not verified"},ios:{distributed:false},
+              sbom_scope:"source dependency inventory; may omit binary/runtime dependencies",
+              status:"draft only; native desktop signing and notarization not verified"}' > out/release-evidence.json
+          ( cd out && sha256sum ARX-VPN-* source-sbom.spdx.json release-evidence.json > SHA256SUMS )
+          ( cd out && sha256sum --strict -c SHA256SUMS )
+
+      - name: Attest assembled release bytes (not the upstream build job)
+        if: steps.build.outputs.sha != ''
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: |
+            out/ARX-VPN-*
+            out/source-sbom.spdx.json
+            out/release-evidence.json
+            out/SHA256SUMS
+
+      - name: Stage draft, never promote unsigned desktop binaries
+        if: steps.build.outputs.sha != ''
+        env:
+          TAG: ${{ steps.build.outputs.tag }}
+          V: ${{ steps.build.outputs.version }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          set -euo pipefail
           sed "s/VERSION/$V/g" .github/release-notes.md > notes.md
-          gh release create "$TAG" out/* --target "$SHA" --title "ARX VPN $V" --notes-file notes.md --latest
+          printf '\n**Draft review only:** native desktop signing and notarization are not verified.\n' >> notes.md
+          printf 'The GitHub attestation covers the final publication bytes, not OS trust or upstream compilation. See release-evidence.json and the source SBOM.\n' >> notes.md
+          gh release create "$TAG" out/* --target "$SHA" --title "ARX VPN $V (review draft)" --notes-file notes.md --draft --latest=false

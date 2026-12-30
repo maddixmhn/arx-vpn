@@ -20,4 +20,4 @@ Old phone and the file does not install? Take [the 32-bit one](https://github.co
 
 </div>
 
-The Android files are signed, and every later version installs over this one. Windows and macOS ask once before the first start, because the files carry no paid certificate. The list below holds the same apps in other formats; `SHA256SUMS` has the hash of each.
+Android release APKs are verified against the existing release certificate. Updating requires the same Android application ID and signing identity. Windows Authenticode and macOS Developer ID/notarization must be separately verified before public promotion. Never disable OS security protections to install an unverified binary. The list below holds the same apps in other formats; `SHA256SUMS` has the hash of each.
