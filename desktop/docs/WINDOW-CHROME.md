@@ -1,0 +1,11 @@
+# ARX-owned desktop frame
+
+The Compose/JVM launcher uses an undecorated, opaque main window on Windows, Linux and macOS. The ARX caption uses application theme colors, a draggable brand area and keyboard-focusable caption buttons; macOS keeps the control cluster on the left. Other desktops retain their normal control order. The standard Compose window state drives minimize and maximize/restore, and its built-in edge/corner resizer drives resizing. The launcher retains its compact starting dimensions with a 360×480 logical-pixel minimum. The Close button and Alt+F4/Cmd+W use the exact existing main-window close/tray path, so a live connection is not disconnected merely by closing the window. Escape/back and file dropping still operate in the main content.
+
+Run the launcher with `--native-frame` if custom chrome works poorly with an OS, window manager, screen reader or monitor arrangement. The fallback restores the platform decoration with standard resize support. Unknown desktop platforms default to the native frame.
+
+Compose 1.12.1 implements custom-frame dragging through WindowDraggableArea and a built-in edge resizer; the non-JBR standard drag handler moves the AWT peer. This is not equivalent to every OS-specific feature: native Windows Aero Snap/Snap Layout, dragging a maximized window to restore it, Linux compositor tiling, macOS native zoom/fullscreen semantics, shadows and animations depend on the OS/runtime. In app chrome, restore the window via the maximize/restore button/double-click before dragging; use the native-frame fallback if native snap or drag-to-restore is required.
+
+## Acceptance matrix before release
+
+On real Windows, Ubuntu (X11 and Wayland), and macOS with the packaged runtime: test close while idle and connected, tray reopen and single-instance reopen, minimized taskbar/Dock restoration, maximize/work area excluding taskbar/Dock and restore, double-click without accidental drag toggle, every resize edge/corner and minimum size, keyboard focus/activation and platform shortcuts, light/dark themes, all five locales (including Persian RTL), a second monitor above/left with mixed scaling, display unplug/replug, existing Escape/back, drag/drop and admin password modal. Also test the native fallback and verify no change to the connection engine.
