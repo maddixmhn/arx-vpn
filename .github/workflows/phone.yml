@@ -1,13 +1,13 @@
 name: phone
 # Installs the packages of the last finished build on virtual phones, opens them, and looks for crashes.
-on: { workflow_dispatch: { inputs: { build: { description: "release run to test, empty for the newest", default: "" } } }, push: { branches: [dev], paths: [".github/workflows/phone.yml", "tools/phone.sh"] } }
+on: { workflow_dispatch: { inputs: { build: { description: "release run to test, empty for the newest", default: "" }, old: { description: "a version before 1.0, which fills its list by itself", type: boolean, default: false } } }, push: { branches: [dev], paths: [".github/workflows/phone.yml", "tools/phone.sh"] } }
 permissions: { contents: read, actions: read }
 jobs:
   phone:
-    strategy: { fail-fast: false, matrix: { api: [26, 35] } }
+    strategy: { fail-fast: false, matrix: { api: [26, 35], edition: [full, play] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", BUILD: "${{ inputs.build }}" }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", BUILD: "${{ inputs.build }}", EDITION: "${{ matrix.edition }}", CLEAN: "${{ inputs.old && 0 || 1 }}" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: |
@@ -23,4 +23,4 @@ jobs:
         with: { api-level: "${{ matrix.api }}", arch: x86_64, target: google_apis, profile: pixel_5, cores: 4, ram-size: 4096M, disable-animations: true, script: bash tools/phone.sh }
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: { name: "phone-${{ matrix.api }}", path: phone/, retention-days: 7 }
+        with: { name: "phone-${{ matrix.api }}-${{ matrix.edition }}", path: phone/, retention-days: 7 }
