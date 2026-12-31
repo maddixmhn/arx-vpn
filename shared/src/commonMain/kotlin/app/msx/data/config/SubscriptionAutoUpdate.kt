@@ -44,7 +44,7 @@ object SubscriptionAutoUpdate {
         val last = repository.getExtra(FEED_READ_AT)?.toLongOrNull() ?: 0L
         if (now - last in 0 until FEED_EVERY_MS) return
         val feed = fetchFeed() ?: return
-        repository.offerSources(feed.sources)
+        repository.keepCatalogue(feed)
         repository.putExtra(FEED_READ_AT, now.toString())
     }
 

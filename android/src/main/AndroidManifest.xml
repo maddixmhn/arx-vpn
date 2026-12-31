@@ -125,6 +125,11 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".core.TunnelWatch"
+            android:exported="false"
+            android:process=":watch" />
+
         <receiver
             android:name=".core.Ikev2StopReceiver"
             android:exported="false" />

@@ -10,7 +10,7 @@
 
 | 📱 Android | 🐧 Linux | 🪟 Windows | 🍎 Mac |
 |---|---|---|---|
-| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-arm64-v8a.apk)** | [Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-x86_64.AppImage) | [Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-x86_64.msi) | [Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-macos-arm64.dmg) · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.0/ARX-VPN-1.2.0-macos-x86_64.dmg) |
+| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.1/ARX-VPN-1.2.1-arm64-v8a.apk)** | [Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.1/ARX-VPN-1.2.1-x86_64.AppImage) | [Download](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.1/ARX-VPN-1.2.1-x86_64.msi) | [Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.1/ARX-VPN-1.2.1-macos-arm64.dmg) · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v1.2.1/ARX-VPN-1.2.1-macos-x86_64.dmg) |
 
 Other formats and older phones: [all files](https://github.com/maddixmhn/arx-vpn/releases/latest).
 
