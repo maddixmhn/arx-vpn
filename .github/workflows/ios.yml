@@ -62,3 +62,27 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 30
+      # An unsigned IPA from the same archive, for people who sign it themselves (Sideloadly, AltStore, TrollStore or
+      # their own Apple developer account). Apple lets only a paid developer account sign the VPN tunnel extension.
+      - name: Package an unsigned IPA
+        run: |
+          set -euo pipefail
+          apps=("$RUNNER_TEMP"/Arx.xcarchive/Products/Applications/*.app)
+          test "${#apps[@]}" -eq 1 && test -d "${apps[0]}"
+          app="${apps[0]}"
+          compgen -G "$app/PlugIns/*.appex" >/dev/null || { echo "::error::the tunnel extension is not inside the app"; exit 1; }
+          V=$(grep '^msx.versionName=' gradle.properties | cut -d= -f2)
+          out="$RUNNER_TEMP/ios-ipa"; work="$RUNNER_TEMP/ipa-work"
+          rm -rf "$out" "$work"; mkdir -p "$out" "$work/Payload"
+          ditto "$app" "$work/Payload/$(basename "$app")"
+          ( cd "$work" && ditto -c -k --norsrc --keepParent Payload "$out/ARX-VPN-$V-ios-unsigned.ipa" )
+          unzip -l "$out/ARX-VPN-$V-ios-unsigned.ipa" | grep -qE 'Payload/[^/]+\.app/Info\.plist' || { echo "::error::the IPA has no app inside"; exit 1; }
+          unzip -l "$out/ARX-VPN-$V-ios-unsigned.ipa" | grep -qE 'Payload/[^/]+\.app/PlugIns/[^/]+\.appex/' || { echo "::error::the IPA lost the tunnel extension"; exit 1; }
+          ( cd "$out" && shasum -a 256 ./*.ipa > SHA256SUMS-ios-ipa.txt ); ls -l "$out"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-unsigned-ipa
+          path: ${{ runner.temp }}/ios-ipa/*
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
