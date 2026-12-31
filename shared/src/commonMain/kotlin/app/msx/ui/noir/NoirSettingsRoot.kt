@@ -319,6 +319,18 @@ internal fun NoirSettingsRoot(
             tour = TourTargets.SETTINGS_ABOUT,
             entries = listOf(
                 NoirSettingsEntry(
+                    stringResource(Res.string.update_check_title),
+                    if (checking) stringResource(Res.string.update_checking) else null,
+                    SettingsArts.Update,
+                    emptyList(),
+                    busy = checking,
+                ) {
+                    if (!checking) {
+                        checking = true
+                        checkTrigger++
+                    }
+                },
+                NoirSettingsEntry(
                     stringResource(Res.string.privacy_title),
                     null,
                     SettingsArts.Privacy,

@@ -65,11 +65,17 @@ test('the default look has no colour of its own',()=>{
   for(const f of ['ui/bento/BentoPalette.kt','ui/noir/NoirTheme.kt'])assert.doesNotMatch(read(common+f),/FFC531/)
   for(const f of ['ic_launcher_background','tv_banner'])assert.doesNotMatch(read('android/src/main/res/drawable/'+f+'.xml'),/FFC531/)
 })
-test('catalog defaults and Auto require explicit consent',()=>{
+test('nothing is added by itself and Auto needs explicit consent',()=>{
   const repo=read(common+'data/config/ConfigRepository.kt')
-  // tested public lists may start switched on; plain proxies never do, whatever the list says
-  assert.match(repo,/enabled = it\.on && !it\.lowTrust, lowTrust = it\.lowTrust/)
-  assert.match(repo,/_subscriptions\.value\.map \{ it\.url \} \+ offered/)
+  // a fresh app is empty: the catalogue is only kept, and one tap of the user adds one source
+  const keep=repo.match(/fun keepCatalogue\([^]*?\n    \}/)[0]
+  assert.doesNotMatch(keep,/_subscriptions|persistSubscriptions/)
+  assert.doesNotMatch(read(common+'data/config/SubscriptionAutoUpdate.kt'),/addSubscription|addFromCatalogue|offerSources/)
+  assert.match(repo.match(/fun addFromCatalogue\([^]*?\n    \}/)[0],/lowTrust = source\.lowTrust/)
+  assert.match(read(common+'ui/servers/SubscriptionsSheet.kt'),/onClick = \{\s+val sub = repository\.addFromCatalogue\(source\)/)
+  const catalogue=JSON.parse(read('content/catalogue.json')).sources
+  assert.ok(catalogue.filter(x=>['socks5','http'].includes(x.kind)).every(x=>x.lowTrust))
+  assert.ok(catalogue.every(x=>!('on' in x)))
   const feed=JSON.parse(read('content/feed.json'))
   assert.ok(feed.sources.some(x=>x.lowTrust))
   assert.ok(feed.sources.every(x=>!(x.lowTrust&&x.on)))
@@ -85,3 +91,11 @@ test('Play disclosure precedes planning and also guards service starts',()=>{
   assert.match(read(root+'core/MsxVpnService.kt'),/vpn_disclosure[^]*?return START_NOT_STICKY/)
   assert.match(read(root+'platform/AndroidPlatform.kt'),/FLAVOR == "play"\) Distribution.PlayStore/)
 })
+
+test("Iran is shown as a white field with its name, never as a flag", () => {
+  for (const file of ["android/src/main/assets/flags/ir.svg", "shared/src/commonMain/composeResources/files/flags/ir.svg"]) {
+    const svg = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+    assert.deepEqual([...svg.matchAll(/fill="(#[0-9A-F]{6})"/g)].map((m) => m[1]), ["#FFFFFF", "#111111"]);
+  }
+  assert.match(readFileSync(new URL("../../android/src/main/java/app/msx/core/MsxWidgetProvider.kt", import.meta.url), "utf8"), /cc == "IR"\) return "IRAN"/);
+});

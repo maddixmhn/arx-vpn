@@ -213,6 +213,9 @@ class SettingsRepository(context: Context) {
             autoTestAfterUpdate = prefs.getBoolean("auto_test_after_update", d.autoTestAfterUpdate),
             autoRemoveInvalidAfterTest = prefs.getBoolean("auto_remove_invalid", d.autoRemoveInvalidAfterTest),
             autoSortAfterTest = prefs.getBoolean("auto_sort_after_test", d.autoSortAfterTest),
+            hideDeadServers = prefs.getBoolean("hide_dead_servers", d.hideDeadServers),
+            chainExitId = prefs.str("chain_exit_id", d.chainExitId),
+            chainEntryId = prefs.str("chain_entry_id", d.chainEntryId),
 
             dnsGlobalResolverEnabled = prefs.getBoolean("dns_override", d.dnsGlobalResolverEnabled),
             dnsGlobalResolvers = prefs.str("dns_override_list", d.dnsGlobalResolvers),
@@ -444,6 +447,9 @@ class SettingsRepository(context: Context) {
             putBoolean("auto_test_after_update", s.autoTestAfterUpdate)
             putBoolean("auto_remove_invalid", s.autoRemoveInvalidAfterTest)
             putBoolean("auto_sort_after_test", s.autoSortAfterTest)
+            putBoolean("hide_dead_servers", s.hideDeadServers)
+            putString("chain_exit_id", s.chainExitId)
+            putString("chain_entry_id", s.chainEntryId)
 
             putBoolean("dns_override", s.dnsGlobalResolverEnabled)
             putString("dns_override_list", s.dnsGlobalResolvers)

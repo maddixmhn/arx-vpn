@@ -31,6 +31,9 @@ class MsxApp : Application(), SingletonImageLoader.Factory {
         app.msx.core.PlatformHttpGuard.install()
 
         container = AppContainer(this)
+        app.msx.core.KeepAlive.readLastExit(this)
+
+        app.msx.core.MsxWidgetProvider.follow(this)
 
         XrayController.warmUp(this)
         runCatching {

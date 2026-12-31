@@ -680,4 +680,11 @@
     <string name="widget_upload">آپلود</string>
     <string name="widget_toggle_label">کلید ARX VPN</string>
     <string name="widget_toggle_description">با یک لمس وصل یا قطع کنید.</string>
+    <string name="keep_alive_title">روشن ماندن فیلترشکن</string>
+    <string name="keep_alive_body">گوشی شما ممکن است برای صرفه‌جویی در باتری برنامه‌ها را ببندد. به ARX VPN اجازه بدهید در پس‌زمینه بماند تا بعد از بیرون رفتن از برنامه قطع نشود.</string>
+    <string name="keep_alive_killed">گوشی شما ARX VPN را هنگام روشن بودن بست. اجازه بدهید در پس‌زمینه بماند تا دوباره پیش نیاید.</string>
+    <string name="keep_alive_allow">اجازه می‌دهم</string>
+    <string name="keep_alive_maker">اجرای خودکار</string>
+    <string name="keep_alive_later">بعداً</string>
+    <string name="server_carries_nothing">این سرور وصل می‌شود ولی داده‌ای رد نمی‌کند. اینترنت شما برگشت؛ سرور دیگری انتخاب کنید.</string>
 </resources>

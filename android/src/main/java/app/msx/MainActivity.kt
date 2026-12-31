@@ -304,6 +304,13 @@ class MainActivity : ComponentActivity() {
         val repo = (application as MsxApp).container.settingsRepository
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        lifecycleScope.launch {
+            // Once the first connection stands, or at once when the phone closed the app last time.
+            app.msx.core.KeepAlive.waitForReason(this@MainActivity)
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+                app.msx.core.KeepAlive.askIfNeeded(this@MainActivity)
+            }
+        }
         setContent {
             val settings by repo.settings.collectAsStateWithLifecycle()
             val dark = when (settings.themeMode) {

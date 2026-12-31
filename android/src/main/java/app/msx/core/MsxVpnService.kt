@@ -110,6 +110,7 @@ class MsxVpnService : VpnService() {
     @Volatile private var builtNetworkType: String? = null
     @Volatile private var swappingCore = false
 
+    private val startGate = StartGate()
     private val startLock = kotlinx.coroutines.sync.Mutex()
 
     private var hevIpv4: String = VpnInterfaceAddress.Option2.ipv4Client
@@ -224,6 +225,8 @@ class MsxVpnService : VpnService() {
             startInForeground(if (connected) connectedNotification(0, 0, 0, 0) else connectingNotification())
             return
         }
+        val mark = stopRequests.get()
+        if (!startGate.enter(mark.toLong())) return   // Android or the watcher is already doing it
         if (Ikev2Controller.isActive) Ikev2Controller.stop(this)
         resetSessionState()
         val container = (application as app.msx.MsxApp).container
@@ -233,10 +236,9 @@ class MsxVpnService : VpnService() {
         engineName = activeProfile?.engineLabel ?: app.msx.domain.config.VpnProfile.ENGINE_XRAY
         proxyOnly = false
         stage = VpnNotifications.Stage.Preparing
-        val mark = stopRequests.get()
         startMark = mark
 
-        startInForeground(connectingNotification())
+        runCatching { startInForeground(connectingNotification()) }.onFailure { startGate.leave(mark.toLong()); throw it }
         scope.launch {
             val plan = StartPlanner(this@MsxVpnService).planActive(allowProxyOnly)
             if (stopRequests.get() != mark) return@launch
@@ -263,7 +265,7 @@ class MsxVpnService : VpnService() {
                     stopEverything()
                 }
             }
-        }
+        }.invokeOnCompletion { startGate.leave(mark.toLong()) }
     }
 
     private fun startTunnel(configJson: String, socksPort: Int, kind: String) {
@@ -1252,6 +1254,15 @@ class MsxVpnService : VpnService() {
         val answered = TunnelReadiness.verify(port, timeoutMs = HEALTH_TIMEOUT_MS)
         if (!connected || swappingCore || VpnManager.activeSocksPort != port) return
         if (!health.finished(answered, hasNetwork())) return
+        if (!health.proven && !killSwitchEnabled) {
+            LogBus.append("W/Health: connected, but this server never carried any data; giving the internet back")
+            scope.launch {
+                if (userStop || !connected) return@launch
+                VpnManager.onError(getString(R.string.server_carries_nothing))
+                stopEverything()
+            }
+            return
+        }
         LogBus.append("W/Health: no answer through this server any more; connecting again")
         mustProve = true
         scope.launch { onTunnelFailed(null) }

@@ -138,6 +138,11 @@ fun ServersScreen(
     autoTestAfterUpdate: Boolean = false,
     autoRemoveInvalidAfterTest: Boolean = false,
     autoSortAfterTest: Boolean = false,
+    hideDead: Boolean = false,
+    onHideDead: (Boolean) -> Unit = {},
+    chainEntryId: String = "",
+    chainExitId: String = "",
+    onHops: (entryId: String, exitId: String) -> Unit = { _, _ -> },
 
     personalization: Personalization = Personalization.Default,
     reduceMotion: Boolean = false,
@@ -465,13 +470,16 @@ fun ServersScreen(
         if (!showAllGroup && groupIndex == 0) groupIndex = activeGroupIndex()
     }
 
-    val shown = when {
+    val inGroup = when {
         subscriptions.isEmpty() || groupIndex == 0 -> servers
         groupIndex == 1 -> servers.filter { it.subscriptionId.isEmpty() }
         else -> subscriptions.getOrNull(groupIndex - 2)?.let { sub ->
             servers.filter { it.subscriptionId == sub.id }
         } ?: servers
     }
+    val shown = app.msx.domain.config.ServerListView.visible(inGroup, hideDead, activeId)
+    val deadCount = inGroup.count { app.msx.domain.config.ServerListView.isDead(it) }
+    var showHops by remember { mutableStateOf(false) }
 
     val headerCount = shown.size
 
@@ -1114,6 +1122,18 @@ fun ServersScreen(
                     }
                 }
             }
+
+            if (inGroup.isNotEmpty() && !selecting) ServerListTools(
+                deadCount = deadCount,
+                hideDead = hideDead,
+                hopsOn = chainEntryId.isNotBlank() || chainExitId.isNotBlank(),
+                onSort = {
+                    repository.sortByTestResults()
+                    toastRes(if (inGroup.any { (it.lastPingMs ?: 0) > 0 }) Res.string.sorted_by_ping else Res.string.sort_needs_test)
+                },
+                onHideDead = { onHideDead(!hideDead) },
+                onHops = { showHops = true },
+            )
 
             if (noir) app.msx.ui.noir.NoirServersSelectionBar(
                 visible = selecting,
@@ -1873,6 +1893,19 @@ fun ServersScreen(
                 repository.addSniSpoof(settings, name)
                 onServerActivated()
             },
+        )
+    }
+
+    if (showHops) {
+        HopsSheet(
+            servers = servers,
+            chosen = servers.firstOrNull { it.id == activeId },
+            entryId = chainEntryId,
+            exitId = chainExitId,
+            onChange = onHops,
+            onAddWarp = { showHops = false; showWarp = true },
+            onSave = { ids, name -> repository.addProxyChain(ids, name); toastRes(Res.string.hops_saved) },
+            onDismiss = { showHops = false },
         )
     }
 

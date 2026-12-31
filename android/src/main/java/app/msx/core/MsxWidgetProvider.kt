@@ -1,5 +1,11 @@
 package app.msx.core
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -79,6 +85,14 @@ open class MsxWidgetProvider : AppWidgetProvider() {
             if (!force && widgetsPresent == false) return
             lastPush = now
             pushNow(ctx, force)
+        }
+
+        /** Every change of the connection redraws the widget, wherever it was switched. The first value repairs a widget that
+         *  still says "on" because the phone had ended the app. */
+        fun follow(app: Context) {
+            CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+                VpnManager.status.map { it.state }.distinctUntilChanged().collect { refresh(app, force = true) }
+            }
         }
 
         private fun invalidate() {
@@ -220,6 +234,8 @@ open class MsxWidgetProvider : AppWidgetProvider() {
 
         private fun flagOf(code: String?): String {
             val cc = code?.trim()?.uppercase()?.takeIf { it.length == 2 && it.all { ch -> ch in 'A'..'Z' } } ?: return ""
+            // neutral on purpose: the phone's own symbol for Iran is a flag, so the name stands there instead
+            if (cc == "IR") return "IRAN"
             return cc.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
         }
 
