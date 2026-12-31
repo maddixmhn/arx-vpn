@@ -35,7 +35,8 @@ for e in ${EDITION:-full play}; do
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
   adb exec-out screencap -p > phone/$e-4-servers.png
   if [ "${CLEAN:-1}" = 1 ]; then
-  press "Lowest ping" || { echo "::error::$e: no button for the lowest ping"; bad=1; }; sleep 3; adb exec-out screencap -p > phone/$e-4-sorted.png
+  press "Lowest ping" || { echo "::error::$e: no button for the lowest ping"; bad=1; }; sleep 60; adb exec-out screencap -p > phone/$e-4-sorted.png   # nothing was tested yet, so the button has to start the test
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -qE '[0-9] ms|=" ms"' || { echo "::error::$e: the button for the lowest ping did not test the servers"; bad=1; }
   press "Hide not working.*" || { echo "::error::$e: no button to hide servers that do not work"; bad=1; }; sleep 2; adb exec-out screencap -p > phone/$e-4-all.png; press "Hide not working.*"; sleep 1
   press "Second hop" || { echo "::error::$e: no second hop"; bad=1; }; sleep 3; adb exec-out screencap -p > phone/$e-4-hops.png; adb shell input keyevent BACK; sleep 2
   fi

@@ -2064,7 +2064,7 @@
     <string name="ssh_saved_keys_forget_body">کلید هر سرور در اتصال بعدی دوباره ذخیره می‌شود.</string>
     <string name="sort_lowest_ping">کمترین پینگ</string>
     <string name="sorted_by_ping">کمترین پینگ بالای فهرست است</string>
-    <string name="sort_needs_test">اول سرورها را تست کنید</string>
+    <string name="testing_servers">سرورها تست می‌شوند؛ سریع‌ترین‌ها بالا می‌آیند</string>
     <string name="hide_dead">پنهان کردن خراب‌ها</string>
     <string name="hops_title">مرحلهٔ دوم</string>
     <string name="hops_exit">امنیت بیشتر</string>

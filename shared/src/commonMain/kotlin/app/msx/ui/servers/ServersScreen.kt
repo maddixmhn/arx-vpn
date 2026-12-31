@@ -481,6 +481,24 @@ fun ServersScreen(
     val deadCount = inGroup.count { app.msx.domain.config.ServerListView.isDead(it) }
     var showHops by remember { mutableStateOf(false) }
 
+    // Without a test there is nothing to sort or to hide, so the buttons start one. It loads a page through each server.
+    fun testThenSort() {
+        if (PingCoordinator.progress.value != null) return
+        toastRes(Res.string.testing_servers)
+        PingCoordinator.start(
+            profiles = inGroup,
+            useRealDelay = true,
+            concurrency = realPingConcurrency,
+            delayUrl = delayTestUrl,
+            chainConfig = repository::chainProbeConfig,
+            clearPings = { repository.clearPings(it, persist = false) },
+            detectCountry = detectServerLocation,
+            onResult = { id, ms, cc -> repository.setPing(id, ms, cc, persist = false) },
+            flush = { repository.flushProfiles() },
+            onFinished = { repository.sortByTestResults() },
+        )
+    }
+
     val headerCount = shown.size
 
     val autoScope: String? = when {
@@ -550,7 +568,7 @@ fun ServersScreen(
                 pingMenu = false
 
                 PingCoordinator.start(
-                    profiles = shown,
+                    profiles = inGroup,   // the hidden ones too, or they could never come back
                     useRealDelay = false,
                     concurrency = realPingConcurrency,
                     delayUrl = delayTestUrl,
@@ -572,7 +590,7 @@ fun ServersScreen(
             onClick = {
                 pingMenu = false
                 PingCoordinator.start(
-                    profiles = shown,
+                    profiles = inGroup,   // the hidden ones too, or they could never come back
                     useRealDelay = true,
                     concurrency = realPingConcurrency,
                     delayUrl = delayTestUrl,
@@ -1128,10 +1146,17 @@ fun ServersScreen(
                 hideDead = hideDead,
                 hopsOn = chainEntryId.isNotBlank() || chainExitId.isNotBlank(),
                 onSort = {
-                    repository.sortByTestResults()
-                    toastRes(if (inGroup.any { (it.lastPingMs ?: 0) > 0 }) Res.string.sorted_by_ping else Res.string.sort_needs_test)
+                    if (inGroup.any { (it.lastPingMs ?: 0) > 0 }) {
+                        repository.sortByTestResults()
+                        toastRes(Res.string.sorted_by_ping)
+                    } else {
+                        testThenSort()
+                    }
                 },
-                onHideDead = { onHideDead(!hideDead) },
+                onHideDead = {
+                    if (!hideDead && inGroup.none { (it.lastPingMs ?: 0) != 0 }) testThenSort()
+                    onHideDead(!hideDead)
+                },
                 onHops = { showHops = true },
             )
 

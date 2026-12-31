@@ -2071,7 +2071,7 @@
     <string name="ssh_saved_keys_forget_body">Each server's key is saved again on the next connection.</string>
     <string name="sort_lowest_ping">Lowest ping</string>
     <string name="sorted_by_ping">Lowest ping is on top</string>
-    <string name="sort_needs_test">Test the servers first</string>
+    <string name="testing_servers">Testing the servers; the fastest come to the top</string>
     <string name="hide_dead">Hide not working</string>
     <string name="hops_title">Second hop</string>
     <string name="hops_exit">Extra security</string>
