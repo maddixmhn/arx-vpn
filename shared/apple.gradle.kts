@@ -26,6 +26,10 @@ kotlin {
                 implementation(libs.compose.material3.mp)
             }
         }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest {
+            // the shared tests cover code the iPhone app does not contain; its own tests are in iosTest
+            kotlin.setSrcDirs(emptyList<String>())
+            dependencies { implementation(kotlin("test")) }
+        }
     }
 }
