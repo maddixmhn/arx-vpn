@@ -1,0 +1,64 @@
+name: iOS
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['ios/**', 'shared/**', 'store/ios/**', '.github/workflows/ios*.yml', '.github/workflows/engine-apple.yml', 'settings.gradle.kts']
+permissions: { contents: read }
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: node --test ios/Tests/check.mjs
+      - run: python3 -m unittest discover -s ios/Tests -p 'test_preview_artifacts.py'
+      - run: bash ios/test.sh
+      - run: bash ios/build.sh simulator
+      - run: ./gradlew -PappleOnly :shared:iosSimulatorArm64Test
+      - run: bash ios/screens.sh
+        env:
+          ARX_SIM_DERIVED_DATA: ${{ runner.temp }}/ArxSimulatorDerivedData
+      - name: Package the tested ARM64 simulator app (not for iPhone installation)
+        run: |
+          test "$(lipo -archs "$RUNNER_TEMP/ArxSimulatorDerivedData/Build/Products/Debug-iphonesimulator/Arx.app/Arx")" = arm64
+          python3 ios/preview_artifacts.py pack simulator-arm64 "$RUNNER_TEMP/ArxSimulatorDerivedData/Build/Products/Debug-iphonesimulator/Arx.app" "$RUNNER_TEMP/ios-simulator-preview"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-simulator-arm64-preview
+          path: ${{ runner.temp }}/ios-simulator-preview/*
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screens
+          path: |
+            shots/
+            *.xcresult
+            shared/build/reports/tests/
+  engine:
+    uses: ./.github/workflows/engine-apple.yml
+  archive:
+    needs: engine
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/download-artifact@v4
+        with: { name: apple-engine, path: ios }
+      - run: |
+          bash ios/build.sh device
+          xcodebuild archive -project ios/Arx.xcodeproj -scheme Arx -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Arx.xcarchive" CODE_SIGNING_ALLOWED=NO
+      - name: Package the unsigned device archive (not installable)
+        run: python3 ios/preview_artifacts.py pack device-unsigned "$RUNNER_TEMP/Arx.xcarchive" "$RUNNER_TEMP/ios-device-preview"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ios-device-unsigned-preview
+          path: ${{ runner.temp }}/ios-device-preview/*
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30

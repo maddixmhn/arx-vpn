@@ -1,0 +1,19 @@
+name: engine for Apple
+# Builds Xray for iPhone from the pinned source. Called by the iOS workflows; it needs no write access.
+on: { workflow_call: {}, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  apple:
+    runs-on: macos-26
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.27.x', cache: false }
+      - run: bash ios/Engine/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apple-engine
+          path: |
+            ios/Engine.zip*
+            ios/Engine/go.sum

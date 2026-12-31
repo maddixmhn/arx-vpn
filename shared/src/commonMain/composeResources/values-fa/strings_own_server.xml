@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="own_server_group">مال خودتان</string>
+    <string name="own_server_title">ساخت سرور شخصی</string>
+    <string name="own_server_body">یک سرور کوچک لینوکس خارج از کشور اجاره کنید و مشخصات ورودش را اینجا بنویسید. ARX VPN روی آن یک سرور REALITY خصوصی نصب می‌کند و به فهرست شما اضافه می‌کند. با لینک یا کد QR به خانواده هم بدهید.</string>
+    <string name="own_server_password_note">فقط یک بار برای ورود استفاده می‌شود و ذخیره نمی‌شود.</string>
+    <string name="own_server_action">سرور را بساز</string>
+    <string name="own_server_done">سرور شما آماده است</string>
+    <string name="own_server_step_login">ورود به سرور</string>
+    <string name="own_server_step_check">بررسی دستگاه</string>
+    <string name="own_server_step_download">دریافت برنامهٔ سرور</string>
+    <string name="own_server_step_keys">ساخت کلیدها روی خود سرور</string>
+    <string name="own_server_step_start">راه‌اندازی</string>
+    <string name="own_server_fail_login">ورود ممکن نشد. نشانی، درگاه، نام کاربری و رمز را بررسی کنید.</string>
+    <string name="own_server_fail_root">این کاربر اجازهٔ نصب ندارد. با root یا کاربری که sudo دارد وارد شوید.</string>
+    <string name="own_server_fail_system">این دستگاه پشتیبانی نمی‌شود. از Ubuntu، Debian، Fedora یا لینوکس مشابه با systemd استفاده کنید.</string>
+    <string name="own_server_fail_port">درگاه‌های 443، 8443، 2053 و 2087 روی این سرور همگی اشغال هستند.</string>
+    <string name="own_server_fail_download">سرور به نشانی دریافت یا سایت پوششی نرسید. دوباره امتحان کنید.</string>
+    <string name="own_server_fail_other">نصب نیمه‌کاره ماند. می‌توانید با خیال راحت دوباره اجرایش کنید.</string>
+    <string name="own_server_address">نشانی سرور</string>
+    <string name="about_shot_home">یک لمس، و همه‌چیز رد می‌شود</string>
+    <string name="about_shot_own">سرور خودتان در یک دقیقه</string>
+    <string name="about_shot_servers">همهٔ راه‌ها در یک فهرست</string>
+</resources>

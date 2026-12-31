@@ -1,0 +1,63 @@
+# Public lists read by lists/collect.mjs. One per line; "#" starts a note. Kinds:
+#   (no word)  share links: VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC
+#   clean      Cloudflare addresses used to revive dead web tunnels
+#   socks5     SOCKS5 proxies, one "ip:port" per line; listed only after a checked HTTPS download, marked low trust
+#   http       HTTP proxies, the same way
+# Note format: repository, licence, how often the source says it refreshes. Checked 2026-12-29.
+# Not here on purpose:
+#   Tor bridges: the app ships Tor's built-in obfs4, Snowflake and Conjure bridges; more come from Tor's own
+#     BridgeDB/Moat for each person, and public bridge dumps get blocked within days.
+#   WARP and WARP+: the app registers WARP on the phone itself; shared WARP+ keys break Cloudflare's terms.
+#   AmneziaWG, SSTP: no maintained public list with a clear source; SSTP is not an engine the app has.
+#   Lists with no licence (Pawdroid, roosterkid, TheSpeedX, ...): ideas only, see docs/PLAN.md.
+
+https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt        # barry-far/V2ray-Config, MIT, 15 min
+https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt   # MatinGhanbari/v2ray-configs, MIT, 15 min
+https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt        # mahdibland/V2RayAggregator, GPL-3.0, tested by its own action
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS.txt   # igareck/vpn-configs-for-russia, GPL-3.0, tested from Russia
+https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt # Au1rxx/free-vpn-subscriptions, MIT, hourly with live status
+https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt       # MahanKenway/Freedom-V2Ray, MIT, 2 hours
+# The Iranian collectors Hiddify offers in its own free list (hiddify/hiddify-app test.configs/free_configs):
+https://raw.githubusercontent.com/patterniha/Free-Configs/refs/heads/main/configs.txt   # patterniha/Free-Configs, MIT, hourly, tested by its author
+https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt  # 4n0nymou3/multi-proxy-config-fetcher, MIT, hourly
+# From GitHub's v2ray-config topic (62 repositories, checked 2026-12-29). Kept: active this month, a licence, real share links.
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt   # 0xRadikal/Free-v2ray-Configs, MIT, 15 min, three tunnel rounds
+https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified.txt  # morpheusadam/v2ray-config, MIT, 3 hours, opened real sites
+https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/verified.txt              # Leechuihui/FreeHarbor, MIT, hourly, Xray egress check
+https://raw.githubusercontent.com/BS1388/SUB-USA/main/USA-Vless-%5B%40BS1388%5D.txt         # BS1388/SUB-USA, GPL-3.0, 30 min, US VLESS tested with Xray
+https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/all.txt          # ShatakVPN/ConfigForge-V2Ray, GPL-3.0, ping only
+https://raw.githubusercontent.com/ninjastrikers/Nexus-nodes/main/configs/all.txt            # ninjastrikers/nexus-nodes, MIT, ping only
+https://raw.githubusercontent.com/hans-thomas/v2ray-subscription/refs/heads/master/servers.txt  # hans-thomas/v2ray-subscription, MIT, last change 2026-12-15
+https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/subscriptions/mix-base64.txt  # MustafaBaqer/VestraNet-Nodes, MIT, base64, many kinds the app skips
+https://raw.githubusercontent.com/Firmfox/proxify/main/v2ray_configs/separated_by_protocol/vless.txt  # Firmfox/Proxify, GPL-3.0, VLESS only
+https://raw.githubusercontent.com/YawStar/Proxy-Hunter/main/configs/proxy_configs_deduplicated.txt    # YawStar/Proxy-Hunter, MIT; its other files were empty on 2026-12-29
+# Left out from that topic:
+#   no licence: roosterkid/openproxylist, miladtahanian/V2RayCFGDumper, MohammadBahemmat/V2ray-Collector,
+#     SoliSpirit/SolVPN, liMilCo/v2r, freeVpnMan, cook369, chaishpish, heliataromi/ConfigHub, Z-ikko,
+#     TigerVpnGit, VPNLK-online, pornnewbee, VOID-Anonymity (no clear licence)
+#   leaked private subscriptions: ssavnayt/AWCFG-CONFIG-LIST, never
+#   shops and ads: morteza-v2, v2free-net, wireguard1, roozaneh, GOLDNETSS, webdon14, jim202225
+#   a list of other repositories' links, not a source: mehdirzfx/v2ray-sub
+#   Firmfox/Proxify SOCKS5 and HTTP: 186,000 unchecked lines with junk such as 0.0.0.0:80; monosans and proxifly cover this
+#   Clash profile only: MrErrorSan/free-v2ray-clash-verge-config
+#   archived or stale: ninjastrikers/v2ray-configs, morpheusadam/SpoonBoy, free-nodes/v2rayn, DrFarhad2, ehsanghaffar,
+#     mostafasadeghifar, Arashtelr, Abram-Hui, crackbest
+#   tools, apps and scripts with no list: v2ray-uri2json, v2ray-config-converter, vless-link2xray-config, v2kit,
+#     ConfigGenerator, TunnelBypass, dohwanyeo/V2Ray, my-v2ray-checker, V2TOClash, PingRay, encryption, MistLink, v2forge
+#   off topic: a carrier free-data bypass (tianjun588) and an unrelated game repository
+socks5 https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt    # monosans/proxy-list, MIT, hourly, already checked by its author
+http https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/http/data.txt  # proxifly/free-proxy-list, GPL-3.0, HTTP CONNECT
+http https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/http.txt        # monosans/proxy-list, MIT, hourly
+socks5 https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/protocols/socks5/data.txt  # proxifly/free-proxy-list, GPL-3.0, 5 min
+
+# Put back or added 2026-12-31. No licence file, but published by their makers for everybody to subscribe to; only links are read, no code.
+https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt              # Surfboardv2ray/TGParse, Telegram channels
+https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt   # mahsanet/MahsaFreeConfig, no licence file, per operator
+https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt
+clean https://raw.githubusercontent.com/ircfspace/cf2dns/HEAD/list/ipv4.json
+clean https://raw.githubusercontent.com/ircfspace/shirokhorshid-cleanip/HEAD/v1.json
+https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/base64.txt             # the WhiteDNS team's own subscription, named in WhiteVPN's README
+https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/cloudflare-base64.txt  # the same team, servers behind Cloudflare
+https://raw.githubusercontent.com/iampedii/whitedns-sub/HEAD/mihomo.yaml            # the same team, Clash YAML
+# Added 2026-12-31 with a licence:
+https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/HEAD/configs.txt   # MIT, daily

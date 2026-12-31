@@ -1,0 +1,39 @@
+include: [base.yml]
+targets:
+  Arx:
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: VPN.entitlements
+    dependencies:
+      - target: Tunnel
+        embed: true
+  Tunnel:
+    type: app-extension
+    platform: iOS
+    sources: [Tunnel, Vault.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ARX_BUNDLE).Tunnel
+        CODE_SIGN_ENTITLEMENTS: VPN.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Tunnel/Info.plist
+      properties:
+        CFBundleDisplayName: ARX VPN Tunnel
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        VaultService: $(ARX_BUNDLE)
+        VaultGroup: $(ARX_VAULT)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    dependencies:
+      - framework: Engine.xcframework
+        embed: false
+      - sdk: libresolv.tbd
+schemes:
+  Arx:
+    build:
+      targets:
+        Arx: all

@@ -1,0 +1,90 @@
+{
+  "news": {
+    "en": "",
+    "fa": ""
+  },
+  "sources": [
+    {
+      "name": "Public · ARX tested",
+      "url": "https://github.com/maddixmhn/arx-vpn/releases/download/lists/fast.txt",
+      "on": true
+    },
+    {
+      "name": "Public",
+      "url": "https://github.com/maddixmhn/arx-vpn/releases/download/lists/all.txt"
+    },
+    {
+      "name": "Proxy",
+      "url": "https://github.com/maddixmhn/arx-vpn/releases/download/lists/proxies.txt",
+      "lowTrust": true
+    },
+    {
+      "name": "Public · Patterniha",
+      "url": "https://raw.githubusercontent.com/patterniha/Free-Configs/refs/heads/main/configs.txt",
+      "on": true
+    },
+    {
+      "name": "Public · Anonymous",
+      "url": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt"
+    },
+    {
+      "name": "Public · Mahsa MCI",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt",
+      "on": true
+    },
+    {
+      "name": "Public · Mahsa MTN",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt",
+      "on": true
+    },
+    {
+      "name": "Public · barry-far",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt"
+    },
+    {
+      "name": "Public · V2RayAggregator",
+      "url": "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity.txt"
+    },
+    {
+      "name": "Public · 0xRadikal Iran",
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/iran/configs.txt"
+    },
+    {
+      "name": "Public · morpheusadam Iran",
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified-iran.txt",
+      "on": true
+    },
+    {
+      "name": "Public · FreeHarbor",
+      "url": "https://raw.githubusercontent.com/Leechuihui/FreeHarbor/main/sub/verified.txt"
+    },
+    {
+      "name": "Public · USA",
+      "url": "https://raw.githubusercontent.com/BS1388/SUB-USA/main/USA-Vless-%5B%40BS1388%5D.txt"
+    },
+    {
+      "name": "Public · ShatakVPN",
+      "url": "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/light.txt"
+    },
+    {
+      "name": "Public · Nexus",
+      "url": "https://raw.githubusercontent.com/ninjastrikers/Nexus-nodes/main/configs/light.txt"
+    },
+    {
+      "name": "Public · MatinGhanbari",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub1.txt"
+    },
+    {
+      "name": "Public · Au1rxx",
+      "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt"
+    },
+    {
+      "name": "Public · Freedom-V2Ray",
+      "url": "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/mix.txt"
+    },
+    {
+      "name": "Public · Russia",
+      "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS.txt"
+    }
+  ]
+}
