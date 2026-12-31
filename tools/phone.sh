@@ -32,6 +32,7 @@ for e in full play; do
     adb shell "svc wifi disable; svc data disable"; sleep 25; adb shell "svc wifi enable; svc data enable"
     if back; then echo "$e: came back after the network was gone, ${took}s"; else echo "::error::$e did not come back after the network was gone"; bad=1; fi
     adb exec-out screencap -p > phone/$e-6-after-cut.png
+    adb shell input keyevent HOME; sleep 20   # an app that was just on the screen has more rights; this must work without them
     adb shell dumpsys activity services $P > phone/$e-service-before.txt
     old=$(adb shell pidof $P); adb shell su 0 kill -9 $old; sleep 2
     adb shell dumpsys activity services $P > phone/$e-service-after.txt   # does Android plan to start it again?

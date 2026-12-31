@@ -1031,6 +1031,7 @@ class MsxVpnService : VpnService() {
         mustProve = false
         connected = true
         session.edit().putBoolean(WANTED, !proxyOnly).apply()
+        if (!proxyOnly) watch()
         if (reconnecting) LogBus.append("I/Reconnect: reconnected; traffic flows through the VPN again")
         reconnecting = false
         stopHoldWatch()
@@ -1650,6 +1651,7 @@ class MsxVpnService : VpnService() {
             return
         }
         session.edit().putBoolean(WANTED, false).apply()
+        unwatch()
         stopRequests.incrementAndGet()
         latestStopId = lastCommandId
         stopHoldWatch()
@@ -1919,6 +1921,41 @@ class MsxVpnService : VpnService() {
         }
     }
 
+    override fun onBind(intent: Intent?): android.os.IBinder? {
+        if (intent?.action != TunnelWatch.WAKE) return super.onBind(intent)
+        if (!session.getBoolean(WANTED, false)) return null
+        if (!connected && !VpnManager.status.value.state.let { it.isActive || it.isTransitioning }) {
+            LogBus.append("I/Reconnect: the app was closed by the system; connecting again")
+            woken = true
+            runCatching { startActiveProfile(allowProxyOnly = false) }
+                .onFailure { Log.w(TAG, "could not go on after the app was closed", it) }
+        }
+        return android.os.Binder()
+    }
+
+    private var woken = false
+    private var watcher: android.content.ServiceConnection? = null
+
+    private fun watch() {
+        if (watcher != null) return
+        val link = object : android.content.ServiceConnection {
+            override fun onServiceConnected(name: android.content.ComponentName?, service: android.os.IBinder?) = Unit
+            override fun onServiceDisconnected(name: android.content.ComponentName?) = Unit
+        }
+        val bound = runCatching {
+            applicationContext.bindService(
+                Intent(this, TunnelWatch::class.java), link,
+                android.content.Context.BIND_AUTO_CREATE or android.content.Context.BIND_IMPORTANT,
+            )
+        }.getOrDefault(false)
+        if (bound) watcher = link
+    }
+
+    private fun unwatch() {
+        watcher?.let { link -> runCatching { applicationContext.unbindService(link) } }
+        watcher = null
+    }
+
     override fun onRevoke() {
         userStop = true
         stopEverything()
@@ -1957,6 +1994,17 @@ class MsxVpnService : VpnService() {
     private fun startInForeground(notification: android.app.Notification) {
         runCatching { notifications.createChannel() }
         synchronized(notifyLock) { foregroundShown = true }
+        try {
+            showForeground(notification)
+        } catch (refused: IllegalStateException) {
+            // Android may refuse this to an app in the background. The tunnel may still come up; the system then
+            // holds the service itself, and the next notification is allowed.
+            if (!woken) throw refused
+            Log.w(TAG, "no foreground yet after the restart", refused)
+        }
+    }
+
+    private fun showForeground(notification: android.app.Notification) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(VpnNotifications.NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
