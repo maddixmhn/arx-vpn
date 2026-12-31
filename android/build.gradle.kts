@@ -97,6 +97,11 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // BouncyCastle ships data for parts the app never uses (Picnic, the old certificate-path reviewer).
+            // R8 already drops their code; without this their files stay behind, about 1.2 MB in every APK.
+            excludes += "/org/bouncycastle/pqc/legacy/picnic/**"
+            excludes += "/org/bouncycastle/x509/CertPathReviewerMessages*.properties"
+            excludes += "/DebugProbesKt.bin"
         }
         jniLibs {
             useLegacyPackaging = true

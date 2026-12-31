@@ -72,11 +72,14 @@ jobs:
           for manifest in "${manifests[@]}"; do node store/check.mjs "$manifest"; done
           node --test store/tests/*.mjs lists/tests/*.mjs radar/tests/*.mjs
           python3 -B -m unittest discover -s store
+          python3 -B -m unittest discover -s tools/tests
           python3 tools/universal-apk.py "dist/ARX-VPN-$V-arm64-v8a-unsigned.apk" /tmp/universal.apk "dist/ARX-VPN-$V-armeabi-v7a-unsigned.apk"
           "$BT/zipalign" -f -P 16 4 /tmp/universal.apk "dist/ARX-VPN-$V-universal-unsigned.apk"
           "$BT/aapt2" dump badging "dist/ARX-VPN-$V-universal-unsigned.apk" | grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" \
             || { echo "::error::the universal APK does not carry both ARM ABIs"; exit 1; }
           for f in dist/ARX-VPN-*.apk; do "$BT/zipalign" -c -P 16 4 "$f" || { echo "::error::$f is not aligned; signing would have to move files inside it"; exit 1; }; done
+          # The app must not grow by accident: each download has a ceiling in tools/apk-budget.txt.
+          python3 tools/apk-budget.py tools/apk-budget.txt dist "$V" | tee -a "$GITHUB_STEP_SUMMARY"
           ( cd dist && sha256sum ARX-VPN-*.apk *.aab > SHA256SUMS-android.txt )
           ls -l dist
 
@@ -87,6 +90,11 @@ jobs:
         with: { name: android-arm64-v8a, path: "dist/*-arm64-v8a-unsigned.apk\n!dist/*-play-*", if-no-files-found: error, retention-days: 30 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with: { name: android-armeabi-v7a, path: "dist/*-armeabi-v7a-unsigned.apk\n!dist/*-play-*", if-no-files-found: error, retention-days: 30 }
+      # Intel and AMD devices: Chromebooks, Android on Windows and Mac emulators, a few old phones.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: { name: android-x86_64, path: "dist/*-x86_64-unsigned.apk\n!dist/*-play-*", if-no-files-found: error, retention-days: 30 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: { name: android-x86, path: "dist/*-x86-unsigned.apk\n!dist/*-play-*", if-no-files-found: error, retention-days: 30 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with: { name: android-universal, path: "dist/*-universal-unsigned.apk", if-no-files-found: error, retention-days: 30 }
 
