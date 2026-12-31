@@ -1,9 +1,10 @@
 name: lists
-on: { schedule: [{ cron: "20 */6 * * *" }], workflow_dispatch: {} }
+on: { schedule: [{ cron: "20 */6 * * *" }], workflow_dispatch: { inputs: { only: { description: "health: look at the catalogue only", default: "" } } } }
 permissions: { contents: write }
 concurrency: lists
 jobs:
   collect:
+    if: ${{ inputs.only != 'health' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env: { GH_TOKEN: "${{ github.token }}" }
@@ -34,3 +35,19 @@ jobs:
               echo "No verified entries for $name. Kept the previous asset." >> "$GITHUB_STEP_SUMMARY"
             fi
           done
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: collect
+    if: always()
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: "lists\ncontent" }
+      - run: gh release download engines-1 -p xray-linux -p SHA256SUMS -D engine; cd engine; grep ' xray-linux$' SHA256SUMS | sha256sum -c -; chmod +x xray-linux
+      - name: Look at every source of the catalogue
+        env: { XRAY: "${{ github.workspace }}/engine/xray-linux" }
+        run: |
+          history=(); if gh release download lists -p health.json 2>/dev/null; then history=(health.json); fi
+          node lists/health.mjs "${history[@]}"
+      - run: gh release upload lists lists/out/health.json --clobber
