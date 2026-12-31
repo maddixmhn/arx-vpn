@@ -2,13 +2,13 @@
 
 | Your device | Download |
 |---|---|
-| 📱 **Any Android phone** | **[ARX VPN for Android](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-universal.apk)** |
+| 📱 **Android phone from about 2017 on** (Samsung, Xiaomi, Pixel and others) | **[ARX VPN for Android](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-arm64-v8a.apk)** |
 | 🐧 Linux | [ARX VPN for Linux](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-x86_64.AppImage) (runs without installing) |
 | 🪟 Windows | [ARX VPN for Windows](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-x86_64.msi) |
 | 🍎 Mac, Apple chip | [ARX VPN for Mac](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-macos-arm64.dmg) |
 | 🍎 Mac, Intel | [ARX VPN for Intel Mac](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-macos-x86_64.dmg) |
 
-Smaller files for Android: [phones since about 2017](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-arm64-v8a.apk) (Samsung, Xiaomi, Pixel and others), [old 32-bit phones](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-armeabi-v7a.apk).
+Other Android files: [old 32-bit phones](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-armeabi-v7a.apk), [Chromebooks and other Intel or AMD devices](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-x86_64.apk), [old 32-bit Intel devices](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-x86.apk), and [one file for any ARM phone](https://github.com/maddixmhn/arx-vpn/releases/download/vVERSION/ARX-VPN-VERSION-universal.apk) if the first one does not install (it is almost twice the size). Android 7.0 or newer.
 
 **Coming from 1.2.1?** The numbers start again at 0.0.0.1. Install this file over the old app; your servers stay. The old app does not announce this version by itself.
 
@@ -16,7 +16,7 @@ Smaller files for Android: [phones since about 2017](https://github.com/maddixmh
 
 <div dir="rtl">
 
-**برای گوشی اندروید فقط ردیف اول را بزنید.** بعد از دریافت، فایل را باز کنید و اگر گوشی پرسید، اجازهٔ نصب بدهید.
+**برای گوشی اندروید فقط ردیف اول را بزنید.** بعد از دریافت، فایل را باز کنید و اگر گوشی پرسید، اجازهٔ نصب بدهید. اگر نصب نشد، فایل <bdi>universal</bdi> را از فهرست پایین بگیرید؛ تقریباً دو برابر حجم دارد. اندروید ۷ یا جدیدتر لازم است.
 
 **از ۱٫۲٫۱ می‌آیید؟** شماره‌ها از ۰٫۰٫۰٫۱ شروع شده‌اند. همین فایل را روی برنامهٔ قبلی نصب کنید؛ سرورهایتان می‌مانند.
 
