@@ -1,7 +1,7 @@
 name: publish
 # Runs when the owner adds signatures/v<version>: `run` names the finished build, each .sig belongs to one APK of it.
 # The key never comes here. tools/signature.py joins signature and APK and refuses anything the owner did not sign.
-on: { push: { branches: [main, dev], paths: ["signatures/**"] } }
+on: { workflow_dispatch: {}, push: { branches: [main, dev], paths: ["signatures/**"] } }
 permissions: { contents: write, actions: read }
 concurrency: { group: publish }
 jobs:
