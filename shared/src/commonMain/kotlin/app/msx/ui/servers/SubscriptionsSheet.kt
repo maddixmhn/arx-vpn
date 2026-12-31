@@ -179,9 +179,9 @@ fun SubscriptionsPanel(
                             modifier = Modifier.semantics { contentDescription = label },
                             enabled = busyId == null,
                             onClick = {
+                                val sub = repository.addFromCatalogue(source)
                                 // the pressed button goes away; without this the name field below gets the focus and the keyboard
                                 runCatching { calm.requestFocus() }
-                                val sub = repository.addFromCatalogue(source)
                                 busyId = sub.id
                                 scope.launch {
                                     repository.updateSubscription(sub.id)
