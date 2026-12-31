@@ -1252,6 +1252,15 @@ class MsxVpnService : VpnService() {
         val answered = TunnelReadiness.verify(port, timeoutMs = HEALTH_TIMEOUT_MS)
         if (!connected || swappingCore || VpnManager.activeSocksPort != port) return
         if (!health.finished(answered, hasNetwork())) return
+        if (!health.proven && !killSwitchEnabled) {
+            LogBus.append("W/Health: connected, but this server never carried any data; giving the internet back")
+            scope.launch {
+                if (userStop || !connected) return@launch
+                VpnManager.onError(getString(R.string.server_carries_nothing))
+                stopEverything()
+            }
+            return
+        }
         LogBus.append("W/Health: no answer through this server any more; connecting again")
         mustProve = true
         scope.launch { onTunnelFailed(null) }

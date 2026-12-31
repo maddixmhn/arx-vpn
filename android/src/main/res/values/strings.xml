@@ -698,4 +698,5 @@
     <string name="keep_alive_allow">Allow</string>
     <string name="keep_alive_maker">Autostart</string>
     <string name="keep_alive_later">Later</string>
+    <string name="server_carries_nothing">This server connects but carries no data. Your internet is back; choose another server.</string>
 </resources>

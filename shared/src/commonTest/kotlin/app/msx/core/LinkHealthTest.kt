@@ -45,7 +45,17 @@ class LinkHealthTest {
 
     @Test fun aServerThatBlocksTheTestAddressIsNeverCutOff() {
         val h = LinkHealth(0)
+        h.due(1_000, 50_000, true)
         repeat(9) { assertFalse(h.finished(false, true)) }
+    }
+
+    @Test fun aServerThatOnlyLooksConnectedIsFound() {
+        val h = LinkHealth(0)
+        h.due(1_000, 300, true)
+        assertFalse(h.finished(false, true))
+        assertFalse(h.finished(false, true))
+        assertTrue(h.finished(false, true))
+        assertFalse(h.proven)
     }
 
     @Test fun afterAMissItLooksAgainQuickly() {
