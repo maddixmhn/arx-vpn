@@ -40,6 +40,7 @@ for e in ${EDITION:-full play}; do
   echo "$e: address changed=$on"
   [ "$on" = 1 ] || { echo "::error::$e did not connect"; bad=1; }
   if [ "$on" = 1 ]; then
+    sleep 5; adb exec-out screencap -p > phone/$e-keep.png; press Later; sleep 1; press LATER; sleep 1   # the question about background work, once
     # what everybody does all day: leave the app, close it, put the phone away
     adb shell input keyevent HOME; sleep 75; stays "75 seconds after leaving the app" leave
     adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 4

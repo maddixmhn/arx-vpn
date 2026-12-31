@@ -692,4 +692,10 @@
     <string name="widget_toggle_description">One tap to connect or disconnect.</string>
     <string name="widget_preview_down_rate" translatable="false">12.4 MB/s</string>
     <string name="widget_preview_up_rate" translatable="false">1.8 MB/s</string>
+    <string name="keep_alive_title">Keep the VPN on</string>
+    <string name="keep_alive_body">Your phone may close apps in the background to save battery. Allow ARX VPN to keep running, so the VPN stays on after you leave the app.</string>
+    <string name="keep_alive_killed">Your phone closed ARX VPN while the VPN was on. Allow it to keep running, so this does not happen again.</string>
+    <string name="keep_alive_allow">Allow</string>
+    <string name="keep_alive_maker">Autostart</string>
+    <string name="keep_alive_later">Later</string>
 </resources>
