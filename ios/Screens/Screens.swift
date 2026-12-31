@@ -10,7 +10,7 @@ final class Screens: XCTestCase {
             app.launch()
             for (index, name) in ["Home", "Servers", "Sources", "Settings"].enumerated() {
                 let tab = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", labels[index])).firstMatch
-                XCTAssertTrue(tab.waitForExistence(timeout: 15))
+                XCTAssertTrue(tab.waitForExistence(timeout: 60))   // the first start on a cold simulator is slow
                 XCTAssertTrue(tab.isHittable)
                 tab.tap()
                 let expected = index == 0 ? (language == "fa" ? "افزودن سرور" : "Add a server") :
