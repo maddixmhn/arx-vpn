@@ -11,6 +11,8 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,6 +115,7 @@ fun SubscriptionsPanel(
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
     val noir = app.msx.ui.noir.Noir.active
+    val calm = remember { androidx.compose.ui.focus.FocusRequester() }
     val subs by repository.subscriptions.collectAsStateWithLifecycle()
     val profiles by repository.profiles.collectAsStateWithLifecycle()
     val feed by repository.catalogue.collectAsStateWithLifecycle()
@@ -136,7 +139,8 @@ fun SubscriptionsPanel(
         if (f >= 0 && t >= 0) order = order.toMutableList().apply { add(t, removeAt(f)) }
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // the panel itself can hold the focus: otherwise the name field gets it and the keyboard covers the list
+    Column(modifier.focusRequester(calm).focusable(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showTitle) {
             Text(
                 stringResource(Res.string.subs_title),
@@ -176,6 +180,8 @@ fun SubscriptionsPanel(
                             enabled = busyId == null,
                             onClick = {
                                 val sub = repository.addFromCatalogue(source)
+                                // the pressed button goes away; without this the name field below gets the focus and the keyboard
+                                runCatching { calm.requestFocus() }
                                 busyId = sub.id
                                 scope.launch {
                                     repository.updateSubscription(sub.id)

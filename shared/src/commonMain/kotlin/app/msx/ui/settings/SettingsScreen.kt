@@ -544,6 +544,20 @@ private fun RootPage(
         ) {
             val fromPlay = platform.distribution == Distribution.PlayStore
             SettingsMenuRow(
+                stringResource(Res.string.update_check_title),
+                when {
+                    checking -> stringResource(Res.string.update_checking)
+                    fromPlay -> stringResource(Res.string.update_check_summary)
+                    else -> stringResource(Res.string.update_check_summary_github)
+                },
+                art = SettingsArts.Update,
+                trailing = if (checking) {
+                    { SettingsBusyIndicator() }
+                } else {
+                    null
+                },
+            ) { if (!checking) { checking = true; checkTrigger++ } }
+            SettingsMenuRow(
                 stringResource(Res.string.privacy_title),
                 stringResource(Res.string.privacy_settings_sub),
                 art = SettingsArts.Privacy,
@@ -636,6 +650,13 @@ private fun GlassRoot(
             if (onOpenVault != null) add(GlassEntry(stringResource(Res.string.nav_locked), null, SettingsArts.Vault, emptyList()) { onOpenVault() })
         },
         listOf(
+            GlassEntry(
+                stringResource(Res.string.update_check_title),
+                if (checking) stringResource(Res.string.update_checking) else null,
+                SettingsArts.Update,
+                emptyList(),
+                busy = checking,
+            ) { if (!checking) { checking = true; checkTrigger++ } },
             GlassEntry(stringResource(Res.string.privacy_title), null, SettingsArts.Privacy, listOf(stringResource(Res.string.privacy_settings_sub))) { onOpen(SettingsPage.Privacy) },
             GlassEntry(stringResource(Res.string.settings_about), AppInfo.versionName, SettingsArts.About, emptyList()) { onAbout() },
         ),
@@ -1035,6 +1056,16 @@ private fun BentoRoot(
                 keywords = listOf(stringResource(Res.string.onb_region_change), stringResource(Res.string.onb_region_title)),
             ) { onReplaySetup() })
         }
+        add(app.msx.ui.bento.BentoHubEntry(
+            key = "update",
+            title = stringResource(Res.string.update_check_title),
+            summary = when {
+                checking -> stringResource(Res.string.update_checking)
+                fromPlay -> stringResource(Res.string.update_check_summary)
+                else -> stringResource(Res.string.update_check_summary_github)
+            },
+            art = SettingsArts.Update,
+        ) { if (!checking) { checking = true; checkTrigger++ } })
         add(app.msx.ui.bento.BentoHubEntry(
             key = "privacy",
             title = stringResource(Res.string.privacy_title),
@@ -1437,6 +1468,18 @@ private fun UiPage(
         val pixelFamily = s.appDesign == AppDesign.Pixel || oldHome
         val bentoSeeded = bentoDesign && s.bento.palette in BentoSeededPalettes
         val noirDesign = s.appDesign == AppDesign.Noir
+        SettingsGroup(title = if (glassDesign || noirDesign) stringResource(Res.string.home_design_title) else null) {
+            AppDesignPicker(
+                selected = s.appDesign,
+                onSelect = { v -> onUpdate { it.copy(appDesign = v) } },
+            )
+            if (!glassDesign) {
+                SettingsInfoRow(
+                    title = stringResource(Res.string.home_design_title),
+                    body = stringResource(Res.string.design_settings_note),
+                )
+            }
+        }
         if (glassDesign) {
             app.msx.ui.glass.GlassFooter(stringResource(Res.string.design_settings_note))
             app.msx.ui.glass.GlassAppearanceSection(s, onUpdate)

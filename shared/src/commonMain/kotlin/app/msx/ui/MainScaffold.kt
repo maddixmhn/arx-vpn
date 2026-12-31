@@ -447,6 +447,11 @@ fun MainScaffold(
                     autoTestAfterUpdate = settings.autoTestAfterUpdate,
                     autoRemoveInvalidAfterTest = settings.autoRemoveInvalidAfterTest,
                     autoSortAfterTest = settings.autoSortAfterTest,
+                    hideDead = settings.hideDeadServers,
+                    onHideDead = { v -> onUpdateSettings { it.copy(hideDeadServers = v) } },
+                    chainEntryId = settings.chainEntryId,
+                    chainExitId = settings.chainExitId,
+                    onHops = { entry, exit -> onUpdateSettings { it.copy(chainEntryId = entry, chainExitId = exit) } },
                     personalization = settings.toPersonalization(),
                     reduceMotion = settings.reduceMotion,
                     onServerActivated = {

@@ -27,11 +27,18 @@ for e in ${EDITION:-full play}; do
   adb exec-out screencap -p > phone/$e-3-empty.png
   press "Free public sources" || { echo "::error::$e: a fresh app is not empty, or it shows no way to the sources"; bad=1; }; sleep 6
   adb exec-out screencap -p > phone/$e-3-sources.png
-  press "Add Public.*ARX tested" || { echo "::error::$e: the free sources are missing"; bad=1; }; sleep 5; adb shell input keyevent BACK
+  press "Add Public.*ARX tested" || { echo "::error::$e: the free sources are missing"; bad=1; }; sleep 5
+  adb shell dumpsys input_method | grep -q "mInputShown=true" && { echo "::error::$e: the keyboard opens by itself over the sources"; bad=1; adb shell input keyevent BACK; sleep 2; }
+  adb shell input keyevent BACK
   fi
   sleep 90                                                  # the source arrives and is tested
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
   adb exec-out screencap -p > phone/$e-4-servers.png
+  if [ "${CLEAN:-1}" = 1 ]; then
+  press "Lowest ping" || { echo "::error::$e: no button for the lowest ping"; bad=1; }; sleep 3; adb exec-out screencap -p > phone/$e-4-sorted.png
+  press "Hide not working.*" || { echo "::error::$e: no button to hide servers that do not work"; bad=1; }; sleep 2; adb exec-out screencap -p > phone/$e-4-all.png; press "Hide not working.*"; sleep 1
+  press "Second hop" || { echo "::error::$e: no second hop"; bad=1; }; sleep 3; adb exec-out screencap -p > phone/$e-4-hops.png; adb shell input keyevent BACK; sleep 2
+  fi
   before=$(address); [ -n "$before" ] || { echo "::error::$e: the phone has no internet, so the connection proves nothing"; bad=1; }
   adb shell appops set $P ACTIVATE_VPN allow; press Home; sleep 2; press Connect; sleep 4; press AGREE || press Agree; sleep 3
   # connected means one thing: the world sees another address than before
@@ -40,6 +47,7 @@ for e in ${EDITION:-full play}; do
   echo "$e: address changed=$on"
   [ "$on" = 1 ] || { echo "::error::$e did not connect"; bad=1; }
   if [ "$on" = 1 ]; then
+    sleep 5; adb exec-out screencap -p > phone/$e-keep.png; press Later; sleep 1; press LATER; sleep 1   # the question about background work, once
     # what everybody does all day: leave the app, close it, put the phone away
     adb shell input keyevent HOME; sleep 75; stays "75 seconds after leaving the app" leave
     adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 4
