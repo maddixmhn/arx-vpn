@@ -49,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,10 +115,9 @@ fun SubscriptionsPanel(
     val noir = app.msx.ui.noir.Noir.active
     val subs by repository.subscriptions.collectAsStateWithLifecycle()
     val profiles by repository.profiles.collectAsStateWithLifecycle()
-    var feed by remember { mutableStateOf<app.msx.data.config.SignedFeed?>(null) }
+    val feed by repository.catalogue.collectAsStateWithLifecycle()
     LaunchedEffect(repository) {
-        feed = app.msx.data.config.fetchFeed()
-        feed?.let { repository.offerSources(it.sources) }
+        app.msx.data.config.fetchFeed()?.let { repository.keepCatalogue(it) }
     }
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
@@ -144,7 +145,51 @@ fun SubscriptionsPanel(
             )
         }
 
-        feed?.news?.get(stringResource(Res.string.feed_locale))?.takeIf { it.isNotBlank() }?.let { Text(it) }
+        feed.news.get(stringResource(Res.string.feed_locale))?.takeIf { it.isNotBlank() }?.let { Text(it) }
+        val free = feed.sources.filter { source -> subs.none { it.url == source.url } }
+        if (free.isNotEmpty()) {
+            SectionTitle(stringResource(Res.string.catalogue_title))
+            Text(stringResource(Res.string.catalogue_body), style = MaterialTheme.typography.bodySmall)
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 340.dp)) {
+                items(free, key = { it.url }) { source ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(source.name)
+                            Text(
+                                stringResource(
+                                    when (source.kind) {
+                                        "socks5" -> Res.string.catalogue_socks
+                                        "http" -> Res.string.catalogue_http
+                                        else -> Res.string.catalogue_servers
+                                    },
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (source.lowTrust) {
+                                Text(stringResource(Res.string.source_warning), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        val label = stringResource(Res.string.catalogue_add, source.name)
+                        androidx.compose.material3.TextButton(
+                            modifier = Modifier.semantics { contentDescription = label },
+                            enabled = busyId == null,
+                            onClick = {
+                                val sub = repository.addFromCatalogue(source)
+                                busyId = sub.id
+                                scope.launch {
+                                    repository.updateSubscription(sub.id)
+                                        .onSuccess { platform.toast(getString(Res.string.servers_imported, it)) }
+                                        .onFailure { platform.toast(getString(Res.string.subs_failed)) }
+                                    busyId = null
+                                }
+                            },
+                        ) { Text(stringResource(Res.string.action_add)) }
+                    }
+                }
+            }
+        }
+
         SectionTitle(stringResource(Res.string.subs_add))
         OutlinedTextField(
             value = name,

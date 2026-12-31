@@ -18,7 +18,13 @@ for e in full play; do
   adb exec-out screencap -p > phone/$e-2-home.png
   adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 300; sleep 2
   adb exec-out screencap -p > phone/$e-3-after-swipe.png
-  sleep 100                                                 # the sources arrive and are tested
+  # a fresh app is empty: no source and no server that nobody asked for
+  sleep 20; press Servers; sleep 4
+  adb exec-out screencap -p > phone/$e-3-empty.png
+  press "Free public sources" || { echo "::error::$e: a fresh app is not empty, or it shows no way to the sources"; bad=1; }; sleep 6
+  adb exec-out screencap -p > phone/$e-3-sources.png
+  press "Add Public.*ARX tested" || { echo "::error::$e: the free sources are missing"; bad=1; }; sleep 5; adb shell input keyevent BACK
+  sleep 90                                                  # the source arrives and is tested
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
   adb exec-out screencap -p > phone/$e-4-servers.png
   before=$(address); [ -n "$before" ] || { echo "::error::$e: the phone has no internet, so the connection proves nothing"; bad=1; }
