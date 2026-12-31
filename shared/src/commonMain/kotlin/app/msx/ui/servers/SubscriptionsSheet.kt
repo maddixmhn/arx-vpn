@@ -11,6 +11,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,6 +97,8 @@ fun SubscriptionsSheet(
             showTitle = true,
             modifier = Modifier
                 .fillMaxWidth()
+                // the sheet itself takes the first focus; otherwise the name field does and the keyboard covers the list
+                .focusable()
                 .appVerticalScroll(rememberScrollState())
                 .imePadding()
                 .padding(start = 20.dp, end = 20.dp, bottom = 26.dp),

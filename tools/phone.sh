@@ -27,7 +27,9 @@ for e in ${EDITION:-full play}; do
   adb exec-out screencap -p > phone/$e-3-empty.png
   press "Free public sources" || { echo "::error::$e: a fresh app is not empty, or it shows no way to the sources"; bad=1; }; sleep 6
   adb exec-out screencap -p > phone/$e-3-sources.png
-  press "Add Public.*ARX tested" || { echo "::error::$e: the free sources are missing"; bad=1; }; sleep 5; adb shell input keyevent BACK
+  press "Add Public.*ARX tested" || { echo "::error::$e: the free sources are missing"; bad=1; }; sleep 5
+  adb shell dumpsys input_method | grep -q "mInputShown=true" && { echo "::error::$e: the keyboard opens by itself over the sources"; bad=1; adb shell input keyevent BACK; sleep 2; }
+  adb shell input keyevent BACK
   fi
   sleep 90                                                  # the source arrives and is tested
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
