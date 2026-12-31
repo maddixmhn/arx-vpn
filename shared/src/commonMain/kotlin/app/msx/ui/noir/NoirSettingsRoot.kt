@@ -205,7 +205,7 @@ internal fun NoirSettingsRoot(
         NoirSettingsSection(
             title = stringResource(Res.string.title_tunnels_settings),
             tour = TourTargets.SETTINGS_TUNNELS,
-            entries = listOf(
+            entries = listOfNotNull(
                 NoirSettingsEntry(
                     stringResource(Res.string.title_dns_protocols),
                     null,
@@ -217,7 +217,7 @@ internal fun NoirSettingsRoot(
                     null,
                     SettingsArts.Tor,
                     listOf(stringResource(Res.string.summary_tor_settings)),
-                ) { onOpen(SettingsPage.Tor) },
+                ) { onOpen(SettingsPage.Tor) }.takeIf { app.msx.domain.config.Parked.FREE_NETWORKS },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_ssh_settings),
                     null,

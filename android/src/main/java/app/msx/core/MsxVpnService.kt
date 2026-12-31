@@ -1021,7 +1021,7 @@ class MsxVpnService : VpnService() {
             return
         }
         val port = VpnManager.activeSocksPort
-        if (mustProve && port != null && !TunnelReadiness.verify(port, timeoutMs = HEALTH_TIMEOUT_MS, attempts = 2)) {
+        if (mustProve && !autoSelectSession && port != null && !TunnelReadiness.verify(port, timeoutMs = PROOF_TIMEOUT_MS, attempts = 3)) {
             LogBus.append("W/Health: the server still does not answer")
             onTunnelFailed(null)
             return
@@ -1253,7 +1253,7 @@ class MsxVpnService : VpnService() {
     private fun checkHealth(health: LinkHealth, port: Int) {
         val answered = TunnelReadiness.verify(port, timeoutMs = HEALTH_TIMEOUT_MS)
         if (!connected || swappingCore || VpnManager.activeSocksPort != port) return
-        if (!health.finished(answered, hasNetwork())) return
+        if (!health.finished(answered, hasNetwork(), android.os.SystemClock.elapsedRealtime())) return
         if (!health.proven && !killSwitchEnabled) {
             LogBus.append("W/Health: connected, but this server never carried any data; giving the internet back")
             scope.launch {
@@ -2311,7 +2311,8 @@ class MsxVpnService : VpnService() {
         private const val SWAP_POLL_MS = 100L
         private const val SWAP_RETRY_MS = 1_000L
         private const val WANTED = "wanted"
-        private const val HEALTH_TIMEOUT_MS = 7_000
+        private const val HEALTH_TIMEOUT_MS = 12_000
+        private const val PROOF_TIMEOUT_MS = 12_000
         private const val RETRY_FIRST_MS = 3_000L
         private const val RECONNECT_ATTEMPT_MS = 150_000L
         private const val STALE_ATTEMPT_MS = 8_000L

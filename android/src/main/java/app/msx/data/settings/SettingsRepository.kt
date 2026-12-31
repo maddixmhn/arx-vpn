@@ -211,7 +211,7 @@ class SettingsRepository(context: Context) {
             autoUpdateSubscriptions = prefs.getBoolean("auto_sub", d.autoUpdateSubscriptions),
             subscriptionUpdateIntervalHours = prefs.getInt("sub_interval", d.subscriptionUpdateIntervalHours),
             autoTestAfterUpdate = prefs.getBoolean("auto_test_after_update", d.autoTestAfterUpdate),
-            autoRemoveInvalidAfterTest = prefs.getBoolean("auto_remove_invalid", d.autoRemoveInvalidAfterTest),
+            autoRemoveInvalidAfterTest = prefs.getBoolean("auto_remove_failed", d.autoRemoveInvalidAfterTest),
             autoSortAfterTest = prefs.getBoolean("auto_sort_after_test", d.autoSortAfterTest),
             hideDeadServers = prefs.getBoolean("hide_dead_servers", d.hideDeadServers),
             chainExitId = prefs.str("chain_exit_id", d.chainExitId),
@@ -445,7 +445,7 @@ class SettingsRepository(context: Context) {
             putBoolean("auto_sub", s.autoUpdateSubscriptions)
             putInt("sub_interval", s.subscriptionUpdateIntervalHours)
             putBoolean("auto_test_after_update", s.autoTestAfterUpdate)
-            putBoolean("auto_remove_invalid", s.autoRemoveInvalidAfterTest)
+            putBoolean("auto_remove_failed", s.autoRemoveInvalidAfterTest)
             putBoolean("auto_sort_after_test", s.autoSortAfterTest)
             putBoolean("hide_dead_servers", s.hideDeadServers)
             putString("chain_exit_id", s.chainExitId)
