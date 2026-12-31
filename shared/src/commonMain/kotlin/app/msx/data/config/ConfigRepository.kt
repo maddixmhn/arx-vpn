@@ -732,6 +732,16 @@ class ConfigRepository(private val store: KeyValueStore) {
         return XrayJsonBuilder.buildChainHops(servers, options = options, forSpeedtest = forSpeedtest)
     }
 
+    /** The chosen server with the extra hops of the settings around it. A server that cannot stand in a chain goes alone. */
+    fun withHops(chosen: VpnProfile, entryId: String, exitId: String): VpnProfile {
+        if (!app.msx.domain.config.ServerListView.canChain(chosen)) return chosen
+        fun usable(id: String) = id.takeIf { it.isNotBlank() && it != chosen.id && profile(it) != null }.orEmpty()
+        val way = app.msx.domain.config.ServerListView.hops(chosen.id, usable(entryId), usable(exitId))
+        if (way.size < 2) return chosen
+        return VpnProfile.fromProxyChain(memberIds = way, id = chosen.id, addedAt = chosen.addedAt, name = chosen.name)
+            .copy(countryCode = chosen.countryCode, lastPingMs = chosen.lastPingMs, subscriptionId = chosen.subscriptionId)
+    }
+
     fun chainProbeConfig(profile: VpnProfile): String? {
         if (!profile.isProxyChain) return null
         return runCatching {
@@ -1101,7 +1111,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             compareBy(
                 { it.isLocked },
 
-                { it.lastPingMs?.takeIf { ms -> ms > 0 } ?: Int.MAX_VALUE },
+                { app.msx.domain.config.ServerListView.rank(it.lastPingMs) },
             ),
         )
         persistProfiles()

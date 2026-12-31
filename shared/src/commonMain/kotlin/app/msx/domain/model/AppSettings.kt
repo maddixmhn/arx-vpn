@@ -459,6 +459,13 @@ data class AppSettings(
     val autoRemoveInvalidAfterTest: Boolean = true,
     val autoSortAfterTest: Boolean = true,
 
+    /** Servers whose last test failed stay in the app but not in the way. */
+    val hideDeadServers: Boolean = true,
+
+    /** A server of the list used as a hop after the chosen one ("extra security") or before it ("unblocker"); empty is off. */
+    val chainExitId: String = "",
+    val chainEntryId: String = "",
+
     val dnsGlobalResolverEnabled: Boolean = false,
     val dnsGlobalResolvers: String = "",
 

@@ -2062,4 +2062,20 @@
     <string name="ssh_saved_keys_count">تعداد سرورهای دارای کلید: %1$d</string>
     <string name="ssh_saved_keys_forget_title">همهٔ کلیدهای ذخیره‌شده فراموش شوند؟</string>
     <string name="ssh_saved_keys_forget_body">کلید هر سرور در اتصال بعدی دوباره ذخیره می‌شود.</string>
+    <string name="sort_lowest_ping">کمترین پینگ</string>
+    <string name="sorted_by_ping">کمترین پینگ بالای فهرست است</string>
+    <string name="sort_needs_test">اول سرورها را تست کنید</string>
+    <string name="hide_dead">پنهان کردن خراب‌ها</string>
+    <string name="hops_title">مرحلهٔ دوم</string>
+    <string name="hops_exit">امنیت بیشتر</string>
+    <string name="hops_exit_note">یک سرور بعد از سرور شما. صاحب سرور عمومی دیگر نمی‌بیند چه صفحه‌ای باز می‌کنید. کمی کندتر می‌شود.</string>
+    <string name="hops_entry">رفع فیلتر سرور</string>
+    <string name="hops_entry_note">یک سرور سالم پیش از سرور شما. وقتی سرور شخصی شما فیلتر شده کمک می‌کند. برای سرور عمومی فایده ندارد.</string>
+    <string name="hops_off">خاموش</string>
+    <string name="hops_none">سرور سالمی برای این کار نیست. اول فهرست را تست کنید.</string>
+    <string name="hops_not_for_this">سرور انتخاب‌شده با مرحلهٔ دوم کار نمی‌کند و تنها وصل می‌شود.</string>
+    <string name="hops_warp_note">کلودفلر WARP رایگان است و برای مرحلهٔ دوم خوب کار می‌کند.</string>
+    <string name="hops_add_warp">افزودن WARP</string>
+    <string name="hops_save">ذخیره به‌صورت یک سرور جدا در فهرست</string>
+    <string name="hops_saved">در فهرست ذخیره شد</string>
 </resources>

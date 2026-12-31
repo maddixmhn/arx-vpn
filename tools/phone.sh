@@ -34,6 +34,11 @@ for e in ${EDITION:-full play}; do
   sleep 90                                                  # the source arrives and is tested
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
   adb exec-out screencap -p > phone/$e-4-servers.png
+  if [ "${CLEAN:-1}" = 1 ]; then
+  press "Lowest ping" || { echo "::error::$e: no button for the lowest ping"; bad=1; }; sleep 3; adb exec-out screencap -p > phone/$e-4-sorted.png
+  press "Hide not working.*" || { echo "::error::$e: no button to hide servers that do not work"; bad=1; }; sleep 2; adb exec-out screencap -p > phone/$e-4-all.png; press "Hide not working.*"; sleep 1
+  press "Second hop" || { echo "::error::$e: no second hop"; bad=1; }; sleep 3; adb exec-out screencap -p > phone/$e-4-hops.png; adb shell input keyevent BACK; sleep 2
+  fi
   before=$(address); [ -n "$before" ] || { echo "::error::$e: the phone has no internet, so the connection proves nothing"; bad=1; }
   adb shell appops set $P ACTIVATE_VPN allow; press Home; sleep 2; press Connect; sleep 4; press AGREE || press Agree; sleep 3
   # connected means one thing: the world sees another address than before
