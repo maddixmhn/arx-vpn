@@ -34,6 +34,7 @@ kotlin {
                 implementation(libs.snakeyaml.engine)
             }
         }
+        getByName("commonTest") { dependencies { implementation(kotlin("test")) } }
         getByName("commonMain") {
             dependencies {
                 implementation(libs.compose.runtime)
@@ -94,3 +95,6 @@ tasks.register<Copy>("copyComposeResForAndroid") {
     from(layout.buildDirectory.dir("generated/compose/resourceGenerator/preparedResources/commonMain/composeResources"))
     into(layout.buildDirectory.dir("composeResForAndroid/composeResources/app.msx.shared.resources"))
 }
+
+// The log must show that the tests ran, one line for each.
+tasks.withType<Test>().configureEach { testLogging { events("passed", "failed", "skipped") } }

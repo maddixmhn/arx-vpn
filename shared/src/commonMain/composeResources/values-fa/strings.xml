@@ -64,6 +64,12 @@
     <string name="feed_locale">fa</string>
     <string name="subs_add">افزودن سابسکریپشن</string>
     <string name="subs_add_and_fetch">افزودن و دریافت</string>
+    <string name="catalogue_add">افزودن %1$s</string>
+    <string name="catalogue_title">منابع عمومی رایگان</string>
+    <string name="catalogue_body">هیچ چیزی خودبه‌خود اضافه نمی‌شود. هر کدام را خواستید انتخاب کنید؛ بعد از آن از منبع اصلی خودش به‌روز می‌شود.</string>
+    <string name="catalogue_servers">سرورهای V2Ray، Reality، Hysteria و مانند آن</string>
+    <string name="catalogue_socks">پروکسی‌های SOCKS5</string>
+    <string name="catalogue_http">پروکسی‌های HTTP</string>
     <string name="subs_existing">سابسکریپشن‌های شما</string>
     <string name="groups_add">گروه جدید</string>
     <string name="groups_name">نام گروه</string>

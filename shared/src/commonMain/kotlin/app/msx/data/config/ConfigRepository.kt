@@ -28,6 +28,7 @@ import app.msx.domain.config.ShareLink
 import app.msx.domain.config.CustomConfig
 import app.msx.domain.config.ConfigParseException
 import app.msx.domain.config.ProfileSource
+import app.msx.domain.config.ProxyLines
 import app.msx.domain.config.OvpnConfig
 import app.msx.domain.config.Protocol
 import app.msx.domain.config.ServerConfig
@@ -1317,18 +1318,23 @@ class ConfigRepository(private val store: KeyValueStore) {
         val duplicates: Int = 0,
     )
 
-    internal fun offerSources(sources: List<FeedSource>) {
-        // Each address is offered once: a source that somebody deleted does not come back.
-        val offered = getExtra(OFFERED_SOURCES).orEmpty().lines().filter { it.isNotBlank() }.toSet()
-        val known = (_subscriptions.value.map { it.url } + offered).toMutableSet()
-        val fresh = sources.filter { known.add(it.url) }.map {
-            Subscription(id = newId(), name = it.name, url = it.url, enabled = it.on && !it.lowTrust, lowTrust = it.lowTrust)
-        }
-        putExtra(OFFERED_SOURCES, (offered + sources.map { it.url }).joinToString("\n"))
-        if (fresh.isNotEmpty()) {
-            _subscriptions.update { it + fresh }
-            persistSubscriptions()
-        }
+    // Sources anybody may add. Nothing from here enters the list of the user until the user taps it.
+    private val _catalogue = MutableStateFlow(
+        runCatching { feedJson.decodeFromString<SignedFeed>(getExtra(CATALOGUE).orEmpty()) }.getOrDefault(SignedFeed()),
+    )
+    internal val catalogue: StateFlow<SignedFeed> = _catalogue.asStateFlow()
+
+    internal fun keepCatalogue(feed: SignedFeed) {
+        _catalogue.value = feed
+        putExtra(CATALOGUE, feedJson.encodeToString(feed))
+    }
+
+    internal fun addFromCatalogue(source: FeedSource): Subscription {
+        _subscriptions.value.firstOrNull { it.url == source.url }?.let { return it }
+        val sub = Subscription(id = newId(), name = source.name, url = source.url, lowTrust = source.lowTrust)
+        _subscriptions.update { it + sub }
+        persistSubscriptions()
+        return sub
     }
 
     fun allowPlainAuto(id: String, allow: Boolean) {
@@ -1529,7 +1535,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             val previousActive = _activeId.value
 
             val staging = STAGING + id
-            val first = importText(body, subscriptionId = staging)
+            val first = importText(ProxyLines.read(body, sub.url), subscriptionId = staging)
             var added = first.getOrElse { 0 }
             var answeredUa = primaryUa
             if (added == 0) {
@@ -1540,7 +1546,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                 for (fallbackUa in fallbackUas) {
                     val retry = runCatching { fetch(sub.url, fallbackUa) }.getOrNull() ?: continue
                     if (!seenBodies.add(retry.body)) continue
-                    added = importText(retry.body, subscriptionId = staging).getOrElse { 0 }
+                    added = importText(ProxyLines.read(retry.body, sub.url), subscriptionId = staging).getOrElse { 0 }
                     if (added > 0) {
                         answeredUa = fallbackUa
                         if (!SubscriptionHeaders.parse(retry.headers).isEmpty) {
@@ -1844,7 +1850,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_PROFILES = "profiles"
         private const val KEY_PROFILES_UNREAD = "profiles_unread"
         private const val KEY_SUBS = "subscriptions"
-        private const val OFFERED_SOURCES = "offered_sources"
+        private const val CATALOGUE = "catalogue"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
         private const val STAGING = "staging:"

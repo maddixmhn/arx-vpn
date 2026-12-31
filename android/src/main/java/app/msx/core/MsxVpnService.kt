@@ -205,6 +205,14 @@ class MsxVpnService : VpnService() {
 
             intent == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isAlwaysOn ->
                 startActiveProfile(allowProxyOnly = false)
+            // Android closed the app to free memory and started the service again: go on where it was.
+            intent == null && session.getBoolean(WANTED, false) -> {
+                LogBus.append("I/Reconnect: Android restarted the app; connecting again")
+                runCatching { startActiveProfile(allowProxyOnly = false) }.onFailure {
+                    Log.w(TAG, "restart after a memory clean-up was refused", it)
+                    stopEverything()
+                }
+            }
             else -> stopEverything()
         }
         return START_STICKY
@@ -1010,8 +1018,21 @@ class MsxVpnService : VpnService() {
             dropLateStart()
             return
         }
+        val port = VpnManager.activeSocksPort
+        if (mustProve && port != null && !TunnelReadiness.verify(port, timeoutMs = HEALTH_TIMEOUT_MS, attempts = 2)) {
+            LogBus.append("W/Health: the server still does not answer")
+            onTunnelFailed(null)
+            return
+        }
+        if (sealed || stopRequests.get() != startMark) {
+            dropLateStart()
+            return
+        }
+        mustProve = false
         connected = true
-        if (reconnecting) LogBus.append("I/Kill switch: reconnected; traffic flows through the VPN again")
+        session.edit().putBoolean(WANTED, !proxyOnly).apply()
+        if (!proxyOnly) watch()
+        if (reconnecting) LogBus.append("I/Reconnect: reconnected; traffic flows through the VPN again")
         reconnecting = false
         stopHoldWatch()
         retryDelayMs = RETRY_FIRST_MS
@@ -1091,8 +1112,7 @@ class MsxVpnService : VpnService() {
             builtNetworkType = NetworkKind.current(this)
             LogBus.append("I/Network: the network changed; the tunnel was rebuilt on the new one")
         } else {
-            VpnManager.onError(coreStartError())
-            stopEverything()
+            onTunnelFailed(coreStartError())
         }
     }
 
@@ -1148,8 +1168,7 @@ class MsxVpnService : VpnService() {
             builtNetworkType = type
             LogBus.append("I/Routing: the network is now $type; the rules for it are in use")
         } else {
-            VpnManager.onError(coreStartError())
-            stopEverything()
+            onTunnelFailed(coreStartError())
         }
     }
 
@@ -1222,6 +1241,32 @@ class MsxVpnService : VpnService() {
 
     private val powerManager by lazy { getSystemService(POWER_SERVICE) as android.os.PowerManager }
 
+    private val session by lazy { getSharedPreferences("session", MODE_PRIVATE) }
+
+    @Volatile private var healthJob: Job? = null
+
+    // Set after a server stopped answering: the next session counts as connected only once data came back.
+    @Volatile private var mustProve = false
+
+    private fun checkHealth(health: LinkHealth, port: Int) {
+        val answered = TunnelReadiness.verify(port, timeoutMs = HEALTH_TIMEOUT_MS)
+        if (!connected || swappingCore || VpnManager.activeSocksPort != port) return
+        if (!health.finished(answered, hasNetwork())) return
+        LogBus.append("W/Health: no answer through this server any more; connecting again")
+        mustProve = true
+        scope.launch { onTunnelFailed(null) }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hasNetwork(): Boolean {
+        val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return true
+        return cm.allNetworks.any {
+            val caps = cm.getNetworkCapabilities(it) ?: return@any false
+            caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+        }
+    }
+
     private fun startStatsLoop() {
         statsJob?.cancel()
         statsJob = scope.launch {
@@ -1236,6 +1281,7 @@ class MsxVpnService : VpnService() {
             var lastNotifySec = 0
             var wasAwake = true
             var shownKey: String? = null
+            val health = LinkHealth(startedAt)
             while (isActive) {
                 kotlinx.coroutines.withTimeoutOrNull(waitMs) { statsWake.receive() }
                 val running = when (kind) {
@@ -1284,6 +1330,13 @@ class MsxVpnService : VpnService() {
                 }
                 totalDown += down
                 totalUp += up
+                val port = VpnManager.activeSocksPort
+                if (port != null && !proxyOnly && !autoSelectSession && !swappingCore &&
+                    healthJob?.isActive != true && health.due(now, down, awake)
+                ) {
+                    health.started(now)
+                    healthJob = launch(Dispatchers.IO) { checkHealth(health, port) }
+                }
 
                 val downBps = down * 1000L / spanMs
                 val upBps = up * 1000L / spanMs
@@ -1559,6 +1612,7 @@ class MsxVpnService : VpnService() {
         connectWhen = 0L
         crossInnerKind = null
         carrierOnFront = false
+        mustProve = false
 
         lastUidRx = -1L
         lastUidTx = -1L
@@ -1592,10 +1646,12 @@ class MsxVpnService : VpnService() {
             LogBus.append("I/A newer session owns the tunnel; the old one is not stopping it")
             return
         }
-        if (reconnecting && !userStop && killSwitchEnabled && ensureKillSwitchTun()) {
+        if (reconnecting && !userStop && canHold()) {
             holdTraffic(null)
             return
         }
+        session.edit().putBoolean(WANTED, false).apply()
+        unwatch()
         stopRequests.incrementAndGet()
         latestStopId = lastCommandId
         stopHoldWatch()
@@ -1723,9 +1779,13 @@ class MsxVpnService : VpnService() {
         }
     }
 
+    // A tunnel that worked once is built again until the user disconnects. With the kill switch traffic waits
+    // behind a closed door meanwhile; without it the phone uses its normal connection.
+    private fun canHold(): Boolean = !proxyOnly && (!killSwitchEnabled || ensureKillSwitchTun())
+
     private fun onTunnelFailed(reason: String?) {
         if (userStop || killSwitchActive || swappingCore) return
-        if (killSwitchEnabled && (connected || reconnecting) && ensureKillSwitchTun()) {
+        if ((connected || reconnecting) && canHold()) {
             holdTraffic(reason)
         } else {
             if (reason != null) VpnManager.onError(reason)
@@ -1738,14 +1798,14 @@ class MsxVpnService : VpnService() {
         reconnecting = false
         connected = false
         stopEngines()
-        ensureKillSwitchTun()
-        VpnManager.onError(reason ?: getString(R.string.kill_switch))
+        if (killSwitchEnabled) ensureKillSwitchTun() else { runCatching { tun?.close() }; tun = null }
+        VpnManager.onError(reason ?: getString(if (killSwitchEnabled) R.string.kill_switch else R.string.state_reconnecting))
         runCatching {
             notify(
                 notifications.build(
                     server = remark,
                     phase = VpnNotifications.Phase.Failed(
-                        reason = getString(R.string.notif_kill_switch_body),
+                        reason = getString(if (killSwitchEnabled) R.string.notif_kill_switch_body else R.string.state_reconnecting),
                     ),
                     protocolLabel = protocolLabel(),
                 ),
@@ -1791,7 +1851,7 @@ class MsxVpnService : VpnService() {
         if (reconnecting) {
             val running = android.os.SystemClock.elapsedRealtime() - attemptStartedAt
             if (running < STALE_ATTEMPT_MS) return
-            LogBus.append("I/Kill switch: the network changed during a reconnect; starting it again")
+            LogBus.append("I/Reconnect: the network changed during a reconnect; starting it again")
             retryDelayMs = RETRY_FIRST_MS
             onTunnelFailed(null)
             return
@@ -1824,10 +1884,16 @@ class MsxVpnService : VpnService() {
     private fun retryFromHold() {
         if (userStop || !killSwitchActive || reconnecting) return
         if (holdWatch != null && holdNetworks.isEmpty()) {
-            LogBus.append("I/Kill switch: no network yet; reconnecting once one is back")
+            LogBus.append("I/Reconnect: no network yet; reconnecting once one is back")
             return
         }
-        LogBus.append("I/Kill switch: reconnecting")
+        if (android.net.VpnService.prepare(this) != null) {
+            LogBus.append("W/Reconnect: another VPN app took over; stopping")
+            userStop = true
+            stopEverything()
+            return
+        }
+        LogBus.append("I/Reconnect: trying again")
         reconnecting = true
         startMark = stopRequests.get()
         attemptStartedAt = android.os.SystemClock.elapsedRealtime()
@@ -1835,7 +1901,7 @@ class MsxVpnService : VpnService() {
         attemptJob = scope.launch {
             delay(RECONNECT_ATTEMPT_MS)
             if (reconnecting && !connected && !userStop) {
-                LogBus.append("W/Kill switch: the reconnect did not finish in ${RECONNECT_ATTEMPT_MS / 1000}s; trying again")
+                LogBus.append("W/Reconnect: the reconnect did not finish in ${RECONNECT_ATTEMPT_MS / 1000}s; trying again")
                 onTunnelFailed(null)
             }
         }
@@ -1853,6 +1919,41 @@ class MsxVpnService : VpnService() {
             is StartPlanner.Plan.Ikev2 -> holdTraffic(getString(R.string.engine_ikev2_needs_app))
             is StartPlanner.Plan.Failure -> holdTraffic(plan.message)
         }
+    }
+
+    override fun onBind(intent: Intent?): android.os.IBinder? {
+        if (intent?.action != TunnelWatch.WAKE) return super.onBind(intent)
+        if (!session.getBoolean(WANTED, false)) return null
+        if (!connected && !VpnManager.status.value.state.let { it.isActive || it.isTransitioning }) {
+            LogBus.append("I/Reconnect: the app was closed by the system; connecting again")
+            woken = true
+            runCatching { startActiveProfile(allowProxyOnly = false) }
+                .onFailure { Log.w(TAG, "could not go on after the app was closed", it) }
+        }
+        return android.os.Binder()
+    }
+
+    private var woken = false
+    private var watcher: android.content.ServiceConnection? = null
+
+    private fun watch() {
+        if (watcher != null) return
+        val link = object : android.content.ServiceConnection {
+            override fun onServiceConnected(name: android.content.ComponentName?, service: android.os.IBinder?) = Unit
+            override fun onServiceDisconnected(name: android.content.ComponentName?) = Unit
+        }
+        val bound = runCatching {
+            applicationContext.bindService(
+                Intent(this, TunnelWatch::class.java), link,
+                android.content.Context.BIND_AUTO_CREATE or android.content.Context.BIND_IMPORTANT,
+            )
+        }.getOrDefault(false)
+        if (bound) watcher = link
+    }
+
+    private fun unwatch() {
+        watcher?.let { link -> runCatching { applicationContext.unbindService(link) } }
+        watcher = null
     }
 
     override fun onRevoke() {
@@ -1893,6 +1994,17 @@ class MsxVpnService : VpnService() {
     private fun startInForeground(notification: android.app.Notification) {
         runCatching { notifications.createChannel() }
         synchronized(notifyLock) { foregroundShown = true }
+        try {
+            showForeground(notification)
+        } catch (refused: IllegalStateException) {
+            // Android may refuse this to an app in the background. The tunnel may still come up; the system then
+            // holds the service itself, and the next notification is allowed.
+            if (!woken) throw refused
+            Log.w(TAG, "no foreground yet after the restart", refused)
+        }
+    }
+
+    private fun showForeground(notification: android.app.Notification) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(VpnNotifications.NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
@@ -2187,6 +2299,8 @@ class MsxVpnService : VpnService() {
         private const val NETWORK_SETTLE_MS = 1_500L
         private const val SWAP_POLL_MS = 100L
         private const val SWAP_RETRY_MS = 1_000L
+        private const val WANTED = "wanted"
+        private const val HEALTH_TIMEOUT_MS = 7_000
         private const val RETRY_FIRST_MS = 3_000L
         private const val RECONNECT_ATTEMPT_MS = 150_000L
         private const val STALE_ATTEMPT_MS = 8_000L

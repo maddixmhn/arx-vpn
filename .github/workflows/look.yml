@@ -28,4 +28,4 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@v5
       - run: ./tools/get-cores.sh android
-      - run: ./gradlew --console=plain :app:compileFullReleaseKotlin :app:compilePlayReleaseKotlin
+      - run: ./gradlew --console=plain :shared:desktopTest :app:compileFullReleaseKotlin :app:compilePlayReleaseKotlin

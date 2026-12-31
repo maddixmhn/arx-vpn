@@ -1213,6 +1213,7 @@ fun ServersScreen(
 
             if (shown.isEmpty() && noir) {
                 app.msx.ui.noir.NoirServersEmptyState(
+                    onSources = { showSubs = true },
                     onAdd = { showAddSheet = true },
                     onPaste = { importFromClipboard() },
                     modifier = Modifier.fillMaxSize().then(groupSwipe)

@@ -800,7 +800,7 @@ fun NoirServersAutoCard(
 }
 
 @Composable
-fun NoirServersEmptyState(onAdd: () -> Unit, onPaste: () -> Unit, modifier: Modifier = Modifier) {
+fun NoirServersEmptyState(onAdd: () -> Unit, onPaste: () -> Unit, onSources: () -> Unit, modifier: Modifier = Modifier) {
     val c = Noir.colors
     Box(modifier, contentAlignment = Alignment.Center) {
         Column(
@@ -827,9 +827,16 @@ fun NoirServersEmptyState(onAdd: () -> Unit, onPaste: () -> Unit, modifier: Modi
             )
             Spacer(Modifier.height(26.dp))
             NoirButton(
+                text = stringResource(Res.string.catalogue_title),
+                onClick = onSources,
+                kind = NoirButtonKind.Accent,
+                modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
+            )
+            Spacer(Modifier.height(10.dp))
+            NoirButton(
                 text = stringResource(Res.string.servers_add),
                 onClick = onAdd,
-                kind = NoirButtonKind.Accent,
+                kind = NoirButtonKind.Secondary,
                 icon = GlassIcons.Plus,
                 modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(),
             )

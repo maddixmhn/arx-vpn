@@ -8,15 +8,20 @@ import kotlinx.coroutines.CancellationException
 internal expect fun verifiedFeed(envelope: String): String?
 
 @Serializable
-internal data class FeedSource(val name: String, val url: String, val lowTrust: Boolean = false, val on: Boolean = false)
+internal data class FeedSource(
+    val name: String,
+    val url: String,
+    val lowTrust: Boolean = false,
+    val kind: String = "v2ray",
+)
 
 @Serializable
-internal data class SignedFeed(val news: Map<String, String>, val sources: List<FeedSource>)
+internal data class SignedFeed(val news: Map<String, String> = emptyMap(), val sources: List<FeedSource> = emptyList())
 
-private val feedJson = Json { ignoreUnknownKeys = true }
+internal val feedJson = Json { ignoreUnknownKeys = true }
 
 internal suspend fun fetchFeed(): SignedFeed? = try {
-    val result = httpJson("GET", "https://raw.githubusercontent.com/maddixmhn/arx-vpn/main/content/feed.signed", emptyMap(), null)
+    val result = httpJson("GET", "https://raw.githubusercontent.com/maddixmhn/arx-vpn/main/content/catalogue.signed", emptyMap(), null)
     require(result.code == 200)
     verifiedFeed(result.body)?.let { feedJson.decodeFromString<SignedFeed>(it) }
         ?.takeIf { feed -> feed.sources.all { it.url.startsWith("https://") && it.name.isNotBlank() } }

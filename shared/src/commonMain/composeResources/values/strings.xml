@@ -53,6 +53,12 @@
     <string name="feed_locale">en</string>
     <string name="subs_add">Add subscription</string>
     <string name="subs_add_and_fetch">Add and fetch</string>
+    <string name="catalogue_add">Add %1$s</string>
+    <string name="catalogue_title">Free public sources</string>
+    <string name="catalogue_body">Nothing is added by itself. Choose what you want; it then renews itself from the publisher.</string>
+    <string name="catalogue_servers">V2Ray, Reality, Hysteria and other servers</string>
+    <string name="catalogue_socks">SOCKS5 proxies</string>
+    <string name="catalogue_http">HTTP proxies</string>
     <string name="subs_existing">Your subscriptions</string>
     <string name="groups_add">New group</string>
     <string name="groups_name">Group name</string>

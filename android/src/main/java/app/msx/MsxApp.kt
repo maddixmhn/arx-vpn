@@ -27,6 +27,7 @@ class MsxApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        if (app.msx.core.TunnelWatch.isOwnProcess()) return   // the watcher needs nothing of the app
         app.msx.core.PlatformHttpGuard.install()
 
         container = AppContainer(this)
