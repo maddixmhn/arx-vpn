@@ -6,3 +6,10 @@ armeabi-v7a  91.7
 universal    159.4
 x86          200
 x86_64       200
+# x86 and x86_64 were never published before; their ceilings are the first CI build of them (96.8 and 95.1 MiB) plus
+# the same headroom the others have.
+arm64-v8a    91.0
+armeabi-v7a  91.7
+universal    159.4
+x86          98.1
+x86_64       96.4
