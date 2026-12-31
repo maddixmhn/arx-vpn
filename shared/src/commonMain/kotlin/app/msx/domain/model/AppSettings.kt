@@ -456,7 +456,7 @@ data class AppSettings(
     val autoUpdateSubscriptions: Boolean = true,
     val subscriptionUpdateIntervalHours: Int = 6,
     val autoTestAfterUpdate: Boolean = true,
-    val autoRemoveInvalidAfterTest: Boolean = true,
+    val autoRemoveInvalidAfterTest: Boolean = false,
     val autoSortAfterTest: Boolean = true,
 
     /** Servers whose last test failed stay in the app but not in the way. */

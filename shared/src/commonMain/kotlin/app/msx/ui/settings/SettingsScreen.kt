@@ -464,7 +464,7 @@ private fun RootPage(
                 stringResource(Res.string.summary_dns_protocols),
                 art = SettingsArts.Dns,
             ) { onOpen(SettingsPage.DnsProtocols) }
-            SettingsMenuRow(
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) SettingsMenuRow(
                 stringResource(Res.string.title_tor_settings),
                 stringResource(Res.string.summary_tor_settings),
                 art = SettingsArts.Tor,
@@ -890,7 +890,7 @@ private fun BentoRoot(
             keywords = listOf("geoip", "geosite"),
             tourKey = TourTargets.SETTINGS_ROUTING,
         ) { onOpen(SettingsPage.Routing) })
-        add(app.msx.ui.bento.BentoHubEntry(
+        if (app.msx.domain.config.Parked.FREE_NETWORKS) add(app.msx.ui.bento.BentoHubEntry(
             key = "tor",
             title = stringResource(Res.string.title_tor_settings),
             summary = if (live) torLive else stringResource(Res.string.summary_tor_settings),

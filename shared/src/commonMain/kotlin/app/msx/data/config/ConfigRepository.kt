@@ -47,6 +47,7 @@ import app.msx.domain.config.SubscriptionParser
 import app.msx.domain.config.SubscriptionSchedule
 import app.msx.domain.config.VpnProfile
 import app.msx.domain.config.XrayJsonBuilder
+import app.msx.domain.config.worthTrying
 import kotlin.io.encoding.Base64
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -908,7 +909,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         .mapNotNull { tag ->
             val subscriptionId = AutoSelectIds.subscriptionOf(tag)
             if (!subscriptionId.isNullOrEmpty() && _subscriptions.value.none { it.id == subscriptionId }) return@mapNotNull null
-            val members = autoSelectMembers(subscriptionId, excluded)
+            val members = autoSelectMembers(subscriptionId, excluded).worthTrying()
             val built = autoMembersOf(members)
             if (built.isEmpty()) return@mapNotNull null
             tag to RuleGroup(built, fastestOf(members))
@@ -921,7 +922,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         tuning: AutoSelectTuning,
     ): AutoSelectBuild {
         val group = profile.autoSelectSettings() ?: throw IllegalStateException("not an auto-select profile")
-        val members = autoSelectMembers(group.subscriptionId, tuning.excludedCountries)
+        val members = autoSelectMembers(group.subscriptionId, tuning.excludedCountries).worthTrying()
         if (members.isEmpty() && tuning.excludedCountries.isNotEmpty()) {
             val all = autoSelectMembers(group.subscriptionId).size
             if (all > 0) throw AutoSelectNoMembersException(skipped = 0, excluded = all)
@@ -1345,6 +1346,15 @@ class ConfigRepository(private val store: KeyValueStore) {
         _subscriptions.update { it + sub }
         persistSubscriptions()
         return sub
+    }
+
+    /** Adds the lists checked from inside Iran, loads them and chooses the automatic group. Returns the number of servers. */
+    suspend fun addIranLists(): Int {
+        val known = _catalogue.value.sources.ifEmpty { fetchFeed()?.also(::keepCatalogue)?.sources.orEmpty() }
+        val added = known.filter { it.name.startsWith(IRAN_LISTS) }.map(::addFromCatalogue)
+        val servers = added.sumOf { updateSubscription(it.id).getOrDefault(0) }
+        if (servers > 0) setActive(AutoSelectIds.ALL)
+        return servers
     }
 
     fun allowPlainAuto(id: String, allow: Boolean) {
@@ -1862,6 +1872,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_SUBS = "subscriptions"
         private const val CATALOGUE = "catalogue"
         private const val KEY_ACTIVE = "active_id"
+        private const val IRAN_LISTS = "Iran "
         private const val KEY_AUTO_PICK = "auto_pick:"
         private const val STAGING = "staging:"
 

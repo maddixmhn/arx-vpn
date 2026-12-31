@@ -10,7 +10,7 @@ jobs:
     steps:
       - run: |
           set -euo pipefail
-          B=CluvexStudio/ARX VPN-Cores; mkdir -p in out
+          B=CluvexStudio/ZedSecure-Cores; mkdir -p in out
           for x in $B:zedcore-r12 $B:xray-r12 $B:dns-tunnels-r11 $B:psiphon-r10 $B:tor-r9 $B:snispoof-r4 $B:hev-r6 $B:openconnect-r4 $B:zedscan-r2 Noisemux/zeptun:v1.1.3; do
             d=in/${x##*:}; mkdir -p "$d"; gh release download "${x##*:}" -R "${x%%:*}" -D "$d"
             ( cd "$d"; sha256sum --ignore-missing --quiet -c SHA256SUMS ); echo "$x $(ls "$d" | wc -l) files"

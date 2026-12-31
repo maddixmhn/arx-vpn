@@ -2803,10 +2803,10 @@ private fun AddServerSheet(
             Option(Res.drawable.ic_description, Res.string.servers_add_custom, onCustom)
 
             OptionGroup(Res.string.add_group_tunnels)
-            Option(Res.drawable.ic_bolt, Res.string.psiphon_add_title, onPsiphon, free = true)
-            Option(Res.drawable.ic_lock, Res.string.tor_add_title, onTor, free = true)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_bolt, Res.string.psiphon_add_title, onPsiphon, free = true)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_lock, Res.string.tor_add_title, onTor, free = true)
             Option(Res.drawable.ic_speed, Res.string.ssh_add_title, onSsh)
-            Option(Res.drawable.ic_public, Res.string.warp_add_title, onWarp, free = true)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_public, Res.string.warp_add_title, onWarp, free = true)
             if (LocalPlatform.current.supportsSniSpoof) Option(Res.drawable.ic_bolt, Res.string.snispoof_add_title, onSniSpoof)
 
             OptionGroup(Res.string.add_group_dns)
@@ -2870,10 +2870,10 @@ private fun GlassAddServerSheet(
             app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_custom), ios.gray(false), icons.Code, onCustom)
         }
         app.msx.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_tunnels)) {
-            app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.psiphon_add_title), ios.green(false), icons.Bolt, onPsiphon, badge = free)
-            app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.tor_add_title), ios.purple(false), icons.Layers, onTor, badge = free)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.psiphon_add_title), ios.green(false), icons.Bolt, onPsiphon, badge = free)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.tor_add_title), ios.purple(false), icons.Layers, onTor, badge = free)
             app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.ssh_add_title), ios.gray(false), icons.Code, onSsh)
-            app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.warp_add_title), ios.orange(false), icons.Cloud, onWarp, badge = free)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.warp_add_title), ios.orange(false), icons.Cloud, onWarp, badge = free)
             if (platform.supportsSniSpoof) {
                 app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.snispoof_add_title), ios.pink(false), icons.Wand, onSniSpoof)
             }

@@ -426,6 +426,32 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Connect with an empty list: one question, then the free lists, then the connection. Nothing is added without a yes. */
+    private fun offerIranLists() {
+        val fa = resources.configuration.locales[0].language == "fa"
+        android.app.AlertDialog.Builder(this)
+            .setTitle(if (fa) "هنوز سروری ندارید" else "No servers yet")
+            .setMessage(
+                if (fa) "فهرست‌های رایگان ایران اضافه شوند؟ این سرورها را دیگران می‌گردانند و ممکن است مقصدهای شما را ببینند. برای کارهای مهم سرور خودتان را اضافه کنید."
+                else "Add the free Iran lists? Other people run these servers and may see which sites you open. For important things, add your own server.",
+            )
+            .setNegativeButton(if (fa) "نه" else "No", null)
+            .setPositiveButton(if (fa) "اضافه و وصل کن" else "Add and connect") { _, _ ->
+                if (planning) return@setPositiveButton
+                planning = true
+                toast(if (fa) "در حال گرفتن سرورها…" else "Loading servers…")
+                lifecycleScope.launch {
+                    val servers = try {
+                        withContext(Dispatchers.IO) { configRepository.addIranLists() }
+                    } finally {
+                        planning = false
+                    }
+                    if (servers > 0) toggleConnection()
+                    else toast(if (fa) "فهرست‌ها باز نشدند. اینترنت را ببینید و دوباره بزنید." else "The lists did not load. Check the internet and try again.")
+                }
+            }.show()
+    }
+
     private fun toggleConnection() {
         val state = VpnManager.status.value.state
         if (state.isActive || state.isTransitioning) {
@@ -439,7 +465,7 @@ class MainActivity : ComponentActivity() {
         if (planning) return
         val profile = configRepository.activeProfile()
         if (profile == null) {
-            toast(getString(R.string.select_config_first))
+            if (configRepository.profiles.value.isEmpty()) offerIranLists() else toast(getString(R.string.select_config_first))
             return
         }
         val disclosure = getSharedPreferences("vpn_disclosure", MODE_PRIVATE)

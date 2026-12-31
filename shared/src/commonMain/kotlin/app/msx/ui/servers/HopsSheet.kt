@@ -67,7 +67,7 @@ internal fun HopsSheet(
             if (chosen != null && !ServerListView.canChain(chosen)) {
                 item("cannot") { Note(Res.string.hops_not_for_this) }
             }
-            if (!hasWarp) {
+            if (!hasWarp && app.msx.domain.config.Parked.FREE_NETWORKS) {
                 item("warp") {
                     Column {
                         Note(Res.string.hops_warp_note)
