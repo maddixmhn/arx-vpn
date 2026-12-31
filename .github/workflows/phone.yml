@@ -7,7 +7,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { api: [26, 35], edition: [full, play] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", BUILD: "${{ inputs.build }}", EDITION: "${{ matrix.edition }}", CLEAN: "${{ inputs.old && 0 || 1 }}" }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", BUILD: "${{ inputs.build }}", EDITION: "${{ matrix.edition }}", CLEAN: "${{ inputs.old && 'no' || '1' }}" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: |
