@@ -33,6 +33,8 @@ class MsxApp : Application(), SingletonImageLoader.Factory {
         container = AppContainer(this)
         app.msx.core.KeepAlive.readLastExit(this)
 
+        app.msx.core.MsxWidgetProvider.follow(this)
+
         XrayController.warmUp(this)
         runCatching {
             getSystemService(android.app.NotificationManager::class.java)

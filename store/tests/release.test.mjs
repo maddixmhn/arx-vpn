@@ -91,3 +91,11 @@ test('Play disclosure precedes planning and also guards service starts',()=>{
   assert.match(read(root+'core/MsxVpnService.kt'),/vpn_disclosure[^]*?return START_NOT_STICKY/)
   assert.match(read(root+'platform/AndroidPlatform.kt'),/FLAVOR == "play"\) Distribution.PlayStore/)
 })
+
+test("Iran is shown as a white field with its name, never as a flag", () => {
+  for (const file of ["android/src/main/assets/flags/ir.svg", "shared/src/commonMain/composeResources/files/flags/ir.svg"]) {
+    const svg = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+    assert.deepEqual([...svg.matchAll(/fill="(#[0-9A-F]{6})"/g)].map((m) => m[1]), ["#FFFFFF", "#111111"]);
+  }
+  assert.match(readFileSync(new URL("../../android/src/main/java/app/msx/core/MsxWidgetProvider.kt", import.meta.url), "utf8"), /cc == "IR"\) return "IRAN"/);
+});

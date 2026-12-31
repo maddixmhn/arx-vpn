@@ -13,4 +13,4 @@
     android:description="@string/widget_description"
     android:previewLayout="@layout/widget_bento_large"
     android:initialLayout="@layout/widget_bento_large"
-    android:updatePeriodMillis="0" />
+    android:updatePeriodMillis="1800000" />
