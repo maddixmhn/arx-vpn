@@ -20,7 +20,10 @@ jobs:
 
       - name: Check that the version is one and goes up
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: ./tools/check-version.sh "$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)"
+        run: |
+          # on a line of its own: a failed lookup stops the step instead of passing an empty version
+          OLD=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          ./tools/check-version.sh "$OLD"
 
       - name: Take every engine from its own build
         run: ./tools/get-cores.sh android
