@@ -2775,7 +2775,7 @@ private fun AddServerSheet(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
             )
-            Surface(
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.tertiaryContainer,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -2858,7 +2858,7 @@ private fun GlassAddServerSheet(
         sheetState = rememberAppSheetState(),
         onDismiss = onDismiss,
     ) {
-        app.msx.ui.glass.GlassFooter(stringResource(Res.string.add_free_hint), Modifier.padding(bottom = 4.dp))
+        if (app.msx.domain.config.Parked.FREE_NETWORKS) app.msx.ui.glass.GlassFooter(stringResource(Res.string.add_free_hint), Modifier.padding(bottom = 4.dp))
         app.msx.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_import)) {
             app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_clipboard), ios.blue(false), icons.Clipboard, onPasteLink)
             app.msx.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_file), ios.teal(false), icons.Folder, onImportFile)

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -216,6 +217,9 @@ fun MainScaffold(
     }
 
     if (!setupDone) {
+        // On a wide window the questions stay one readable column.
+        Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        Box(Modifier.widthIn(max = 640.dp).fillMaxHeight()) {
         app.msx.ui.onboarding.OnboardingFlow(
             settings = settings,
             onUpdate = onUpdateSettings,
@@ -238,6 +242,8 @@ fun MainScaffold(
                 replaySetup = false
             },
         )
+        }
+        }
         return
     }
 

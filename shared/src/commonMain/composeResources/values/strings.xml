@@ -1455,7 +1455,7 @@
     <string name="tour_servers_tab_title">Your servers</string>
     <string name="tour_servers_tab_body">Everything about servers is in this tab.</string>
     <string name="tour_add_title">Add a server</string>
-    <string name="tour_add_body">Paste a link, scan a QR code, open a file (.ovpn, .json), add one by hand, or set up Psiphon, Tor, a DNS tunnel, OpenConnect and the rest.</string>
+    <string name="tour_add_body">Paste a link, scan a QR code, open a file (.ovpn, .json), add one by hand, or build a server of your own.</string>
     <string name="tour_subs_title">Subscriptions</string>
     <string name="tour_subs_body">Add a subscription link here, and the same sheet shows how much data it has left, refreshes it, renames it, makes your own groups, or deletes it.</string>
     <string name="tour_ping_title">Test the servers</string>

@@ -1448,7 +1448,7 @@
     <string name="tour_servers_tab_title">سرورهای تو</string>
     <string name="tour_servers_tab_body">هر چیزی دربارهٔ سرورها در این تب است.</string>
     <string name="tour_add_title">افزودن سرور</string>
-    <string name="tour_add_body">لینک را paste کن، QR اسکن کن، فایل باز کن (‎.ovpn، ‎.json)، دستی بساز، یا Psiphon و Tor و تونل DNS و OpenConnect و بقیه را اضافه کن.</string>
+    <string name="tour_add_body">لینک را paste کن، QR اسکن کن، فایل باز کن (‎.ovpn، ‎.json)، دستی بساز، یا سرور خودت را بساز.</string>
     <string name="tour_subs_title">اشتراک‌ها</string>
     <string name="tour_subs_body">لینک اشتراک را اینجا اضافه کن. همین صفحه حجم باقی‌مانده را نشان می‌دهد، به‌روزرسانی و تغییر نام می‌کند، گروه می‌سازد، و حذف هم همین‌جاست.</string>
     <string name="tour_ping_title">تست سرورها</string>

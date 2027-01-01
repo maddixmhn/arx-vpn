@@ -1446,7 +1446,7 @@
     <string name="tour_servers_tab_title">Ваши серверы</string>
     <string name="tour_servers_tab_body">Всё о серверах находится на этой вкладке.</string>
     <string name="tour_add_title">Добавить сервер</string>
-    <string name="tour_add_body">Вставьте ссылку, отсканируйте QR, откройте файл (.ovpn, .json), добавьте вручную или настройте Psiphon, Tor, DNS-туннель, OpenConnect и другое.</string>
+    <string name="tour_add_body">Вставьте ссылку, отсканируйте QR, откройте файл (.ovpn, .json), добавьте вручную или создайте свой сервер.</string>
     <string name="tour_subs_title">Подписки</string>
     <string name="tour_subs_body">Ссылку на подписку добавляют здесь. Тут же видно остаток трафика, обновление, переименование, свои группы и удаление.</string>
     <string name="tour_ping_title">Тест серверов</string>
