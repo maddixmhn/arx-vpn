@@ -282,7 +282,7 @@
     <string name="group_manual">دستی</string>
 
     <string name="about_version">نسخه %1$s</string>
-    <string name="about_built_on">VLESS، VMess، Trojan، Shadowsocks، Hysteria2، TUIC، WireGuard، AmneziaWG، OpenVPN، OpenConnect، IKEv2، SSH، تونل DNS، WARP، Psiphon و Tor در یک برنامه.</string>
+    <string name="about_built_on">VLESS، VMess، Trojan، Shadowsocks، Hysteria2، TUIC، WireGuard، AmneziaWG، OpenVPN، OpenConnect، IKEv2، SSH و تونل DNS در یک برنامه.</string>
     <string name="about_telegram">کانال تلگرام</string>
     <string name="about_github">گیت‌هاب</string>
     <string name="about_source_title">هستهٔ اوپن‌سورس</string>
