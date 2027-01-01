@@ -105,16 +105,20 @@ import java.awt.Dimension
 private val configRepository by lazy { ConfigRepository(DesktopKeyValueStore("configs", durable = true)) }
 private val desktopSettings by lazy { DesktopSettings(DesktopKeyValueStore("settings")) }
 
-private val WIN_W = 420.dp
-private val WIN_H = 860.dp
+private val WIN_W = 1180.dp
+private val WIN_H = 780.dp
 private val WIN_MIN_H = 480.dp
 private val WIN_MIN_W = 360.dp
 private val SCREEN_MARGIN = 16.dp
 
-private fun fittedWindowHeight(): Dp {
-    val usable = runCatching { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds.height }
-        .getOrNull()?.takeIf { it > 0 } ?: return WIN_H
-    return minOf(WIN_H, maxOf(WIN_MIN_H, usable.dp - SCREEN_MARGIN))
+/** Landscape, side by side; on a small screen the window keeps inside it. */
+private fun fittedWindowSize(): androidx.compose.ui.unit.DpSize {
+    val usable = runCatching { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
+        .getOrNull()?.takeIf { it.width > 0 && it.height > 0 } ?: return androidx.compose.ui.unit.DpSize(WIN_W, WIN_H)
+    return androidx.compose.ui.unit.DpSize(
+        minOf(WIN_W, maxOf(WIN_MIN_W, usable.width.dp - SCREEN_MARGIN)),
+        minOf(WIN_H, maxOf(WIN_MIN_H, usable.height.dp - SCREEN_MARGIN)),
+    )
 }
 
 private const val TRAY_SERVERS = 30
@@ -439,7 +443,7 @@ fun main(args: Array<String>) {
             }
         }
 
-        val windowState = rememberWindowState(width = WIN_W, height = fittedWindowHeight(), position = WindowPosition(Alignment.Center))
+        val windowState = rememberWindowState(size = fittedWindowSize(), position = WindowPosition(Alignment.Center))
         val appChrome = useAppWindowChrome(Os.current, args)
         fun requestMainWindowClose() {
             val live = VpnManager.status.value.state
