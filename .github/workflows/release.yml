@@ -18,6 +18,10 @@ jobs:
         id: v
         run: echo "name=$(grep '^msx.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
 
+      - name: Check that the version is one and goes up
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: ./tools/check-version.sh "$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)"
+
       - name: Take every engine from its own build
         run: ./tools/get-cores.sh android
 

@@ -10,9 +10,9 @@
 
 | 📱 اندروید | 🪟 ویندوز | 🍎 مک | 🐧 لینوکس |
 |---|---|---|---|
-| **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-arm64-v8a.apk)** | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-x86_64.msi)** | **[تراشهٔ اپل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-macos-arm64.dmg)** · [اینتل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-macos-x86_64.dmg) | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-x86_64.AppImage)** |
+| **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[تراشهٔ اپل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [اینتل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.AppImage)** |
 
-گوشی قدیمی‌تر از ۲۰۱۷؟ [این فایل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-universal.apk) را بگیرید. بقیه: [همهٔ فایل‌ها](https://github.com/maddixmhn/arx-vpn/releases/latest)
+گوشی قدیمی‌تر از ۲۰۱۷؟ [این فایل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-universal.apk) را بگیرید. بقیه: [همهٔ فایل‌ها](https://github.com/maddixmhn/arx-vpn/releases/latest)
 
 ![ARX VPN](images/app.png)
 
