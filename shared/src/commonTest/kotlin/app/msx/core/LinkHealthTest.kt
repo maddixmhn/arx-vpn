@@ -15,7 +15,7 @@ class LinkHealthTest {
 
     @Test fun nothingIsAskedWhileDataFlowsOrTheScreenIsOff() {
         val h = proven()
-        assertFalse(h.due(60_000, 500, true))
+        assertFalse(h.due(60_000, 5_000, true))
         assertFalse(h.due(70_000, 0, true))
         assertFalse(h.due(200_000, 0, false))
         assertTrue(h.due(200_000, 0, true))
@@ -38,7 +38,7 @@ class LinkHealthTest {
 
     @Test fun aServerThatBroughtDataAMomentAgoIsKept() {
         val h = proven()
-        h.due(late - 5_000, 10, true)
+        h.due(late - 5_000, 5_000, true)
         repeat(9) { assertFalse(h.finished(false, true, late)) }
         assertTrue(h.finished(false, true, late + 20_000))
     }
@@ -49,8 +49,24 @@ class LinkHealthTest {
         h.finished(true, true, late)
         assertFalse(h.finished(false, true, late))
         repeat(2) { h.finished(false, true, late) }
-        h.due(late, 10, true)
+        h.due(late, 5_000, true)
         assertFalse(h.finished(false, true, late + 30_000))
+    }
+
+    /** It answered once, then it only dripped: the phone said "connected" and nothing opened. */
+    @Test fun aServerThatOnlyDripsIsGivenUp() {
+        val h = proven()
+        var now = late
+        repeat(3) { now += 9_000; h.due(now, 60, true); assertFalse(h.finished(false, true, now)) }
+        now += 9_000
+        h.due(now, 60, true)
+        assertTrue(h.finished(false, true, now))
+    }
+
+    @Test fun aVerySlowServerThatStillLoadsIsKept() {
+        val h = proven()
+        var now = late
+        repeat(30) { now += 1_000; h.due(now, 1_000, true); if (it % 9 == 8) assertFalse(h.finished(false, true, now)) }
     }
 
     @Test fun aLostNetworkIsNotTheServersFault() {
