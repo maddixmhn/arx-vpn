@@ -10,6 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.draganddrop.dragData
 import androidx.compose.runtime.setValue
@@ -20,6 +23,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -96,6 +100,7 @@ import app.msx.ui.theme.MotionBudget
 import app.msx.ui.theme.MsxTheme
 import androidx.compose.ui.platform.LocalWindowInfo
 import java.awt.GraphicsEnvironment
+import java.awt.Dimension
 
 private val configRepository by lazy { ConfigRepository(DesktopKeyValueStore("configs", durable = true)) }
 private val desktopSettings by lazy { DesktopSettings(DesktopKeyValueStore("settings")) }
@@ -103,6 +108,7 @@ private val desktopSettings by lazy { DesktopSettings(DesktopKeyValueStore("sett
 private val WIN_W = 420.dp
 private val WIN_H = 860.dp
 private val WIN_MIN_H = 480.dp
+private val WIN_MIN_W = 360.dp
 private val SCREEN_MARGIN = 16.dp
 
 private fun fittedWindowHeight(): Dp {
@@ -434,34 +440,46 @@ fun main(args: Array<String>) {
         }
 
         val windowState = rememberWindowState(width = WIN_W, height = fittedWindowHeight(), position = WindowPosition(Alignment.Center))
-        Window(
-            onCloseRequest = {
-                val live = VpnManager.status.value.state
-                when {
-                    trayAvailable -> windowVisible = false
-                    live == ConnectionState.Connected || live == ConnectionState.Connecting -> {
-                        windowState.isMinimized = true
-                        if (!noTrayNoticeShown) {
-                            noTrayNoticeShown = true
-                            LogBus.append("W/Desktop there is no system tray here; the window was minimized because a connection is open")
-                            if (Os.current == Os.LINUX) {
-                                val gnome = System.getenv("XDG_CURRENT_DESKTOP").orEmpty().contains("GNOME", ignoreCase = true)
-                                LinuxDesktop.notify("ARX VPN", if (gnome) "$noTrayNotice $noTrayGnomeHint" else noTrayNotice)
-                            }
+        val appChrome = useAppWindowChrome(Os.current, args)
+        fun requestMainWindowClose() {
+            val live = VpnManager.status.value.state
+            when {
+                trayAvailable -> windowVisible = false
+                live == ConnectionState.Connected || live == ConnectionState.Connecting -> {
+                    windowState.isMinimized = true
+                    if (!noTrayNoticeShown) {
+                        noTrayNoticeShown = true
+                        LogBus.append("W/Desktop there is no system tray here; the window was minimized because a connection is open")
+                        if (Os.current == Os.LINUX) {
+                            val gnome = System.getenv("XDG_CURRENT_DESKTOP").orEmpty().contains("GNOME", ignoreCase = true)
+                            LinuxDesktop.notify("ARX VPN", if (gnome) "$noTrayNotice $noTrayGnomeHint" else noTrayNotice)
                         }
                     }
-                    else -> { DesktopVpn.shutdown(); exitApplication() }
                 }
-            },
+                else -> { DesktopVpn.shutdown(); exitApplication() }
+            }
+        }
+        Window(
+            onCloseRequest = ::requestMainWindowClose,
             visible = windowVisible,
             title = "ARX VPN",
             icon = painterResource(Res.drawable.ic_msx_mark),
-            resizable = false,
+            undecorated = appChrome,
+            resizable = true,
             state = windowState,
+            onPreviewKeyEvent = { event ->
+                appChrome && handleChromeShortcut(event, Os.current, windowState, ::requestMainWindowClose)
+            },
             onKeyEvent = { event ->
                 event.type == KeyEventType.KeyUp && event.key == Key.Escape && DesktopBack.dispatch()
             },
         ) {
+            DisposableEffect(window) {
+                val previousMinimum = window.minimumSize
+                // AWT's dimensions are logical desktop pixels, not physical monitor pixels.
+                window.minimumSize = Dimension(WIN_MIN_W.value.toInt(), WIN_MIN_H.value.toInt())
+                onDispose { window.minimumSize = previousMinimum }
+            }
             DisposableEffect(Unit) {
                 val listener = java.awt.event.AWTEventListener { event ->
                     if (event is java.awt.event.MouseEvent && event.id == java.awt.event.MouseEvent.MOUSE_PRESSED &&
@@ -487,6 +505,8 @@ fun main(args: Array<String>) {
                 ThemeMode.Dark -> true
             }
             val langTag = languageTagFor(settings.language)
+            // The caption is desktop chrome, not subject to the content zoom scale.
+            val chromeDensity = LocalDensity.current
 
             ProvideAppLanguage(langTag) {
                 MsxTheme(
@@ -515,24 +535,32 @@ fun main(args: Array<String>) {
                     } else {
                         MotionBudget.Paused
                     }
-                    CompositionLocalProvider(LocalPlatform provides DesktopPlatform, LocalMotionBudget provides motion) {
+                    CompositionLocalProvider(LocalPlatform provides DesktopPlatform, LocalMotionBudget provides motion, app.msx.ui.noir.LocalWindowButtons provides appChrome) {
                         val dropScope = rememberCoroutineScope()
                         val dropTarget = remember { fileDropTarget(dropScope) }
-                        androidx.compose.foundation.layout.Box(
-                            androidx.compose.ui.Modifier
-                                .fillMaxSize()
-                                .dragAndDropTarget(shouldStartDragAndDrop = ::carriesFiles, target = dropTarget),
-                            propagateMinConstraints = true,
-                        ) {
-                            MainScaffold(
-                                settings = settings,
-                                configRepository = configRepository,
-                                onToggleConnection = { DesktopVpn.toggle(configRepository) },
-                                onImportZsx = { importLockedConfig() },
-                                onActiveServerChanged = { reconnectIfRunning() },
-                                onUpdateSettings = { transform -> desktopSettings.update(transform) },
-                                onLanguage = { lang -> desktopSettings.update { it.copy(language = lang) } },
-                            )
+                        Column(Modifier.fillMaxSize()) {
+                            if (appChrome) {
+                                CompositionLocalProvider(LocalDensity provides chromeDensity) {
+                                    ArxWindowChrome(windowState, Os.current, langTag, ::requestMainWindowClose)
+                                }
+                            }
+                            Box(
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxSize()
+                                    .dragAndDropTarget(shouldStartDragAndDrop = ::carriesFiles, target = dropTarget),
+                                propagateMinConstraints = true,
+                            ) {
+                                MainScaffold(
+                                    settings = settings,
+                                    configRepository = configRepository,
+                                    onToggleConnection = { DesktopVpn.toggle(configRepository) },
+                                    onImportZsx = { importLockedConfig() },
+                                    onActiveServerChanged = { reconnectIfRunning() },
+                                    onUpdateSettings = { transform -> desktopSettings.update(transform) },
+                                    onLanguage = { lang -> desktopSettings.update { it.copy(language = lang) } },
+                                )
+                            }
                         }
                         passwordWanted?.let { request ->
                             AdminPasswordDialog(

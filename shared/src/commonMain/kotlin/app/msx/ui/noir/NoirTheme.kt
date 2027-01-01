@@ -252,6 +252,9 @@ class NoirLook(
     val motion: NoirMotion,
 )
 
+/** True when our own window buttons sit above the page: the glow then fades out before it reaches them. */
+val LocalWindowButtons = staticCompositionLocalOf { false }
+
 val LocalNoirLook = staticCompositionLocalOf {
     NoirLook(NoirPalette.of(NoirPrefs()), NoirPrefs(), latin = true, fonts = NoirFonts.Fallback, motion = NoirMotion(1f, false))
 }

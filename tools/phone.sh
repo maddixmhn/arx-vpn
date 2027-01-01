@@ -41,7 +41,7 @@ for e in ${EDITION:-full play}; do
   [ "$one" = 1 ] || { echo "::error::$e: one tap did not connect"; bad=1; }
   sleep 3; press Later || press LATER; sleep 2             # the question about background work covers the whole screen
   # off means off: the phone is back on its own address, and the next part starts without the VPN
-  if [ "$one" = 1 ]; then press Connected; off=0; for i in 1 2 3 4 5 6; do sleep 3; [ "$(address)" = "$outside" ] && { off=1; break; }; done
+  if [ "$one" = 1 ]; then press Disconnect || press Connected; off=0; for i in 1 2 3 4 5 6; do sleep 3; [ "$(address)" = "$outside" ] && { off=1; break; }; done
     adb exec-out screencap -p > phone/$e-3-off.png; echo "$e: turned off=$off"; [ "$off" = 1 ] || { echo "::error::$e: turning the VPN off did not bring the normal internet back"; bad=1; }; fi
   fi
   sleep 90                                                  # the source arrives and is tested
@@ -79,7 +79,9 @@ for e in ${EDITION:-full play}; do
     adb shell dumpsys activity services $P > phone/$e-service-before.txt
     old=$(adb shell pidof $P); adb shell su 0 kill -9 $old; sleep 2
     adb shell dumpsys activity services $P > phone/$e-service-after.txt   # does Android plan to start it again?
-    if back; then echo "$e: came back after the app was killed, ${took}s (process $old, now $(adb shell pidof $P))"; else echo "::error::$e did not come back after the app was killed"; bad=1; fi
+    if back; then echo "$e: came back after the app was killed, ${took}s (process $old, now $(adb shell pidof $P))"; else echo "::error::$e did not come back after the app was killed"; bad=1
+      echo "$e: the notification says: $(adb shell dumpsys notification --noredact | grep -A25 "pkg=$P" | grep -m3 -E 'android.(title|text)=' | tr '\n' ' ')"
+      adb shell "(printf 'GET /generate_204 HTTP/1.0\\r\\nHost: www.gstatic.com\\r\\n\\r\\n'; sleep 5) | toybox nc -w 8 www.gstatic.com 80" | head -1 | sed "s/^/$e: another address answers: /"; fi
     adb exec-out screencap -p > phone/$e-7-after-kill.png
     adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8   # the kill closed the window; it has to open again
   fi
