@@ -39,6 +39,10 @@ for e in ${EDITION:-full play}; do
   one=0; t0=$SECONDS; while [ $((SECONDS-t0)) -lt 150 ]; do now=$(address); [ -n "$outside" ] && [ -n "$now" ] && [ "$now" != "$outside" ] && { one=1; break; }; sleep 4; done
   adb exec-out screencap -p > phone/$e-3-one-tap.png; echo "$e: one tap from empty to connected=$one after $((SECONDS-t0+15)) s"
   [ "$one" = 1 ] || { echo "::error::$e: one tap did not connect"; bad=1; }
+  sleep 3; press Later || press LATER; sleep 2             # the question about background work covers the whole screen
+  # off means off: the phone is back on its own address, and the next part starts without the VPN
+  if [ "$one" = 1 ]; then press Connected; off=0; for i in 1 2 3 4 5 6; do sleep 3; [ "$(address)" = "$outside" ] && { off=1; break; }; done
+    adb exec-out screencap -p > phone/$e-3-off.png; echo "$e: turned off=$off"; [ "$off" = 1 ] || { echo "::error::$e: turning the VPN off did not bring the normal internet back"; bad=1; }; fi
   fi
   sleep 90                                                  # the source arrives and is tested
   press Servers || { echo "::error::$e: no way to the servers"; bad=1; }; sleep 4
