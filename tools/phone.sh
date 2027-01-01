@@ -42,6 +42,7 @@ for e in ${EDITION:-full play}; do
   sleep 3; press Later || press LATER; sleep 2             # the question about background work covers the whole screen
   # off means off: the phone is back on its own address, and the next part starts without the VPN
   if [ "$one" = 1 ]; then press Disconnect || press Connected; off=0; for i in 1 2 3 4 5 6; do sleep 3; [ "$(address)" = "$outside" ] && { off=1; break; }; done
+  if [ "$one" = 1 ]; then press Connected; off=0; for i in 1 2 3 4 5 6; do sleep 3; [ "$(address)" = "$outside" ] && { off=1; break; }; done
     adb exec-out screencap -p > phone/$e-3-off.png; echo "$e: turned off=$off"; [ "$off" = 1 ] || { echo "::error::$e: turning the VPN off did not bring the normal internet back"; bad=1; }; fi
   fi
   sleep 90                                                  # the source arrives and is tested
