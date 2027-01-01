@@ -7,15 +7,19 @@ object ProxyLines {
     fun read(text: String, url: String): String {
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
         if (lines.isEmpty()) return text
-        val found = lines.mapNotNull { line -> BARE.matchEntire(line)?.takeIf { it.groupValues[2].toInt() in 1..65535 } }
-        if (found.size * 2 < lines.size) return text
+        val found = lines.map { line -> BARE.matchEntire(line)?.takeIf { it.groupValues[2].toInt() in 1..65535 } }
+        if (found.count { it != null } * 2 < lines.size) return text
         val scheme = schemeOf(url) ?: return text
-        return found.joinToString("\n") { "$scheme://${it.value}#${it.value}" }
+        // A qualifying list can also contain complete links. Normalize only the bare entries;
+        // dropping the other lines would silently remove existing profiles on refresh.
+        return lines.mapIndexed { index, line ->
+            if (found[index] != null) "$scheme://$line#$line" else line
+        }.joinToString("\n")
     }
 
     // SOCKS4 is left out on purpose: the engines here speak SOCKS5 and HTTP.
     private fun schemeOf(url: String): String? {
-        val path = url.substringAfter("://").substringAfter('/', "").lowercase()
+        val path = url.substringBefore('?').substringBefore('#').substringAfter("://").substringAfter('/', "").lowercase()
         return when {
             "socks4" in path -> null
             "socks" in path -> "socks"
