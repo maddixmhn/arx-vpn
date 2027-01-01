@@ -1,5 +1,6 @@
 #!/bin/bash
 # Starts the desktop app on a virtual screen, connects it to a REALITY server made by our own setup script, checks that traffic passes, takes pictures.
+# Our own window buttons take the first 44 points of the window (B); what hangs at the bottom does not move.
 # The pictures need a quiet, empty app: public sources stay unreachable here
 grep -q 'raw.githubusercontent.com' /etc/hosts || echo '127.0.0.1 raw.githubusercontent.com' | sudo tee -a /etc/hosts >/dev/null
 mkdir -p look; export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1 ARX_SOFTWARE_RENDERING=1 XDG_CURRENT_DESKTOP=GNOME
@@ -13,7 +14,7 @@ RP=$(sed -n 's/.*@127.0.0.1:\([0-9]*\)?.*/\1/p' <<<"$LINK")
 "$bin" > look/app.log 2>&1 & sleep 14
 W=$(xdotool search --onlyvisible --name '^ARX VPN$' | head -1); [ -n "$W" ] || { import -window root look/none.png; tail -40 look/app.log; exit 1; }
 xdotool windowmove "$W" 20 40; sleep 1; eval "$(xdotool getwindowgeometry --shell "$W")"; echo "window $WIDTH x $HEIGHT"
-shot(){ import -window "$W" "look/$1.png"; }; c(){ xdotool mousemove $((X+$1)) $((Y+$2)) click 1; sleep "${3:-1.8}"; }; wheel(){ xdotool mousemove $((X+210)) $((Y+400)); for _ in $(seq "$1"); do xdotool click "${2:-5}"; done; sleep 1.2; }
+shot(){ import -window "$W" "look/$1.png"; }; B=44; c(){ local y=$2; [ "$y" -lt $((HEIGHT-60)) ] && y=$((y+B)); xdotool mousemove $((X+$1)) $((Y+y)) click 1; sleep "${3:-1.8}"; }; wheel(){ xdotool mousemove $((X+210)) $((Y+400)); for _ in $(seq "$1"); do xdotool click "${2:-5}"; done; sleep 1.2; }
 D=$((HEIGHT-50)); shot 01-start; c $((WIDTH-42)) 18; shot 02-home
 c 160 $D; shot 03-servers; c 385 36; sleep 1; shot 04-add; c 200 223; sleep 1; shot 05a-form
 # the owner's path: address, user, port and password of a machine, typed into the app
