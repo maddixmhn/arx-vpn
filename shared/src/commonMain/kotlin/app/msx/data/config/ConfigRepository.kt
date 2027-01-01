@@ -637,10 +637,10 @@ class ConfigRepository(private val store: KeyValueStore) {
         val outer = profile(outerId) ?: run { missing += outerId.take(8); null }
         if (missing.isNotEmpty()) throw ProxyChainMemberMissingException(missing)
         inner!!; outer!!
-        if (!outer.canCarryChain) {
+        if (!outer.canCarryChain || app.msx.domain.config.Parked.missingEngine(outer.source) != null) {
             throw CrossChainUnsupportedException(CrossChainUnsupportedException.CARRIER, outer.name)
         }
-        if (!inner.canDialThroughProxy) {
+        if (!inner.canDialThroughProxy || app.msx.domain.config.Parked.missingEngine(inner.source) != null) {
             throw CrossChainUnsupportedException(CrossChainUnsupportedException.DIALER, inner.name)
         }
         udpMismatch(inner, outer)?.let { throw it }

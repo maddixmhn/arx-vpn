@@ -103,6 +103,7 @@
     <string name="crosschain_inner_failed">Выходной туннель не смог подключиться через несущий</string>
     <string name="crosschain_inner_unsupported">Этот движок не может подключаться через другой туннель</string>
     <string name="crosschain_bad_carrier">%1$s не может нести другой туннель</string>
+    <string name="engine_in_arx_net">%1$s не входит в ARX VPN. Он есть в ARX Net; выберите другой сервер</string>
     <string name="crosschain_bad_dialer">%1$s не может подключаться через другой туннель</string>
     <string name="crosschain_udp_unsupported">%1$s требует UDP, но %2$s передаёт только TCP. Выберите носитель с поддержкой UDP или выход, которому UDP не нужен.</string>
     <string name="masterdns_failed">Туннель MasterDNS не поднялся</string>

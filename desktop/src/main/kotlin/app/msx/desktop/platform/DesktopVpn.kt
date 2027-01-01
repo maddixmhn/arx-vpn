@@ -100,8 +100,10 @@ object DesktopVpn {
 
         runMode = settingsProvider().runMode
         app.msx.domain.config.ImportedListeners.report(profile)
+        val missing = app.msx.domain.config.Parked.missingEngine(profile.source)
 
         when {
+            missing != null -> VpnManager.onError("$missing is not part of ARX VPN. It lives in ARX Net; choose another server")
             profile.sniSpoofSettings() != null ->
                 VpnManager.onError("SNI spoofing needs a rooted Android device; it is not available on desktop yet")
             profile.ikev2Settings() != null -> startIkev2(profile.name, profile.ikev2Settings()!!)

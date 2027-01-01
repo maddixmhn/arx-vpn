@@ -585,6 +585,7 @@
     <string name="crosschain_inner_failed">El túnel de salida no pudo conectarse a través del portador</string>
     <string name="crosschain_inner_unsupported">Este motor no puede conectarse a través de otro túnel</string>
     <string name="crosschain_bad_carrier">%1$s no puede transportar otro túnel</string>
+    <string name="engine_in_arx_net">%1$s no forma parte de ARX VPN. Está en ARX Net; elige otro servidor</string>
     <string name="crosschain_bad_dialer">%1$s no puede conectarse a través de otro túnel</string>
     <string name="crosschain_udp_unsupported">%1$s necesita UDP, pero %2$s solo puede retransmitir TCP. Elige un portador compatible con UDP o una salida que no lo necesite.</string>
     <string name="masterdns_failed">No se pudo establecer el túnel MasterDNS</string>

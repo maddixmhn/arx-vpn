@@ -2807,14 +2807,14 @@ private fun AddServerSheet(
             if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_lock, Res.string.tor_add_title, onTor, free = true)
             Option(Res.drawable.ic_speed, Res.string.ssh_add_title, onSsh)
             if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_public, Res.string.warp_add_title, onWarp, free = true)
-            if (LocalPlatform.current.supportsSniSpoof) Option(Res.drawable.ic_bolt, Res.string.snispoof_add_title, onSniSpoof)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS && LocalPlatform.current.supportsSniSpoof) Option(Res.drawable.ic_bolt, Res.string.snispoof_add_title, onSniSpoof)
 
-            OptionGroup(Res.string.add_group_dns)
-            Option(Res.drawable.ic_public, Res.string.dns_tunnel_add_title, onDnsTunnel)
-            Option(Res.drawable.ic_public, Res.string.master_dns_add_title, onMasterDns)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) OptionGroup(Res.string.add_group_dns)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_public, Res.string.dns_tunnel_add_title, onDnsTunnel)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_public, Res.string.master_dns_add_title, onMasterDns)
 
             OptionGroup(Res.string.add_group_vpn)
-            Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
+            if (app.msx.domain.config.Parked.FREE_NETWORKS) Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
             Option(Res.drawable.ic_lock, Res.string.ikev2_add_title, onIkev2)
 
             OptionGroup(Res.string.add_group_chains)
