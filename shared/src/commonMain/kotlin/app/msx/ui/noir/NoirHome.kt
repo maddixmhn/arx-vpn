@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -562,7 +563,13 @@ private fun PageGlow(colors: List<Color>, level: Float, modifier: Modifier) {
     val shown by animateFloatAsState(level, look.motion.tween(1200), label = "noir-home-glow")
     val base = (prefs.glowStrength / 0.6f).coerceIn(0f, 1.6f) * 0.5f
     val lift = with(LocalDensity.current) { (-80).dp.toPx() }
-    Box(modifier.noirGlow(colors, base * shown, centerY = lift, spread = 1.05f))
+    val ground = Noir.colors.ground
+    val fade = if (LocalWindowButtons.current) with(LocalDensity.current) { 150.dp.toPx() } else 0f
+    Box(
+        modifier.noirGlow(colors, base * shown, centerY = lift, spread = 1.05f).drawBehind {
+            if (fade > 0f) drawRect(Brush.verticalGradient(listOf(ground, ground.copy(alpha = 0f)), endY = fade), size = Size(size.width, fade))
+        },
+    )
 }
 
 @Composable

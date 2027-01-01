@@ -535,7 +535,7 @@ fun main(args: Array<String>) {
                     } else {
                         MotionBudget.Paused
                     }
-                    CompositionLocalProvider(LocalPlatform provides DesktopPlatform, LocalMotionBudget provides motion) {
+                    CompositionLocalProvider(LocalPlatform provides DesktopPlatform, LocalMotionBudget provides motion, app.msx.ui.noir.LocalWindowButtons provides appChrome) {
                         val dropScope = rememberCoroutineScope()
                         val dropTarget = remember { fileDropTarget(dropScope) }
                         Column(Modifier.fillMaxSize()) {
