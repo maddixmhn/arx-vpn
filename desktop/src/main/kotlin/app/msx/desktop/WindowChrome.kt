@@ -1,12 +1,10 @@
 package app.msx.desktop
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,10 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.window.WindowDraggableArea
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -43,16 +39,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowScope
 import androidx.compose.ui.window.WindowState
 import app.msx.desktop.core.Os
-import app.msx.shared.resources.Res
-import app.msx.shared.resources.ic_msx_mark
-import org.jetbrains.compose.resources.painterResource
 import java.awt.MouseInfo
 
 private fun WindowState.toggleMaximize() {
@@ -87,36 +79,26 @@ internal fun WindowScope.ArxWindowChrome(state: WindowState, os: Os, languageTag
     val labels = captionLabels(languageTag)
     // Keep physical caption-control placement on the conventional side even in the RTL UI.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
             Row(
-                Modifier.fillMaxWidth().height(56.dp)
+                Modifier.fillMaxWidth().height(44.dp)
                     // Compose supplies a native-window edge resizer for an undecorated resizable frame.
                     // Leave space for its 8dp edges: caption buttons never overlap them.
-                    .padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                    .padding(start = 10.dp, end = 10.dp, top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val onToggleMaximize = { state.toggleMaximize() }
                 if (os == Os.MACOS) CaptionControls(state, os, labels, onClose)
                 val dragArea = Modifier.weight(1f).fillMaxHeight().captionDoubleClick(onToggleMaximize)
                 if (state.placement == WindowPlacement.Floating) {
-                    WindowDraggableArea(dragArea) { ChromeWordmark() }
+                    WindowDraggableArea(dragArea) { Box(Modifier.fillMaxHeight()) }
                 } else {
                     // Don't move a maximized peer manually. Restore via the button/double-click first.
-                    Box(dragArea, propagateMinConstraints = true) { ChromeWordmark() }
+                    Box(dragArea)
                 }
                 if (os != Os.MACOS) CaptionControls(state, os, labels, onClose)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
-    }
-}
-
-@Composable
-private fun ChromeWordmark() {
-    Row(Modifier.fillMaxHeight().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(Res.drawable.ic_msx_mark), contentDescription = null, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text("ARX VPN", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -138,10 +120,10 @@ private fun CaptionControls(state: WindowState, os: Os, labels: CaptionLabels, o
                         CaptionAction.MaximizeRestore -> state.toggleMaximize()
                     }
                 },
-                modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+                modifier = Modifier.size(36.dp).semantics { contentDescription = label },
             ) {
                 val color = MaterialTheme.colorScheme.onSurface
-                Canvas(Modifier.size(16.dp)) {
+                Canvas(Modifier.size(14.dp)) {
                     val stroke = 1.5.dp.toPx()
                     val left = size.width * .20f
                     val right = size.width * .80f
