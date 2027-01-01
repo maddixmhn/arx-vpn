@@ -8,7 +8,7 @@
 
 | 📱 Android | 🪟 Windows | 🍎 Mac | 🐧 Linux |
 |---|---|---|---|
-| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.AppImage)** |
+| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-amd64.deb)** |
 
 [Older phones](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-universal.apk) · [All files](https://github.com/maddixmhn/arx-vpn/releases/latest)
 
@@ -28,7 +28,7 @@
 2. The first time, allow it in **System Settings → Privacy & Security**.
 
 **Linux**
-1. Allow the file to run as a program, then open it.
+1. Open the file and choose **Install**. For Fedora and others: [all files](https://github.com/maddixmhn/arx-vpn/releases/latest).
 
 The app tells you when a new version is ready. Your servers stay.
 

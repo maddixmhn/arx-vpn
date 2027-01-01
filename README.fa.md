@@ -10,7 +10,7 @@
 
 | 📱 اندروید | 🪟 ویندوز | 🍎 مک | 🐧 لینوکس |
 |---|---|---|---|
-| **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[تراشهٔ اپل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [اینتل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.AppImage)** |
+| **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[تراشهٔ اپل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [اینتل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-amd64.deb)** |
 
 [گوشی‌های قدیمی](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-universal.apk) · [همهٔ فایل‌ها](https://github.com/maddixmhn/arx-vpn/releases/latest)
 
@@ -30,7 +30,7 @@
 2. بار اول در <bdi>System Settings → Privacy & Security</bdi> اجازه بدهید.
 
 **لینوکس**
-1. به فایل اجازهٔ اجرا بدهید و بازش کنید.
+1. فایل را باز کنید و <bdi>Install</bdi> را بزنید. برای فدورا و بقیه: [همهٔ فایل‌ها](https://github.com/maddixmhn/arx-vpn/releases/latest).
 
 وقتی نسخهٔ تازه بیاید، خود برنامه خبر می‌دهد. سرورهایتان می‌مانند.
 
