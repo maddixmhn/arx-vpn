@@ -8,34 +8,27 @@
 
 [English](README.md)
 
-| 📱 اندروید | 🪟 ویندوز | 🍎 مک | 🐧 لینوکس |
-|---|---|---|---|
-| **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[تراشهٔ اپل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [اینتل](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[دریافت](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-amd64.deb)** |
+## [دریافت](https://github.com/maddixmhn/arx-vpn/releases/latest)
 
-[گوشی‌های قدیمی](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-universal.apk) · [همهٔ فایل‌ها](https://github.com/maddixmhn/arx-vpn/releases/latest)
+| سیستم | فایل مناسب |
+|---|---|
+| اندروید | <bdi>`arm64-v8a.apk`</bdi> (گوشی‌های قدیمی: <bdi>`universal.apk`</bdi>) |
+| ویندوز | <bdi>`x86_64.msi`</bdi> |
+| مک | تراشهٔ اپل: <bdi>`macos-arm64.dmg`</bdi>، اینتل: <bdi>`macos-x86_64.dmg`</bdi> |
+| لینوکس | <bdi>`amd64.deb`</bdi> (فدورا: <bdi>`x86_64.rpm`</bdi>) |
 
 ![ARX VPN](images/app.png)
 
 ## نصب
 
-**اندروید**
-1. روی **دریافت** بزنید و فایل را باز کنید. اگر گوشی پرسید، اجازهٔ نصب بدهید.
-2. برنامه را باز کنید و دکمهٔ اتصال را بزنید.
+فایل را باز و نصب کنید. اگر سیستم جلویش را گرفت:
 
-**ویندوز**
-1. فایل را باز کنید. اگر پنجرهٔ آبی آمد: <bdi>More info</bdi> و بعد <bdi>Run anyway</bdi>.
-
-**مک**
-1. فایل را باز کنید و برنامه را به <bdi>Applications</bdi> بکشید.
-2. بار اول در <bdi>System Settings → Privacy & Security</bdi> اجازه بدهید.
-
-**لینوکس**
-1. فایل را باز کنید و <bdi>Install</bdi> را بزنید. برای فدورا و بقیه: [همهٔ فایل‌ها](https://github.com/maddixmhn/arx-vpn/releases/latest).
-
-وقتی نسخهٔ تازه بیاید، خود برنامه خبر می‌دهد. سرورهایتان می‌مانند.
+- **اندروید:** اجازهٔ نصب بدهید.
+- **ویندوز:** <bdi>More info → Run anyway</bdi>
+- **مک:** <bdi>System Settings → Privacy & Security → Open Anyway</bdi>
 
 سرورهای رایگان مال دیگران است. برای کارهای خصوصی سرور خودتان را بیاورید.
 
-[مجوز و کد](LICENSE) · [یادداشت‌ها](NOTICE) · [امنیت](SECURITY.md)
+[مجوز](LICENSE) · [یادداشت‌ها](NOTICE) · [امنیت](SECURITY.md)
 
 </div>
