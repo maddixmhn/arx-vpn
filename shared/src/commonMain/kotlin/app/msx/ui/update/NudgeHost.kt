@@ -63,7 +63,9 @@ fun NudgeHost(
     var pendingUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
     var showRate by remember { mutableStateOf(false) }
 
-    LaunchedEffect(settings.lastUpdateCheckMs) {
+    // GitHub may only be reachable through the VPN, so a check that failed counts as not done and runs again once connected
+    val connected = status.state == ConnectionState.Connected
+    LaunchedEffect(settings.lastUpdateCheckMs, connected) {
         val now = currentTimeMillis()
         if (settings.lastUpdateCheckMs == 0L) {
             onUpdateSettings { it.copy(lastUpdateCheckMs = now) }
@@ -71,7 +73,6 @@ fun NudgeHost(
         }
         if (now - settings.lastUpdateCheckMs < NudgePolicy.UPDATE_CHECK_INTERVAL_MS) return@LaunchedEffect
 
-        onUpdateSettings { it.copy(lastUpdateCheckMs = now) }
         val socks = if (VpnManager.status.value.state == ConnectionState.Connected) {
             VpnManager.activeSocksPort
         } else {
@@ -83,10 +84,11 @@ fun NudgeHost(
             socks,
             settings.language.tag ?: "en",
         ) ?: return@LaunchedEffect
-        if (UpdateChecker.compareVersions(info.versionName, AppInfo.versionName) <= 0) return@LaunchedEffect
+        val newer = UpdateChecker.compareVersions(info.versionName, AppInfo.versionName) > 0
         val snoozed = info.versionName == settings.dismissedUpdateVersion &&
             now - settings.dismissedUpdateAtMs < NudgePolicy.UPDATE_DISMISS_SNOOZE_MS
-        if (!snoozed) pendingUpdate = info
+        if (newer && !snoozed) pendingUpdate = info
+        onUpdateSettings { it.copy(lastUpdateCheckMs = now) }   // last, because it starts this effect again
     }
 
     LaunchedEffect(settings.successfulConnections, settings.ratePromptLastShownMs) {

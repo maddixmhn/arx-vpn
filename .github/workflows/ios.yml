@@ -15,6 +15,7 @@ jobs:
       - run: node --test ios/Tests/check.mjs
       - run: python3 -m unittest discover -s ios/Tests -p 'test_preview_artifacts.py'
       - run: bash ios/test.sh
+      - run: /bin/sh tools/test-mac-bypass.sh
       - run: bash ios/build.sh simulator
       - run: ./gradlew -PappleOnly :shared:iosSimulatorArm64Test
       - run: bash ios/screens.sh

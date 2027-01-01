@@ -473,7 +473,7 @@ private fun SlideControl(
         label = "noir-slide-pinned",
     )
     val labelTone by animateColorAsState(if (phase.on) c.onAccent else c.text, motion.tween(500), label = "noir-slide-tone")
-    val shimmer = if (animate && motion.animate && (phase.idle || phase.error)) {
+    val shimmer = if (app.msx.domain.config.Parked.ENDLESS_MOTION && animate && motion.animate && (phase.idle || phase.error)) {
         rememberInfiniteTransition(label = "noir-slide-shimmer").animateFloat(
             initialValue = -0.3f,
             targetValue = 1.3f,
