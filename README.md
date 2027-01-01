@@ -6,32 +6,25 @@
 
 [فارسی](README.fa.md)
 
-| 📱 Android | 🪟 Windows | 🍎 Mac | 🐧 Linux |
-|---|---|---|---|
-| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-amd64.deb)** |
+## [Download](https://github.com/maddixmhn/arx-vpn/releases/latest)
 
-[Older phones](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-universal.apk) · [All files](https://github.com/maddixmhn/arx-vpn/releases/latest)
+| System | File to choose |
+|---|---|
+| Android | `arm64-v8a.apk` (older phones: `universal.apk`) |
+| Windows | `x86_64.msi` |
+| Mac | Apple chip: `macos-arm64.dmg`, Intel: `macos-x86_64.dmg` |
+| Linux | `amd64.deb` (Fedora: `x86_64.rpm`) |
 
 ![ARX VPN connected](images/app.png)
 
 ## Install
 
-**Android**
-1. Tap **Download** and open the file. If the phone asks, allow the install.
-2. Open ARX VPN and tap **Connect**.
+Open the file and install it. If the system stops it:
 
-**Windows**
-1. Open the file. If a blue window appears: **More info**, then **Run anyway**.
-
-**Mac**
-1. Open the file and pull ARX VPN into **Applications**.
-2. The first time, allow it in **System Settings → Privacy & Security**.
-
-**Linux**
-1. Open the file and choose **Install**. For Fedora and others: [all files](https://github.com/maddixmhn/arx-vpn/releases/latest).
-
-The app tells you when a new version is ready. Your servers stay.
+- **Android:** allow the install.
+- **Windows:** **More info → Run anyway**.
+- **Mac:** **System Settings → Privacy & Security → Open Anyway**.
 
 Free servers belong to other people. For private things, use your own server.
 
-[License and source](LICENSE) · [Notices](NOTICE) · [Security](SECURITY.md)
+[License](LICENSE) · [Notices](NOTICE) · [Security](SECURITY.md)
