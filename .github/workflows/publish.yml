@@ -2,7 +2,7 @@ name: publish
 # Runs when the owner adds signatures/v<version>: `run` names the finished build, each .sig belongs to one APK of it.
 # The key never comes here. tools/signature.py joins signature and APK and refuses anything the owner did not sign.
 on: { workflow_dispatch: {}, push: { branches: [main, dev], paths: ["signatures/**"] } }
-permissions: { contents: write, actions: read }
+permissions: { contents: write, actions: read, id-token: write, attestations: write }
 concurrency: { group: publish }
 jobs:
   publish:
@@ -11,7 +11,8 @@ jobs:
     env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v7
-      - name: Take the build, join the signatures, publish
+      - name: Take the build and join the signatures
+        id: take
         run: |
           set -euo pipefail
           compgen -G "signatures/v*/run" >/dev/null || { echo "nothing signed yet"; exit 0; }
@@ -31,6 +32,19 @@ jobs:
             python3 tools/signature.py put "apk/ARX-VPN-$V-$abi-unsigned.apk" "$sig" "out/ARX-VPN-$V-$abi.apk"
             "$BT/apksigner" verify --print-certs "out/ARX-VPN-$V-$abi.apk" > cert.txt; grep -qi "SHA-256 digest: $(cat signatures/certificate)" cert.txt
           done
+          # the iPhone file comes from the iOS build of the same commit; without it the release still goes out
+          IOS=$(gh run list -w iOS -c "$SHA" -s success -L 1 --json databaseId -q '.[0].databaseId // empty')
+          if [ -n "$IOS" ] && gh run download "$IOS" -n ios-unsigned-ipa -D ipa; then
+            f=$(find ipa -name '*.ipa' | head -1); test -s "$f"; cp "$f" "out/ARX-VPN-$V-iphone-unsigned.ipa"
+          else echo "::warning::no iPhone file for this commit"; fi
           ( cd out && sha256sum ARX-VPN-* > SHA256SUMS ); ls -lh out
+          echo "TAG=$TAG" >> "$GITHUB_ENV"; echo "V=$V" >> "$GITHUB_ENV"; echo "SHA=$SHA" >> "$GITHUB_ENV"; echo ready=1 >> "$GITHUB_OUTPUT"
+      - if: steps.take.outputs.ready
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with: { subject-path: "out/ARX-VPN-*" }
+      # First a pre-release. After the test on virtual phones the owner's yes makes the same files the release: promote.yml
+      - if: steps.take.outputs.ready
+        run: |
+          set -euo pipefail
           sed "s/VERSION/$V/g" .github/release-notes.md > notes.md
-          gh release create "$TAG" out/* --target "$SHA" --title "ARX VPN $V" --notes-file notes.md --latest
+          gh release create "$TAG" out/* --target "$SHA" --title "ARX VPN $V" --notes-file notes.md --prerelease

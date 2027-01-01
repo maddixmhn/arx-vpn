@@ -1351,7 +1351,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     /** Adds the lists checked from inside Iran, loads them and chooses the automatic group. Returns the number of servers. */
     suspend fun addIranLists(): Int {
         val known = _catalogue.value.sources.ifEmpty { fetchFeed()?.also(::keepCatalogue)?.sources.orEmpty() }
-        val added = known.filter { it.name.startsWith(IRAN_LISTS) }.map(::addFromCatalogue)
+        val added = known.filter { IRAN_LISTS.containsMatchIn(it.name) }.map(::addFromCatalogue)
         val servers = added.sumOf { updateSubscription(it.id).getOrDefault(0) }
         if (servers > 0) setActive(AutoSelectIds.ALL)
         return servers
@@ -1872,7 +1872,8 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_SUBS = "subscriptions"
         private const val CATALOGUE = "catalogue"
         private const val KEY_ACTIVE = "active_id"
-        private const val IRAN_LISTS = "Iran "
+        /** "Iran 1", "Iran 2" and so on; the ones marked as working less often have no number. */
+        private val IRAN_LISTS = Regex("""^Iran \d""")
         private const val KEY_AUTO_PICK = "auto_pick:"
         private const val STAGING = "staging:"
 

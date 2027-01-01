@@ -1,0 +1,21 @@
+name: promote
+# Turns a tested pre-release into the release that the app and the site offer. The files stay the same.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "the pre-release, for example v0.1.0", required: true, type: string }
+      phone: { description: "number of the phone test that passed on its build", required: true, type: string }
+permissions: { contents: write, actions: read }
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TAG: "${{ inputs.tag }}", PHONE: "${{ inputs.phone }}" }
+    steps:
+      - run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ && "$PHONE" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$PHONE" | jq -e '.path == ".github/workflows/phone.yml" and .conclusion == "success"' >/dev/null || { echo "::error::that phone test did not pass"; exit 1; }
+          test "$(gh release view "$TAG" --json isPrerelease -q .isPrerelease)" = true
+          gh release download "$TAG" -D files; ( cd files && sha256sum -c SHA256SUMS )
+          gh release edit "$TAG" --prerelease=false --latest
