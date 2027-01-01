@@ -2,32 +2,35 @@
 
 # ARX VPN
 
-**One app for hard networks.** When one way closes, it moves to the next.
+**Free internet, one button.** For Android, Windows, Mac and Linux.
 
 [فارسی](README.fa.md)
 
 | 📱 Android | 🪟 Windows | 🍎 Mac | 🐧 Linux |
 |---|---|---|---|
-| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-arm64-v8a.apk)** | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-x86_64.msi)** | **[Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-macos-arm64.dmg)** · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-macos-x86_64.dmg) | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-x86_64.AppImage)** |
+| **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-arm64-v8a.apk)** | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-x86_64.msi)** | **[Apple chip](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-arm64.dmg)** · [Intel](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-macos-x86_64.dmg) | **[Download](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-amd64.deb)** |
 
-Phone older than 2017? Take [this file](https://github.com/maddixmhn/arx-vpn/releases/download/v0.1.0/ARX-VPN-0.1.0-universal.apk). Everything else: [all files](https://github.com/maddixmhn/arx-vpn/releases/latest)
+[Older phones](https://github.com/maddixmhn/arx-vpn/releases/download/v0.0.1/ARX-VPN-0.0.1-universal.apk) · [All files](https://github.com/maddixmhn/arx-vpn/releases/latest)
 
 ![ARX VPN connected](images/app.png)
 
-## Install on Android
+## Install
 
-1. Tap **Download** above and open the file.
-2. If the phone asks, allow your browser to install apps.
-3. Open ARX VPN and tap the power button. An empty app offers free servers; say yes, or add your own link.
-4. Allow the VPN connection when Android asks.
+**Android**
+1. Tap **Download** and open the file. If the phone asks, allow the install.
+2. Open ARX VPN and tap **Connect**.
 
-New versions install over the old one. Your servers stay.
+**Windows**
+1. Open the file. If a blue window appears: **More info**, then **Run anyway**.
 
-## Install on a computer
+**Mac**
+1. Open the file and pull ARX VPN into **Applications**.
+2. The first time, allow it in **System Settings → Privacy & Security**.
 
-- **Windows:** open the file. If a blue window appears, choose **More info**, then **Run anyway**.
-- **Mac:** open the file and pull ARX VPN into Applications. The first time, allow it in **System Settings → Privacy & Security**.
-- **Linux:** allow the file to run as a program, then open it.
+**Linux**
+1. Open the file and choose **Install**. For Fedora and others: [all files](https://github.com/maddixmhn/arx-vpn/releases/latest).
+
+The app tells you when a new version is ready. Your servers stay.
 
 Free servers belong to other people. For private things, use your own server.
 

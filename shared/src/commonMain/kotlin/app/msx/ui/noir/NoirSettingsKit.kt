@@ -963,7 +963,7 @@ internal fun NoirSettingsDockPreview(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                NoirDot(c.accent, pulsing = true, size = 6.dp)
+                NoirDot(c.accent, pulsing = app.msx.domain.config.Parked.ENDLESS_MOTION, size = 6.dp)
                 Text(stringResource(Res.string.state_connected), style = NoirType.caption(12.sp), color = c.text, maxLines = 1)
             }
         }

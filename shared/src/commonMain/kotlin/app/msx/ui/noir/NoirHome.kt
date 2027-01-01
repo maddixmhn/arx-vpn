@@ -690,7 +690,7 @@ private fun BoxScope.HeroOverlay(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NoirDot(dot, pulsing = (live || connecting) && animate, size = 8.dp)
+                NoirDot(dot, pulsing = (connecting || app.msx.domain.config.Parked.ENDLESS_MOTION) && animate, size = 8.dp)
                 Text(
                     statusTitle,
                     style = NoirType.hero(30.sp),
@@ -1674,7 +1674,7 @@ private fun RouteLine(
         label = "noir-route-fill",
     )
     val endTone by animateColorAsState(if (live) c.accent else c.line2, motion.tween(600), label = "noir-route-end")
-    val packets = if (live && animate && motion.animate) {
+    val packets = if (app.msx.domain.config.Parked.ENDLESS_MOTION && live && animate && motion.animate) {
         rememberInfiniteTransition(label = "noir-route").animateFloat(
             initialValue = 0f,
             targetValue = 1f,

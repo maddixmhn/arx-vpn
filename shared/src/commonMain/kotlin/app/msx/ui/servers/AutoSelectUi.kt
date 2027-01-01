@@ -653,7 +653,7 @@ private fun NoirAutoSelectSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                NoirDot(color = tone, pulsing = status?.phase == AutoSelect.Phase.Ok)
+                NoirDot(color = tone, pulsing = app.msx.domain.config.Parked.ENDLESS_MOTION && status?.phase == AutoSelect.Phase.Ok)
                 Text(
                     status?.let { phaseLabel(it.phase) } ?: stringResource(Res.string.auto_not_connected),
                     style = NoirType.body(15.sp),
@@ -799,7 +799,7 @@ private fun NoirAutoLiveRow(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (selected) NoirDot(color = c.accent, pulsing = true, size = 7.dp)
+            if (selected) NoirDot(color = c.accent, pulsing = app.msx.domain.config.Parked.ENDLESS_MOTION, size = 7.dp)
             Text(
                 name,
                 style = NoirType.label(15.sp, if (selected) FontWeight.Bold else FontWeight.Medium),

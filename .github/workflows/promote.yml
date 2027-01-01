@@ -3,7 +3,7 @@ name: promote
 on:
   workflow_dispatch:
     inputs:
-      tag: { description: "the pre-release, for example v0.1.0", required: true, type: string }
+      tag: { description: "the pre-release, for example v0.0.1", required: true, type: string }
       phone: { description: "number of the phone test that passed on its build", required: true, type: string }
 permissions: { contents: write, actions: read }
 jobs:

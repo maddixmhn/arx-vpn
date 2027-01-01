@@ -65,6 +65,7 @@ private const val RingStep = 0.6
 private const val BreathPeriod = 1.3
 private const val FrameGapNanos = 33_000_000L
 private const val IdleGapNanos = 66_000_000L
+private const val RestAfterNanos = 6_000_000_000L
 
 private fun frac(v: Double): Float = (v - floor(v)).toFloat()
 
@@ -108,18 +109,21 @@ internal fun NoirTunnelHero(
     val running = art && animate && !motion.reduced && visible && (busy || (scene && !throttled))
     val clock = remember { mutableDoubleStateOf(0.0) }
     val speed = motion.speed
-    LaunchedEffect(running, speed, throttled, busy) {
+    LaunchedEffect(running, speed, throttled, busy, connecting, exitCode) {
         if (!running) return@LaunchedEffect
         val gap = when {
             !busy -> IdleGapNanos
-            throttled -> FrameGapNanos
+            throttled || !app.msx.domain.config.Parked.ENDLESS_MOTION -> FrameGapNanos
             else -> 0L
         }
         var acc = clock.doubleValue
         var last = -1L
         var drawn = -1L
-        while (isActive) {
+        var first = -1L
+        // the picture moves for a few seconds after every change and then rests; only connecting keeps it moving
+        while (isActive && (connecting || app.msx.domain.config.Parked.ENDLESS_MOTION || first < 0L || last - first < RestAfterNanos)) {
             withFrameNanos { now ->
+                if (first < 0L) first = now
                 if (last >= 0L) acc += min((now - last) / 1_000_000_000.0, 0.1) * speed
                 last = now
                 if (gap == 0L || drawn < 0L || now - drawn >= gap) {

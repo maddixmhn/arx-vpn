@@ -18,6 +18,13 @@ jobs:
         id: v
         run: echo "name=$(grep '^msx.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
 
+      - name: Check that the version is one and goes up
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          # on a line of its own: a failed lookup stops the step instead of passing an empty version
+          OLD=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          ./tools/check-version.sh "$OLD"
+
       - name: Take every engine from its own build
         run: ./tools/get-cores.sh android
 
@@ -173,7 +180,7 @@ jobs:
           Name=ARX VPN
           Exec=$(basename "$BIN")
           Icon=arx-vpn
-          StartupWMClass=arx-vpn-ARX
+          StartupWMClass=arx-vpn-ARX_VPN
           Categories=Network;
           Terminal=false
           EOF
@@ -192,6 +199,10 @@ jobs:
         run: |
           set -e
           V='${{ steps.v.outputs.name }}'
+          # the window and the launcher carry one name, or the desktop shows a second icon without a picture
+          class=$(sed -n 's/.*WINDOW_CLASS = "\(.*\)".*/\1/p' desktop/src/main/kotlin/app/msx/desktop/TrayMenu.kt)
+          dpkg-deb -c dist/*.deb > deb.txt; grep -q "/$class\.desktop$" deb.txt || { echo "::error::no launcher named $class"; grep desktop deb.txt; exit 1; }
+          grep -q "^StartupWMClass=$class$" AppDir/arx-vpn.desktop
           got=$(APPIMAGE_EXTRACT_AND_RUN=1 "dist/ARX-VPN-$V-${{ matrix.arch }}.AppImage" --version)
           echo "AppImage: $got"
           [ "$got" = "ARX VPN $V" ]

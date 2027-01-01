@@ -193,7 +193,8 @@ object LinuxDesktop {
 
     private const val NATIVE_TRAY_BRIDGE = "com.kdroid.composetray.lib.linux.LinuxNativeBridge"
 
-    const val WINDOW_CLASS = "arx-vpn-ARX"
+    // The name of the launcher file in the packages, arx-vpn-ARX_VPN.desktop. Any other name gives a second icon without a picture.
+    const val WINDOW_CLASS = "arx-vpn-ARX_VPN"
 
     fun claimWindowClass() {
         runCatching {

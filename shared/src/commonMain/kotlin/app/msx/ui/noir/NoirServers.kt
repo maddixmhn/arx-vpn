@@ -303,7 +303,7 @@ fun NoirServersPingProgress(real: Boolean, done: Int, total: Int, modifier: Modi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            NoirDot(color = c.accent, pulsing = true, size = 6.dp)
+            NoirDot(color = c.accent, pulsing = app.msx.domain.config.Parked.ENDLESS_MOTION, size = 6.dp)
             Text(
                 NoirType.caps(stringResource(if (real) Res.string.ping_real else Res.string.ping_tcp)),
                 style = NoirType.eyebrow(),
@@ -518,7 +518,7 @@ fun NoirServersRow(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (active && !(prefs.rowFlag && country != null)) {
-                            NoirDot(color = if (live) c.accent else c.text2, pulsing = live, size = 7.dp)
+                            NoirDot(color = if (live) c.accent else c.text2, pulsing = live && app.msx.domain.config.Parked.ENDLESS_MOTION, size = 7.dp)
                         }
                         Text(
                             profile.name,
@@ -1142,7 +1142,7 @@ private fun ServersFlag(country: String, size: Dp, active: Boolean, live: Boolea
 @Composable
 private fun Modifier.serversHalo(color: Color, on: Boolean): Modifier {
     val m = Noir.motion
-    if (!on || !m.animate) return this
+    if (!app.msx.domain.config.Parked.ENDLESS_MOTION || !on || !m.animate) return this
     val transition = rememberInfiniteTransition(label = "noir-servers-halo")
     val wave = transition.animateFloat(
         initialValue = 0f,
@@ -1471,7 +1471,7 @@ private fun ServersAddRow(entry: NoirServersAddEntry, free: String) {
 private fun ServersRadar(modifier: Modifier = Modifier) {
     val c = Noir.colors
     val m = Noir.motion
-    val sweep = if (m.animate) {
+    val sweep = if (app.msx.domain.config.Parked.ENDLESS_MOTION && m.animate) {
         rememberInfiniteTransition(label = "noir-servers-radar").animateFloat(
             initialValue = 0f,
             targetValue = 360f,

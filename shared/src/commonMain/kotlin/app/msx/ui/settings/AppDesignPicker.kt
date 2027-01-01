@@ -97,31 +97,31 @@ fun AppDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
                         .padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    DesignCard(
+                    if (app.msx.domain.config.Parked.offers(AppDesign.Glass, selected)) DesignCard(
                         name = stringResource(Res.string.glass_design_name),
                         selected = selected == AppDesign.Glass,
                         modifier = Modifier.width(cardWidth),
                         onClick = { onSelect(AppDesign.Glass) },
                     ) { app.msx.ui.glass.GlassDesignPreview() }
-                    DesignCard(
+                    if (app.msx.domain.config.Parked.offers(AppDesign.Bento, selected)) DesignCard(
                         name = stringResource(Res.string.home_design_bento),
                         selected = selected == AppDesign.Bento,
                         modifier = Modifier.width(cardWidth),
                         onClick = { onSelect(AppDesign.Bento) },
                     ) { BentoPreviewCard() }
-                    DesignCard(
+                    if (app.msx.domain.config.Parked.offers(AppDesign.Pixel, selected)) DesignCard(
                         name = stringResource(Res.string.home_design_pixel),
                         selected = selected == AppDesign.Pixel,
                         modifier = Modifier.width(cardWidth),
                         onClick = { onSelect(AppDesign.Pixel) },
                     ) { PixelPreview() }
-                    DesignCard(
+                    if (app.msx.domain.config.Parked.offers(AppDesign.Old, selected)) DesignCard(
                         name = stringResource(Res.string.home_design_old),
                         selected = selected == AppDesign.Old,
                         modifier = Modifier.width(cardWidth),
                         onClick = { onSelect(AppDesign.Old) },
                     ) { OldPreview() }
-                    DesignCard(
+                    if (app.msx.domain.config.Parked.offers(AppDesign.Noir, selected)) DesignCard(
                         name = stringResource(Res.string.noir_settings_design_name),
                         selected = selected == AppDesign.Noir,
                         modifier = Modifier.width(cardWidth),
@@ -279,7 +279,7 @@ private fun GlassDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit
                 Triple(AppDesign.Old, Res.string.home_design_old, 3),
                 Triple(AppDesign.Noir, Res.string.noir_settings_design_name, 4),
             )
-            items.forEach { (design, label, kind) ->
+            items.filter { app.msx.domain.config.Parked.offers(it.first, selected) }.forEach { (design, label, kind) ->
                 val on = selected == design
                 val shape = RoundedCornerShape(13.dp)
                 Column(
@@ -336,7 +336,7 @@ private fun NoirDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit)
                 .padding(horizontal = 14.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items.forEach { (design, label) ->
+            items.filter { app.msx.domain.config.Parked.offers(it.first, selected) }.forEach { (design, label) ->
                 NoirDesignCard(stringResource(label), selected == design, { onSelect(design) }) {
                     when (design) {
                         AppDesign.Noir -> NoirSettingsDesignPreview()

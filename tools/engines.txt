@@ -1,0 +1,12 @@
+# Where each engine comes from and the version this app uses. engines.yml compares it with the newest one every week.
+# family        source                         version
+zedcore         CluvexStudio/ZedSecure-Cores   r12
+xray            CluvexStudio/ZedSecure-Cores   r12
+dns-tunnels     CluvexStudio/ZedSecure-Cores   r11
+psiphon         CluvexStudio/ZedSecure-Cores   r10
+tor             CluvexStudio/ZedSecure-Cores   r9
+snispoof        CluvexStudio/ZedSecure-Cores   r4
+hev             CluvexStudio/ZedSecure-Cores   r6
+openconnect     CluvexStudio/ZedSecure-Cores   r4
+zedscan         CluvexStudio/ZedSecure-Cores   r2
+zeptun          Noisemux/zeptun                v1.1.3

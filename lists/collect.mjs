@@ -52,7 +52,7 @@ export function health(rows,previous,now=Date.now()){
 
 export function outputs(fast,proxies){
  const files={};
- const write=items=>items.map(({c,r},i)=>rename(c,`ARX ${c.trust==='low'?'low trust ':''}${i+1} ${c.proto} ${r.ms}ms${c.trust==='low'?' '+r.kbps+'kB/s':''}`)).join('\n')+'\n';
+ const write=items=>items.map(({c,r},i)=>rename(c,`Public ${c.trust==='low'?'low trust ':''}${i+1} ${c.proto} ${r.ms}ms${c.trust==='low'?' '+r.kbps+'kB/s':''}`)).join('\n')+'\n';
  if(fast.length){
   files['fast.txt']=write(fast.slice(0,150));
   files['all.txt']=write(fast);
