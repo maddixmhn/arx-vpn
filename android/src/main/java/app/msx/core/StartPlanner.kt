@@ -57,6 +57,7 @@ class StartPlanner(context: Context) {
         AutoSelect.clearPrepared()
         if (chosen == null) return Plan.Failure(appContext.getString(R.string.select_config_first))
         val profile = settingsRepository.settings.value.let { configRepository.withHops(chosen.unsealed(), it.chainEntryId, it.chainExitId) }
+        app.msx.domain.config.Parked.missingEngine(profile.source)?.let { return Plan.Failure(appContext.getString(R.string.engine_in_arx_net, it)) }
         profile.ikev2Settings()?.let { return Plan.Ikev2(profile.name, it) }
         val kind = engineKindOf(profile)
         val configJson = try {

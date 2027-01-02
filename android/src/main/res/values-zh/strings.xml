@@ -103,6 +103,7 @@
     <string name="crosschain_inner_failed">出口隧道无法通过承载隧道连接</string>
     <string name="crosschain_inner_unsupported">此引擎无法通过其他隧道连接</string>
     <string name="crosschain_bad_carrier">%1$s 无法承载其他隧道</string>
+    <string name="engine_in_arx_net">ARX VPN 不包含 %1$s，它在 ARX Net 中；请选择其他服务器</string>
     <string name="crosschain_bad_dialer">%1$s 无法通过其他隧道连接</string>
     <string name="crosschain_udp_unsupported">%1$s 需要 UDP，但 %2$s 只能转发 TCP。请选择支持 UDP 的载体，或不需要 UDP 的出口。</string>
     <string name="masterdns_failed">MasterDNS 隧道未能建立</string>

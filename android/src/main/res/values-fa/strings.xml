@@ -615,6 +615,7 @@
     <string name="crosschain_inner_failed">تونل خروجی نتوانست از داخل حامل وصل شود</string>
     <string name="crosschain_inner_unsupported">این موتور نمی‌تواند از داخل تونل دیگری وصل شود</string>
     <string name="crosschain_bad_carrier">%1$s نمی‌تواند حامل تونل دیگری باشد</string>
+    <string name="engine_in_arx_net">%1$s در ARX VPN نیست و جایش در ARX Net است؛ سرور دیگری انتخاب کنید</string>
     <string name="crosschain_bad_dialer">%1$s نمی‌تواند از داخل تونل دیگری وصل شود</string>
     <string name="crosschain_udp_unsupported">%1$s به UDP نیاز دارد ولی %2$s فقط TCP را عبور می‌دهد. یک حامل با پشتیبانی UDP انتخاب کنید یا خروجی‌ای که به UDP نیاز ندارد.</string>
     <string name="masterdns_failed">تونل MasterDNS بالا نیامد</string>

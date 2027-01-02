@@ -478,10 +478,11 @@ fun SubscriptionsPanel(
                         PresetField(Res.string.subs_preset_ech, preset.echConfigList) { preset = preset.copy(echConfigList = it) }
                         app.msx.ui.components.PickerField(
                             label = stringResource(Res.string.subs_preset_core),
-                            options = listOf(
+                            options = listOfNotNull(
                                 "" to stringResource(Res.string.subs_preset_core_link),
                                 app.msx.domain.config.SubscriptionPreset.CORE_XRAY to "Core A",
-                                app.msx.domain.config.SubscriptionPreset.CORE_SINGBOX to stringResource(Res.string.subs_preset_core_singbox),
+                                (app.msx.domain.config.SubscriptionPreset.CORE_SINGBOX to stringResource(Res.string.subs_preset_core_singbox))
+                                    .takeIf { app.msx.domain.config.Parked.CORE_CHOICE || preset.core == app.msx.domain.config.SubscriptionPreset.CORE_SINGBOX },
                             ),
                             selected = preset.core,
                             onSelect = { preset = preset.copy(core = it) },
@@ -575,7 +576,7 @@ private fun UserAgentPicker(value: String, onChange: (String) -> Unit) {
                 onClick = { custom = false; onChange(alt) },
                 label = { Text(stringResource(Res.string.subs_ua_msx), maxLines = 1) },
             )
-            FilterChip(
+            if (app.msx.domain.config.Parked.CORE_CHOICE || isSingBox) FilterChip(
                 selected = isSingBox && !custom,
                 onClick = { custom = false; onChange(singBox) },
                 label = { Text("Core B", maxLines = 1) },

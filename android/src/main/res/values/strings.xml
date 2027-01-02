@@ -625,6 +625,7 @@
     <string name="crosschain_inner_failed">The exit tunnel could not connect through the carrier</string>
     <string name="crosschain_inner_unsupported">This engine cannot dial through another tunnel</string>
     <string name="crosschain_bad_carrier">%1$s cannot carry another tunnel</string>
+    <string name="engine_in_arx_net">%1$s is not part of ARX VPN. It lives in ARX Net; choose another server</string>
     <string name="crosschain_bad_dialer">%1$s cannot dial through another tunnel</string>
     <string name="crosschain_udp_unsupported">%1$s needs UDP, but %2$s can only relay TCP. Pick a carrier that supports UDP, or an exit that does not need it.</string>
     <string name="masterdns_failed">MasterDNS tunnel did not come up</string>

@@ -927,10 +927,10 @@ fun NoirServersAddSheet(
                 if (app.msx.domain.config.Parked.FREE_NETWORKS) add(NoirServersAddEntry(GlassIcons.Layers, Res.string.tor_add_title, onTor, free = true))
                 add(NoirServersAddEntry(GlassIcons.Code, Res.string.ssh_add_title, onSsh))
                 if (app.msx.domain.config.Parked.FREE_NETWORKS) add(NoirServersAddEntry(GlassIcons.Cloud, Res.string.warp_add_title, onWarp, free = true))
-                if (platform.supportsSniSpoof) add(NoirServersAddEntry(GlassIcons.Wand, Res.string.snispoof_add_title, onSniSpoof))
+                if (app.msx.domain.config.Parked.FREE_NETWORKS && platform.supportsSniSpoof) add(NoirServersAddEntry(GlassIcons.Wand, Res.string.snispoof_add_title, onSniSpoof))
             },
         )
-        ServersAddGroup(
+        if (app.msx.domain.config.Parked.FREE_NETWORKS) ServersAddGroup(
             Res.string.add_group_dns,
             free,
             listOf(
@@ -941,10 +941,10 @@ fun NoirServersAddSheet(
         ServersAddGroup(
             Res.string.add_group_vpn,
             free,
-            listOf(
-                NoirServersAddEntry(GlassIcons.LockShield, Res.string.openconnect_add_title, onOpenConnect),
-                NoirServersAddEntry(GlassIcons.Lock, Res.string.ikev2_add_title, onIkev2),
-            ),
+            buildList {
+                if (app.msx.domain.config.Parked.FREE_NETWORKS) add(NoirServersAddEntry(GlassIcons.LockShield, Res.string.openconnect_add_title, onOpenConnect))
+                add(NoirServersAddEntry(GlassIcons.Lock, Res.string.ikev2_add_title, onIkev2))
+            },
         )
         ServersAddGroup(
             Res.string.add_group_chains,

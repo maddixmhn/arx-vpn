@@ -52,12 +52,6 @@ unpack() {
   if command -v unzip >/dev/null 2>&1; then unzip -q -o "$zip" -d "$dest"; else ( cd "$dest" && jar xf "$zip" ); fi
 }
 
-tor_tree() {
-  unpack "$1" "$2"
-  cp "$ROOT/android/src/main/assets/tor/bridges_default.lst" "$2/"
-  ( cd "$2" && find . -type f ! -name files.txt | sed 's#^\./##' | sort > files.txt )
-}
-
 pick() {
   local from=$1 name=$2 to=$3 src
   src=$(find "$from" -type f -name "$name" | head -1)
@@ -72,7 +66,7 @@ case "$TARGET" in
     cp "$(fetch msxcore msxcore.aar)" "$ROOT/android/libs/msxcore.aar"
     for abi in arm64-v8a armeabi-v7a x86 x86_64; do
       mkdir -p "$jni/$abi"
-      for core in tor snispoof hev msxscan openconnect; do
+      for core in hev msxscan; do
         unzip -q -o "$(fetch "$core" "$core-android-$abi.zip")" -d "$jni/$abi"
       done
     done
@@ -93,11 +87,7 @@ case "$TARGET" in
     cp "$(fetch xray "$cronet")" "$bin/libcronet.so"
     cp "$(fetch msxscan "libmsxscan-linux$a.so")" "$bin/libmsxscan.so"
     cp "$(fetch hev "hev-linux$a")" "$bin/hev-socks5-tunnel"
-    cp "$(fetch dns-tunnels "msxdns-linux$a")" "$bin/msxdns"
-    cp "$(fetch dns-tunnels "masterdns-linux$a")" "$bin/masterdns"
-    cp "$(fetch psiphon "psiphon-linux$a")" "$bin/psiphon"
-    tor_tree "$(fetch tor "tor-linux$a.zip")" "$bin/tor"
-    chmod +x "$bin/xray" "$bin/hev-socks5-tunnel" "$bin/msxdns" "$bin/masterdns" "$bin/psiphon"
+    chmod +x "$bin/xray" "$bin/hev-socks5-tunnel"
     ;;
   windows|windows-x86_64|windows-arm64)
     bin="$ROOT/desktop/src/main/resources/bin/windows"
@@ -117,11 +107,6 @@ case "$TARGET" in
     for f in zeptun.exe wintun.dll wintun-LICENSE.txt; do pick "$CACHE/zeptun-windows" "$f" "$bin/$f"; done
     unpack "$(fetch hev "$hev")" "$CACHE/hev-windows"
     for f in $hev_files; do pick "$CACHE/hev-windows" "$f" "$bin/$f"; done
-    cp "$(fetch dns-tunnels "msxdns-windows$a.exe")" "$bin/msxdns.exe"
-    cp "$(fetch dns-tunnels "masterdns-windows$a.exe")" "$bin/masterdns.exe"
-    cp "$(fetch psiphon "psiphon-windows$a.exe")" "$bin/psiphon.exe"
-    unpack "$(fetch openconnect openconnect-windows.zip)" "$bin/openconnect"
-    tor_tree "$(fetch tor tor-windows.zip)" "$bin/tor"
     ;;
   macos-arm64|macos-x86_64)
     arch=${TARGET#macos-}
@@ -129,13 +114,9 @@ case "$TARGET" in
     mkdir -p "$bin"
     cp "$(fetch xray "xray-macos-$arch")" "$bin/xray"
     cp "$(fetch zeptun zeptun-darwin-universal)" "$bin/zeptun"
-    cp "$(fetch dns-tunnels "msxdns-macos-$arch")" "$bin/msxdns"
-    cp "$(fetch dns-tunnels "masterdns-macos-$arch")" "$bin/masterdns"
-    cp "$(fetch psiphon "psiphon-macos-$arch")" "$bin/psiphon"
     cp "$(fetch hev "hev-macos-$arch")" "$bin/hev-socks5-tunnel"
     cp "$(fetch msxscan "libmsxscan-macos-$arch.dylib")" "$bin/libmsxscan.dylib"
-    tor_tree "$(fetch tor "tor-macos-$arch.zip")" "$bin/tor"
-    chmod +x "$bin/xray" "$bin/zeptun" "$bin/msxdns" "$bin/masterdns" "$bin/psiphon" "$bin/hev-socks5-tunnel"
+    chmod +x "$bin/xray" "$bin/zeptun" "$bin/hev-socks5-tunnel"
     ;;
   *)
     echo "unknown target $TARGET" >&2
