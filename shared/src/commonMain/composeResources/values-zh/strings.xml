@@ -1446,7 +1446,7 @@
     <string name="tour_servers_tab_title">你的服务器</string>
     <string name="tour_servers_tab_body">与服务器有关的一切都在这个标签页。</string>
     <string name="tour_add_title">添加服务器</string>
-    <string name="tour_add_body">粘贴链接、扫描二维码、打开文件（.ovpn、.json）、手动添加，或设置 Psiphon、Tor、DNS 隧道、OpenConnect 等。</string>
+    <string name="tour_add_body">粘贴链接、扫描二维码、打开文件（.ovpn、.json）、手动添加，或搭建自己的服务器。</string>
     <string name="tour_subs_title">订阅</string>
     <string name="tour_subs_body">在这里添加订阅链接。同一页面还会显示剩余流量，可刷新、重命名、新建分组或删除。</string>
     <string name="tour_ping_title">测试服务器</string>

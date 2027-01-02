@@ -1399,7 +1399,7 @@
     <string name="tour_servers_tab_title">Tus servidores</string>
     <string name="tour_servers_tab_body">Todo lo relacionado con los servidores está en esta pestaña.</string>
     <string name="tour_add_title">Añadir un servidor</string>
-    <string name="tour_add_body">Pega un enlace, escanea un código QR, abre un archivo (.ovpn, .json), añade uno a mano o configura Psiphon, Tor, un túnel DNS, OpenConnect y los demás.</string>
+    <string name="tour_add_body">Pega un enlace, escanea un código QR, abre un archivo (.ovpn, .json), añade uno a mano o crea tu propio servidor.</string>
     <string name="tour_subs_title">Suscripciones</string>
     <string name="tour_subs_body">Añade aquí un enlace de suscripción; el mismo panel muestra cuántos datos le quedan, la actualiza, le cambia el nombre, crea tus propios grupos o la elimina.</string>
     <string name="tour_ping_title">Probar los servidores</string>

@@ -901,7 +901,7 @@ fun NoirServersAddSheet(
         title = stringResource(Res.string.servers_add),
         sheetState = rememberAppSheetState(),
     ) {
-        ServersFreeHint(free)
+        if (app.msx.domain.config.Parked.FREE_NETWORKS) ServersFreeHint(free)
         ServersAddGroup(
             Res.string.own_server_group,
             free,

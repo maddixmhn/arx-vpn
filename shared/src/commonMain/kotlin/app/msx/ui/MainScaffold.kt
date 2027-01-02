@@ -10,8 +10,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -214,6 +218,9 @@ fun MainScaffold(
     }
 
     if (!setupDone) {
+        // On a wide window the questions stay one readable column on the same ground.
+        Box(Modifier.fillMaxSize().background(app.msx.ui.bento.Bento.colors.ground), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        Box(Modifier.widthIn(max = 640.dp).fillMaxHeight()) {
         app.msx.ui.onboarding.OnboardingFlow(
             settings = settings,
             onUpdate = onUpdateSettings,
@@ -236,6 +243,8 @@ fun MainScaffold(
                 replaySetup = false
             },
         )
+        }
+        }
         return
     }
 
@@ -255,6 +264,12 @@ fun MainScaffold(
     } else {
         null
     }
+    val windowWidth = with(androidx.compose.ui.platform.LocalDensity.current) {
+        androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    // A wide window shows the tabs at the side and Home beside the chosen page; Home itself opens the servers there.
+    val wide = noir && windowWidth >= app.msx.ui.noir.NoirWideWidth
+    val page = if (wide && current == TopDestination.Home) TopDestination.Servers else current
     Box(Modifier.fillMaxSize()) {
     if (glassChrome != null) {
         app.msx.ui.glass.GlassWallpaperLayer(glassChrome.wall)
@@ -281,6 +296,8 @@ fun MainScaffold(
               end = scaffoldPadding.calculateEndPadding(layoutDirection),
               bottom = scaffoldPadding.calculateBottomPadding() + if (glass) {
                   app.msx.ui.glass.GlassTabBarHeight + app.msx.ui.glass.GlassTabBarMargin + 10.dp
+              } else if (wide) {
+                  16.dp
               } else if (noir) {
                   app.msx.ui.noir.NoirDockMetrics.reserve(
                       settings.noir.statusPill && current != TopDestination.Home && activeProfile != null,
@@ -312,29 +329,7 @@ fun MainScaffold(
           app.msx.ui.glass.LocalGlassSearch provides (if (glass) glassSearch else null),
       ) {
         val sign = app.msx.ui.motion.layoutSign()
-        AnimatedContent(
-            targetState = current,
-            transitionSpec = {
-                app.msx.ui.motion.screenTransition(
-                    style = settings.screenTransition,
-                    forward = orderOf(targetState) >= orderOf(initialState),
-                    direction = sign,
-                    reduceMotion = settings.reduceMotion,
-                ).using(SizeTransform(clip = false))
-            },
-            label = "top-destination",
-            modifier = Modifier.fillMaxSize(),
-        ) { dest ->
-
-            val decoration = transitionDecoration(
-                style = settings.screenTransition,
-                forward = orderOf(dest) >= orderOf(current),
-                direction = sign,
-                reduceMotion = settings.reduceMotion,
-            )
-            Box(decoration) {
-            when (dest) {
-                TopDestination.Home -> {
+        val homePage: @Composable () -> Unit = {
                   val homeName = activeProfile?.let { p ->
                       if (p.isAutoSelect) {
                           stringResource(
@@ -436,6 +431,30 @@ fun MainScaffold(
                     },
                   )
                 }
+        val pages: @Composable (Modifier) -> Unit = { pagesModifier ->
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                app.msx.ui.motion.screenTransition(
+                    style = settings.screenTransition,
+                    forward = orderOf(targetState) >= orderOf(initialState),
+                    direction = sign,
+                    reduceMotion = settings.reduceMotion,
+                ).using(SizeTransform(clip = false))
+            },
+            label = "top-destination",
+            modifier = pagesModifier,
+        ) { dest ->
+
+            val decoration = transitionDecoration(
+                style = settings.screenTransition,
+                forward = orderOf(dest) >= orderOf(page),
+                direction = sign,
+                reduceMotion = settings.reduceMotion,
+            )
+            Box(decoration) {
+            when (dest) {
+                TopDestination.Home -> homePage()
                 TopDestination.Servers -> ServersScreen(
                     repository = configRepository,
                     contentPadding = innerPadding,
@@ -556,6 +575,16 @@ fun MainScaffold(
             }
             }
         }
+        }
+        if (wide) {
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+                app.msx.ui.noir.NoirRail(tabs = tabs, current = page, onSelect = { current = it })
+                Box(Modifier.width(app.msx.ui.noir.NoirWideHome).fillMaxHeight()) { homePage() }
+                Box(Modifier.weight(1f).fillMaxHeight()) { pages(Modifier.fillMaxSize()) }
+            }
+        } else {
+            pages(Modifier.fillMaxSize())
+        }
 
         val vpnStatus by app.msx.core.VpnManager.status.collectAsStateWithLifecycle()
         val detailsOpen by homeVm.expanded.collectAsStateWithLifecycle()
@@ -616,7 +645,7 @@ fun MainScaffold(
         )
     }
 
-    if (noir) {
+    if (noir && !wide) {
         app.msx.ui.noir.NoirDockChrome(
             tabs = tabs,
             current = current,

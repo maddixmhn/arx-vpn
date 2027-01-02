@@ -211,7 +211,7 @@ internal fun NoirSettingsRoot(
                     null,
                     SettingsArts.Dns,
                     listOf(stringResource(Res.string.summary_dns_protocols), "DNS"),
-                ) { onOpen(SettingsPage.DnsProtocols) },
+                ) { onOpen(SettingsPage.DnsProtocols) }.takeIf { app.msx.domain.config.Parked.FREE_NETWORKS },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_tor_settings),
                     null,

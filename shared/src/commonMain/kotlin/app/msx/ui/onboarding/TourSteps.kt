@@ -6,7 +6,7 @@ import app.msx.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun rememberTourSteps(): List<TourStep> = listOf(
+fun rememberTourSteps(): List<TourStep> = listOfNotNull(
     TourStep(
         target = TourTargets.CORE,
         title = stringResource(Res.string.tour_core_title),
@@ -97,7 +97,7 @@ fun rememberTourSteps(): List<TourStep> = listOf(
         title = stringResource(Res.string.tour_set_tunnels_title),
         body = stringResource(Res.string.tour_set_tunnels_body),
         destination = TourDestination.Settings,
-    ),
+    ).takeIf { app.msx.domain.config.Parked.FREE_NETWORKS },
     TourStep(
         target = TourTargets.SETTINGS_CORE,
         title = stringResource(Res.string.tour_set_core_title),
