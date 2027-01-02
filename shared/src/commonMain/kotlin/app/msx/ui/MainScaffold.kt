@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -217,8 +218,8 @@ fun MainScaffold(
     }
 
     if (!setupDone) {
-        // On a wide window the questions stay one readable column.
-        Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        // On a wide window the questions stay one readable column on the same ground.
+        Box(Modifier.fillMaxSize().background(app.msx.ui.bento.Bento.colors.ground), contentAlignment = androidx.compose.ui.Alignment.Center) {
         Box(Modifier.widthIn(max = 640.dp).fillMaxHeight()) {
         app.msx.ui.onboarding.OnboardingFlow(
             settings = settings,
